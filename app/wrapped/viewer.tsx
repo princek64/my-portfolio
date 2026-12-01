@@ -138,7 +138,7 @@ export function Viewer({ slides, name, fonts }: Props) {
           Download PDF
         </button>
         <p aria-live="polite" className="w-full text-center text-sm text-neutral-600 dark:text-neutral-400">
-          {busy ?? "Images for X, a PDF for a LinkedIn carousel."}
+          {busy}
         </p>
       </div>
 
