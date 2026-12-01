@@ -54,9 +54,9 @@ export type WrapData = {
 /** Prince's wrap. Busiest month, gap and communities still to confirm against the cleaned list. */
 export const PRINCE: WrapData = {
   name: "Prince",
-  total: 308,
-  mix: { socials: 115, meetups: 60, talks: 48, hackathons: 34, conferences: 23, workshops: 17 },
-  mixNote: "34 hackathons. Not all of them on purpose.",
+  total: 292,
+  mix: { socials: 109, meetups: 57, talks: 46, hackathons: 32, conferences: 22, workshops: 16 },
+  mixNote: "32 hackathons. Not all of them on purpose.",
   gap: { from: "January", to: "February", count: 6 },
   busiest: {
     month: "November",
@@ -74,7 +74,7 @@ export const PRINCE: WrapData = {
   traveller: {
     name: "The Night Tube Regular",
     line: "Last one out. The after-party is where it happens.",
-    issued: "ISSUED FOR 115 SOCIALS + 60 MEETUPS",
+    issued: "ISSUED FOR 109 SOCIALS + 57 MEETUPS",
   },
   built: [
     "Ichie",
