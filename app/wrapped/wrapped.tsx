@@ -8,7 +8,6 @@ import "./wrapped.css";
 
 export function Wrapped({ fonts }: { fonts: string }) {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const slides = useMemo(() => buildDeck(PRINCE), []);
 
   return (
@@ -25,7 +24,7 @@ export function Wrapped({ fonts }: { fonts: string }) {
         Start the journey
       </button>
       {open && (
-        <Viewer slides={slides} name={PRINCE.name} theme={theme} onTheme={setTheme} onClose={() => setOpen(false)} fonts={fonts} />
+        <Viewer slides={slides} name={PRINCE.name} onClose={() => setOpen(false)} fonts={fonts} />
       )}
     </section>
   );

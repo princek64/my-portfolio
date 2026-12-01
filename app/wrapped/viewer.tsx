@@ -5,13 +5,9 @@ import type { DeckSlide } from "./deck";
 import { fileSlug, saveFile, slidesToPdf, slideToPng } from "./export";
 import { SLIDE_H, SLIDE_W, StaticContext } from "./slides/parts";
 
-type Theme = "dark" | "light";
-
 type Props = {
   slides: DeckSlide[];
   name: string;
-  theme: Theme;
-  onTheme: (theme: Theme) => void;
   onClose: () => void;
   fonts: string;
 };
@@ -20,7 +16,7 @@ const btn =
   "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50";
 
 /** Tap-through slides, like Stories: tap the right side for next, the left for back. */
-export function Viewer({ slides, name, theme, onTheme, onClose, fonts }: Props) {
+export function Viewer({ slides, name, onClose, fonts }: Props) {
   const [index, setIndex] = useState(0);
   const [scale, setScale] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
@@ -110,23 +106,29 @@ export function Viewer({ slides, name, theme, onTheme, onClose, fonts }: Props) 
       </div>
 
       <div className="relative mt-3 flex flex-1 items-start justify-center" style={{ width: SLIDE_W * scale }}>
-        <div style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }} className="overflow-hidden rounded-lg">
-          <div key={`${slide.id}-${theme}`} data-wrap-theme={theme} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
+        <div
+          style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }}
+          className="overflow-hidden rounded-lg"
+          onClick={(event) => {
+            // Links inside a slide open as links; any other tap moves on (right side) or back (left third).
+            if ((event.target as HTMLElement).closest("a")) return;
+            const box = event.currentTarget.getBoundingClientRect();
+            go(event.clientX - box.left < box.width / 3 ? -1 : 1);
+          }}
+        >
+          <div key={slide.id} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
             {slide.render()}
           </div>
         </div>
-        <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous slide" className="absolute inset-y-0 left-0 w-1/3 cursor-w-resize outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default" />
-        <button type="button" onClick={() => go(1)} disabled={index === slides.length - 1} aria-label="Next slide" className="absolute inset-y-0 right-0 w-2/3 cursor-e-resize outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-default" />
       </div>
 
       <div className="flex w-full max-w-[560px] flex-wrap items-center justify-center gap-2 px-3 pb-4 pt-3">
-        <div className="inline-flex rounded-full border border-white/30 p-1" role="group" aria-label="Slide colours">
-          {(["dark", "light"] as const).map((t) => (
-            <button key={t} type="button" aria-pressed={theme === t} onClick={() => onTheme(t)} className={`${btn} min-h-9 px-3 ${theme === t ? "bg-white text-black" : "text-white hover:bg-white/10"}`}>
-              {t === "dark" ? "Dark" : "Light"}
-            </button>
-          ))}
-        </div>
+        <button type="button" onClick={() => go(-1)} disabled={index === 0} className={`${btn} border border-white/40 hover:bg-white/10`}>
+          Back
+        </button>
+        <button type="button" onClick={() => go(1)} disabled={index === slides.length - 1} className={`${btn} border border-white/40 hover:bg-white/10`}>
+          Next
+        </button>
         <button type="button" onClick={downloadImages} disabled={Boolean(busy?.endsWith("…"))} className={`${btn} bg-white text-black hover:bg-white/90`}>
           Download images
         </button>
@@ -142,9 +144,9 @@ export function Viewer({ slides, name, theme, onTheme, onClose, fonts }: Props) 
       <StaticContext.Provider value={true}>
         <div aria-hidden="true" className="wrap-static" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
           {slides.map((s, i) => (
-            <div key={`${s.id}-export-${theme}`} ref={(el) => {
+            <div key={`${s.id}-export`} ref={(el) => {
                 exportRefs.current[i] = el;
-              }} data-wrap-theme={theme} style={{ width: SLIDE_W, height: SLIDE_H }}>
+              }} style={{ width: SLIDE_W, height: SLIDE_H }}>
               {s.render()}
             </div>
           ))}
