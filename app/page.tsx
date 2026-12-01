@@ -5,6 +5,19 @@ import { IchieMark } from "./components/ichie-mark";
 
 const flagships = [
   {
+    title: "Community Christmas Map",
+    outcome: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
+    role: "Design and build",
+    stack: ["Figma", "Next.js", "MapLibre", "Motion"],
+    year: 2026,
+    url: "https://www.communitychristmas.org.uk",
+    linkLabel: "Live site",
+    slug: "community-christmas-map",
+    image: "/work/logos/marmalade.png",
+    imageBackground: "bg-[#193c34]",
+    imageClassName: "object-contain p-1",
+  },
+  {
     title: "GetSociable",
     outcome: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
     role: "Design engineer placement",
@@ -29,19 +42,6 @@ const flagships = [
     image: "/work/logos/ichie.png",
     imageBackground: "bg-[#111111]",
     imageClassName: "object-cover scale-[4]",
-  },
-  {
-    title: "Community Christmas Map",
-    outcome: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
-    role: "Design and build",
-    stack: ["Figma", "Next.js", "MapLibre", "Motion"],
-    year: 2026,
-    url: "https://www.communitychristmas.org.uk",
-    linkLabel: "Live site",
-    slug: "community-christmas-map",
-    image: "/work/logos/marmalade.png",
-    imageBackground: "bg-[#193c34]",
-    imageClassName: "object-contain p-1",
   },
   {
     title: "Andy J. Egan Company",
@@ -93,15 +93,19 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
-              design engineer in London with six years of frontend
-              experience. I design interfaces, build interactive prototypes,
-              and ship products with React and Vue.
+              Design Engineer in London with seven years of experience across
+              product design and engineering. I work on complex interfaces,
+              design systems and interactive experiences, taking ideas from
+              concept to production.
             </p>
             <p>
-              Currently working as a Design Engineer
-              at{" "}
-              <a href="https://getsociable.app/" target="_blank" rel="noopener">
-                GetSociable
+              Currently building{" "}
+              <a
+                href="https://www.londondesignguide.co.uk/"
+                target="_blank"
+                rel="noopener"
+              >
+                London Design Guide
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
               .

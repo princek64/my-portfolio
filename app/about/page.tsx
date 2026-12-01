@@ -15,7 +15,7 @@ export default function About() {
 
       <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
         <p>
-          i've spent six years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
+          i've spent seven years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
         </p>
         <p>
           that's what led me to design engineering: working somewhere between the two, where a Figma frame can become a real interface, and where writing the code can expose problems the mockup didn't.
