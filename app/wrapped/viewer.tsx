@@ -32,7 +32,7 @@ export function Viewer({ slides, name, fonts }: Props) {
     // Room for the site header, the progress bar and the controls; on phones the buttons wrap onto two rows.
     const fit = () => {
       // Beside the slide: its sign, the wall and rails above and below, then the controls.
-      const reserve = window.innerWidth < 520 ? 520 : 420;
+      const reserve = window.innerWidth < 520 ? 520 : 330;
       setScale(Math.min((window.innerWidth - 24 - SIGN_PAD * 2) / SLIDE_W, Math.max(0.5, (window.innerHeight - reserve) / SLIDE_H), 1.2));
     };
     fit();
@@ -176,7 +176,7 @@ function Platform({ children }: { children: ReactNode }) {
   return (
     <div className="wrap-platform w-screen">
       <div className="h-3 bg-[#141414]" aria-hidden="true" />
-      <div className="wrap-wall flex justify-center px-3 py-6">{children}</div>
+      <div className="wrap-wall flex justify-center px-3 py-5">{children}</div>
       <div className="flex h-[30px] items-center overflow-hidden bg-[#FFD300]" aria-hidden="true">
         <div className="wrap-gap flex whitespace-nowrap text-[18px] tracking-[0.08em] text-[#121212]" style={{ fontFamily: F.display }}>
           {words}
