@@ -214,12 +214,20 @@ export default function Page() {
           })}
         </div>
 
-        <Link
-          href="/work"
-          className="inline-block text-sm font-medium text-neutral-700 dark:text-neutral-300 mt-10 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
-        >
-          view all work →
-        </Link>
+        <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium">
+          <Link
+            href="/playground"
+            className="text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
+          >
+            try the experiments →
+          </Link>
+          <Link
+            href="/work"
+            className="text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
+          >
+            view all work →
+          </Link>
+        </div>
       </section>
 
       {/* ── Human section ─────────────────────────────────────────────── */}

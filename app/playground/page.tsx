@@ -1,0 +1,145 @@
+import React from "react";
+import Image from "next/image";
+import type { Metadata } from "next";
+import { personalProjects } from "../work/work-data";
+import { AdaptiveDemo } from "./adaptive-demo";
+import { TokensDemo } from "./tokens-demo";
+import { SwitchDemo } from "./switch-demo";
+
+export const metadata: Metadata = {
+  title: "Playground",
+  description:
+    "Small working experiments in adaptive interfaces, design tokens and interaction states.",
+};
+
+function Experiment({
+  id,
+  title,
+  intro,
+  decisions,
+  children,
+}: {
+  id: string;
+  title: string;
+  intro: string;
+  decisions: string[];
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="mt-14">
+      <h2
+        id={id}
+        className="text-lg font-semibold tracking-tight text-black dark:text-white"
+      >
+        {title}
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+        {intro}
+      </p>
+      <div className="mt-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-5">
+        {children}
+      </div>
+      <ul className="mt-4 space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+        {decisions.map((d) => (
+          <li key={d} className="pl-4 relative before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-neutral-400 dark:before:bg-neutral-600">
+            {d}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function Playground() {
+  return (
+    <section className="animate-page-enter">
+      <h1 className="mb-3 text-2xl font-medium tracking-tight gradient-text">
+        playground.
+      </h1>
+      <p className="text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+        Small things I make out of curiosity. They all work, so click them,
+        tab through them and break them.
+      </p>
+
+      <Experiment
+        id="adaptive"
+        title="An interface that picks its own layout"
+        intro="My MA research tested interfaces where a language model reads what someone wants and chooses a layout from a fixed set. This is a small version of that idea for flight search."
+        decisions={[
+          "It always says which layout it chose and why, because people trust a change they can explain.",
+          "You can override the choice in one click. The layout is a suggestion, not a decision made for you.",
+          "The layouts are a fixed set I designed. The model only chooses between them, so the interface stays predictable.",
+        ]}
+      >
+        <AdaptiveDemo />
+      </Experiment>
+
+      <Experiment
+        id="tokens"
+        title="One set of design tokens, five formats"
+        intro="At GetSociable I set up tokens that export to CSS, Tailwind, SwiftUI and Android. This uses this site's own tokens: change the indigo and every format updates."
+        decisions={[
+          "Tokens live in one place, and the formats are generated from it, so design and code can't drift apart.",
+          "Names follow the same pattern in every format, so a developer can guess the one they haven't seen.",
+          "The JSON follows the W3C design tokens format, a shared standard that tooling can read.",
+        ]}
+      >
+        <TokensDemo />
+      </Experiment>
+
+      <Experiment
+        id="switch"
+        title="A switch with all its states"
+        intro="A toggle looks simple until you build every state. This one is a real switch, so a keyboard and a screen reader both work."
+        decisions={[
+          "It's a button with the switch role. Space and Enter work, and the state is announced.",
+          "The state is written out as well as coloured, so colour is never the only signal.",
+          "The thumb stretches when pressed and settles with a small spring. With reduced motion turned on, it just moves.",
+        ]}
+      >
+        <SwitchDemo />
+      </Experiment>
+
+      <section aria-labelledby="bigger" className="mt-16">
+        <h2
+          id="bigger"
+          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
+        >
+          bigger side projects
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
+          {personalProjects.map(({ title, href, preview, cardImage, description }) => {
+            const external = !href.startsWith("/");
+            return (
+              <article key={href}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+                  className="group block rounded-2xl"
+                >
+                  <div className="relative aspect-[1053/454] overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600">
+                    <Image
+                      src={cardImage ?? preview}
+                      alt=""
+                      fill
+                      sizes="(max-width: 680px) 100vw, 308px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
+                    {title}{" "}
+                    <span aria-hidden="true">{external ? "↗︎" : "→"}</span>
+                    {external && <span className="sr-only">(opens in a new tab)</span>}
+                  </h3>
+                </a>
+                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                  {description}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </section>
+  );
+}

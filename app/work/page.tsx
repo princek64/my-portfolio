@@ -106,7 +106,11 @@ export default function Work() {
           playground
         </h2>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-          Things I make out of curiosity.
+          Things I make out of curiosity.{" "}
+          <Link href="/playground" className="underline underline-offset-2 hover:text-neutral-900 dark:hover:text-neutral-100">
+            Try the experiments
+          </Link>
+          .
         </p>
         <div className="space-y-10">
           {personalProjects.map(({ title, href, preview, description }) => (
