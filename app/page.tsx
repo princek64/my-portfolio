@@ -61,12 +61,14 @@ const testimonials = [
       "Prince took ownership of the project from the initial brief right through to completion, leading the design and development and keeping everything on schedule.",
     name: "Lorna Collingwood",
     role: "Client · Community Christmas, Marmalade Trust",
+    photo: "/work/testimonials/lorna.webp",
   },
   {
     quote:
       "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
     name: "Peter McCleery",
     role: "Founder & CEO · GetSociable",
+    photo: "/work/testimonials/peter.webp",
   },
   {
     quote:
@@ -166,22 +168,40 @@ export default function Page() {
           kind words
         </h2>
         <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {testimonials.map(({ quote, name, role }) => (
+          {testimonials.map(({ quote, name, role, photo }) => (
             <li key={name} className="flex">
               <figure className="flex w-full flex-col rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
-                <blockquote>
+                <figcaption className="flex items-start gap-3 sm:min-h-[2.75rem]">
+                  {photo ? (
+                    <Image
+                      src={photo}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-300"
+                    >
+                      {name.split(" ").map((part) => part[0]).join("")}
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-tight text-neutral-900 dark:text-neutral-100">
+                      {name}
+                    </span>
+                    <span className="block mt-0.5 text-xs leading-snug text-neutral-600 dark:text-neutral-400">
+                      {role}
+                    </span>
+                  </span>
+                </figcaption>
+                <blockquote className="mt-4">
                   <p className="text-sm leading-relaxed text-neutral-900 dark:text-neutral-100">
                     {"\u201C"}{quote}{"\u201D"}
                   </p>
                 </blockquote>
-                <figcaption className="mt-auto pt-4">
-                  <span className="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
-                    {name}
-                  </span>
-                  <span className="block mt-0.5 text-xs leading-snug text-neutral-600 dark:text-neutral-400 sm:min-h-[2.1rem]">
-                    {role}
-                  </span>
-                </figcaption>
               </figure>
             </li>
           ))}
