@@ -465,27 +465,3 @@ table {
   background: #262626;
   color: #a3a3a3;
 }
-
-/* ─── Featured project card ──────────────────────────────────────────── */
-.featured-card {
-  display: flex;
-  gap: 14px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.2s;
-}
-
-.featured-card:hover {
-  transform: translateY(-2px);
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.dark .featured-card {
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-.dark .featured-card:hover {
-  background: rgba(255, 255, 255, 0.03);
-}

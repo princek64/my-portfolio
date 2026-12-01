@@ -1,60 +1,62 @@
 import Image from "next/image";
 import Link from "next/link";
 import { socialLinks } from "./config";
-import { IchieMark } from "./components/ichie-mark";
+import { ProjectShowcase, type Showcase } from "./components/project-showcase";
+import { personalProjects } from "./work/work-data";
 
-const flagships = [
+const featured: Showcase[] = [
   {
     title: "Community Christmas Map",
-    outcome: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
-    role: "Design and build",
-    stack: ["Figma", "Next.js", "MapLibre", "Motion"],
     year: 2026,
+    description: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
+    label: "Design + build",
+    tags: ["Design lead", "Figma", "Next.js", "MapLibre"],
+    slug: "community-christmas-map",
     url: "https://www.communitychristmas.org.uk",
     linkLabel: "Live site",
-    slug: "community-christmas-map",
-    image: "/work/logos/marmalade.png",
-    imageBackground: "bg-[#193c34]",
-    imageClassName: "object-contain p-1",
+    background: "bg-[#193c34]",
+    aspect: "aspect-[640/340]",
+    priority: true,
+    images: [
+      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 4.4, top: 7, size: 65.6, sizes: "(max-width: 640px) 66vw, 420px", screen: true },
+      { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 62.5, top: 6.5, size: 19.5, sizes: "(max-width: 640px) 20vw, 125px" },
+      { src: "/work/community-christmas-map/mobile-game.png", width: 802, height: 1626, left: 78.5, top: 10.5, size: 19.5, sizes: "(max-width: 640px) 20vw, 125px" },
+    ],
   },
   {
     title: "GetSociable",
-    outcome: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
-    role: "Design engineer (contract)",
-    stack: ["Figma", "AI prototyping"],
     year: 2026,
+    description: "Redesigned onboarding and discovery for a live events app, and built prototypes for developer handoff.",
+    label: "Design + prototype",
+    tags: ["Contract", "Figma", "AI prototyping"],
+    slug: "getsociable",
     url: "https://getsociable.app/",
     linkLabel: "Live app",
-    slug: "getsociable",
-    image: "/work/logos/getsociable.png",
-    imageBackground: "bg-black",
-    imageClassName: "object-contain p-1",
+    background: "bg-[#0a0a0a]",
+    aspect: "aspect-[308/260]",
+    images: [
+      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 3.2, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 33.8, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 64.3, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+    ],
   },
   {
     title: "Ichie",
-    outcome: "Designed and built a personal CRM for remembering the people you meet at events and following up afterwards.",
-    role: "Product design and build",
-    stack: ["React", "Next.js", "Supabase"],
     year: 2026,
+    description: "A personal CRM for remembering the people you meet at events. Designed and built end to end.",
+    label: "Design + build",
+    tags: ["Next.js", "Supabase"],
+    slug: "ichie",
     url: "https://ichie-web.vercel.app/",
     linkLabel: "Live app",
-    slug: "ichie",
-    image: "/work/logos/ichie.png",
-    imageBackground: "bg-[#111111]",
-    imageClassName: "object-cover scale-[4]",
+    background: "bg-[#141029]",
+    aspect: "aspect-[308/260]",
+    images: [
+      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 3.2, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 33.8, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 64.3, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+    ],
   },
-  {
-    title: "Andy J. Egan Company",
-    outcome: "Built time entry and credentialing tools for field workers, with a focus on reliable everyday use.",
-    role: "Frontend developer",
-    stack: ["Angular"],
-    year: 2023,
-    url: "https://www.andyegan.com/",
-    linkLabel: "Company website",
-    image: "/work/logos/egan.png",
-    imageBackground: "bg-white",
-    imageClassName: "object-contain p-1.5",
-  }
 ];
 
 export default function Page() {
@@ -83,7 +85,7 @@ export default function Page() {
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
           <div className="flex items-center gap-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
-            <span>open to design engineering and frontend roles in London</span>
+            <span>open to design engineering and product design roles in London</span>
           </div>
 
           <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
@@ -93,10 +95,9 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
-              Design Engineer in London with seven years of experience across
-              product design and engineering. I work on complex interfaces,
-              design systems and interactive experiences, taking ideas from
-              concept to production.
+              Product designer and design engineer in London, with seven
+              years of experience. I design interfaces, build them in code,
+              and take ideas from concept to production.
             </p>
             <p>
               Currently building{" "}
@@ -123,90 +124,69 @@ export default function Page() {
         </div>
       </div>
 
-      {/* ── Flagship projects ────────────────────────────────────────── */}
-      <div>
-        <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
-          featured work
+      {/* ── Selected work ────────────────────────────────────────────── */}
+      <section aria-labelledby="selected-work">
+        <h2
+          id="selected-work"
+          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
+        >
+          selected work
         </h2>
-        <div className="flex flex-col gap-3">
-          {flagships.map((project) => {
-            const inner = (
-              <>
-                <div
-                  aria-hidden="true"
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-lg flex-shrink-0 relative overflow-hidden border border-neutral-200/50 dark:border-neutral-800/50 ${project.imageBackground}`}
-                >
-                  {project.title === "Ichie" ? (
-                    <IchieMark compact />
-                  ) : (
-                    <Image
-                      src={project.image}
-                      alt=""
-                      fill
-                      sizes="80px"
-                      className={project.imageClassName}
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
-                    {project.title}
-                  </span>
-                  <span className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 line-clamp-2 mt-0.5">
-                    {project.outcome}
-                  </span>
-                  <span className="text-xs text-neutral-600 dark:text-neutral-300 mt-1">
-                    {[project.role, ...project.stack].join(" · ")}
-                  </span>
-                </div>
-              </>
-            );
-
-            return (
-            <div key={project.title} className="featured-card group">
-              {project.slug ? (
-                <Link
-                  href={`/work/${project.slug}`}
-                  className="flex gap-[14px] flex-1 min-w-0"
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex gap-[14px] flex-1 min-w-0"
-                >
-                  {inner}
-                  <span className="sr-only">({project.linkLabel}, opens in a new tab)</span>
-                </a>
-              )}
-              {project.url && (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`${project.title} ${project.linkLabel} (opens in a new tab)`}
-                  className="self-center text-neutral-400 dark:text-neutral-500 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
-                  tabIndex={project.slug ? undefined : -1}
-                  aria-hidden={project.slug ? undefined : true}
-                >
-                  <span aria-hidden="true">{"↗︎"}</span>
-                </a>
-              )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
+          {featured.map((project, index) => (
+            <div key={project.slug} className={index === 0 ? "sm:col-span-2" : undefined}>
+              <ProjectShowcase {...project} />
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="personal-projects" className="mt-16">
+        <h2
+          id="personal-projects"
+          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
+        >
+          personal projects
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
+          {personalProjects.map(({ title, href, preview, description }) => {
+            const external = !href.startsWith("/");
+            return (
+              <article key={href}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+                  className="group block rounded-2xl"
+                >
+                  <Image
+                    src={preview}
+                    alt=""
+                    width={1200}
+                    height={630}
+                    sizes="(max-width: 680px) 100vw, 308px"
+                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                  />
+                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
+                    {title}{" "}
+                    <span aria-hidden="true">{external ? "\u2197\uFE0E" : "→"}</span>
+                    {external && <span className="sr-only">(opens in a new tab)</span>}
+                  </h3>
+                </a>
+                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                  {description}
+                </p>
+              </article>
             );
           })}
         </div>
 
         <Link
           href="/work"
-          className="inline-block text-sm font-medium text-neutral-500 dark:text-neutral-400 mt-8 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
+          className="inline-block text-sm font-medium text-neutral-500 dark:text-neutral-400 mt-10 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
         >
           view all work →
         </Link>
-      </div>
+      </section>
 
       {/* ── Human section ─────────────────────────────────────────────── */}
       <div className="mb-4 mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800">
