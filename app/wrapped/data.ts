@@ -54,35 +54,45 @@ export type WrapData = {
 /** Prince's wrap. Busiest month, gap and communities still to confirm against the cleaned list. */
 export const PRINCE: WrapData = {
   name: "Prince",
-  total: 292,
-  mix: { socials: 109, meetups: 57, talks: 46, hackathons: 32, conferences: 22, workshops: 16 },
-  mixNote: "32 hackathons. Not all of them on purpose.",
+  total: 285,
+  mix: { socials: 106, meetups: 56, talks: 45, hackathons: 31, conferences: 21, workshops: 16 },
+  mixNote: "31 hackathons. Not all of them on purpose.",
   gap: { from: "January", to: "February", count: 6 },
   busiest: {
     month: "November",
-    count: 52,
+    count: 51,
     highlights: ["Hacker House", "Solana Breakpoint", "DDX Conference"],
   },
   communities: [
     { name: "AI Native Dev", count: 7 },
-    { name: "Notion London", count: 6 },
-    { name: "React Native", count: 6 },
     { name: "Codex", count: 5 },
+    { name: "Notion London", count: 4 },
+    { name: "React Native", count: 4 },
   ],
   wildcard: "100 people doing nothing for 3 hours.",
   traveller: {
     name: "The Night Tube Regular",
     line: "Last one out. The after-party is where it happens.",
-    issued: "ISSUED FOR 109 SOCIALS + 57 MEETUPS",
+    issued: "ISSUED FOR 106 SOCIALS + 56 MEETUPS",
   },
   built: [
     "Ichie",
     "Champion Brew",
     "MA Digital Media Design",
-    "Community Christmas",
     "GetSociable",
+    "Community Christmas",
     "London Design Guide",
   ],
+};
+
+/** Where each station on the "built" slide goes. Champion Brew and the MA point at the closest page on this site until there is a better one. */
+export const BUILT_LINKS: Record<string, string> = {
+  Ichie: "https://ichie-web.vercel.app/",
+  "Champion Brew": "/work/london-coffee-roasters",
+  "MA Digital Media Design": "/about",
+  GetSociable: "https://getsociable.app/",
+  "Community Christmas": "https://www.communitychristmas.org.uk",
+  "London Design Guide": "https://www.londondesignguide.co.uk/",
 };
 
 export const TUBE_STATIONS = 272;

@@ -1,6 +1,6 @@
 "use client";
 
-import { numberWord, type WrapData } from "../data";
+import { BUILT_LINKS, numberWord, type WrapData } from "../data";
 import { Arrow, Board, C, F, Frame, Kicker, LINE, body, delay, headline, mono, type SlideProps } from "./parts";
 
 type P = SlideProps & { data: WrapData };
@@ -135,7 +135,11 @@ export function Built({ data, ...frame }: P) {
                     <div style={{ position: "absolute", left: 27, top: 17, width: 13, height: 10, background: LINE.bakerloo }} />
                   )}
                 </div>
-                <span style={{ fontSize: end ? 21 : 19, fontWeight: end ? 800 : 600, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{name}</span>
+                {BUILT_LINKS[name] ? (
+                  <a href={BUILT_LINKS[name]} target={BUILT_LINKS[name]?.startsWith("http") ? "_blank" : undefined} rel="noopener" style={{ fontSize: end ? 21 : 19, fontWeight: end ? 800 : 600, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, color: "inherit", textDecoration: "underline", textDecorationThickness: 2, textUnderlineOffset: 4 }}>{name}</a>
+                ) : (
+                  <span style={{ fontSize: end ? 21 : 19, fontWeight: end ? 800 : 600, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{name}</span>
+                )}
                 {end && <span style={{ marginLeft: "auto", ...mono(10, { letterSpacing: "0.1em" }), color: "#ffffff", background: "#121212", padding: "4px 7px", whiteSpace: "nowrap" }}>NOW OPEN</span>}
               </div>
             );
@@ -179,15 +183,16 @@ export function End({ data: _data, ...frame }: P) {
       </h2>
       <p className="wrap-rise" style={body({ ...delay(650) })}>Thanks for riding along. See you in 2027.</p>
       <div className="wrap-rise" style={{ margin: "20px 30px 0", display: "flex", flexDirection: "column", gap: 10, ...delay(850) }}>
-        <div style={{ background: "var(--wrap-cta-bg, #ffffff)", color: "var(--wrap-cta-ink, #121212)", borderRadius: 8, padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <a href="https://www.londondesignguide.co.uk/" target="_blank" rel="noopener" style={{ textDecoration: "none", background: "var(--wrap-cta-bg, #ffffff)", color: "var(--wrap-cta-ink, #121212)", borderRadius: 8, padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
             <span style={{ ...mono(11, { letterSpacing: "0.12em" }), color: "var(--wrap-cta-label, #4a4a4a)" }}>FIND YOUR NEXT EVENT</span>
             <span style={{ fontSize: 22, fontWeight: 800 }}>londondesignguide.co.uk</span>
           </div>
           <Arrow size={26} />
-        </div>
+        </a>
         <span style={{ fontSize: 15, fontWeight: 500, color: C.muted }}>
-          Collected along the way: <span style={{ color: C.ink, fontWeight: 700 }}>the-lanyard-archive.vercel.app</span>
+          Collected along the way:{" "}
+          <a href="https://the-lanyard-archive.vercel.app" target="_blank" rel="noopener" style={{ color: C.ink, fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>the-lanyard-archive.vercel.app</a>
         </span>
       </div>
     </Frame>
