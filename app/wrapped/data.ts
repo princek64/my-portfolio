@@ -64,7 +64,6 @@ export const PRINCE: WrapData = {
     highlights: ["Hacker House", "Solana Breakpoint", "DDX Conference"],
   },
   communities: [
-    { name: "Geo Meetup", count: 8 },
     { name: "AI Native Dev", count: 7 },
     { name: "Notion London", count: 6 },
     { name: "React Native", count: 6 },
