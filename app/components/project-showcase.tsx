@@ -10,6 +10,8 @@ export type StageImage = {
   size: number;
   sizes: string;
   screen?: boolean;
+  rotate?: number;
+  layer?: "front" | "back";
 };
 
 export type Showcase = {
@@ -24,7 +26,6 @@ export type Showcase = {
   aspect: string;
   images: StageImage[];
   priority?: boolean;
-  fade?: boolean;
 };
 
 export function ProjectShowcase({
@@ -39,7 +40,6 @@ export function ProjectShowcase({
   aspect,
   images,
   priority,
-  fade,
 }: Showcase) {
   return (
     <article className="group flex w-full flex-col">
@@ -50,40 +50,38 @@ export function ProjectShowcase({
         className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
-        <div
-          className="absolute inset-0"
-          style={
-            fade
-              ? {
-                  maskImage: "linear-gradient(to bottom, #000 62%, transparent 91%)",
-                  WebkitMaskImage: "linear-gradient(to bottom, #000 62%, transparent 91%)",
-                }
-              : undefined
-          }
-        >
-          {images.map((image) => (
-            <Image
-              key={image.src}
-              src={image.src}
-              alt=""
-              width={image.width}
-              height={image.height}
-              sizes={image.sizes}
-              priority={priority}
-              className="absolute"
-              style={{
-                left: `${image.left}cqw`,
-                top: `${image.top}cqw`,
-                width: `${image.size}cqw`,
-                height: "auto",
-                ...(image.screen && {
-                  borderRadius: "1.6cqw",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                }),
-              }}
-            />
-          ))}
-        </div>
+        {images.map((image) => (
+          <Image
+            key={image.src}
+            src={image.src}
+            alt=""
+            width={image.width}
+            height={image.height}
+            sizes={image.sizes}
+            priority={priority}
+            className="absolute"
+            style={{
+              left: `${image.left}cqw`,
+              top: `${image.top}cqw`,
+              width: `${image.size}cqw`,
+              height: "auto",
+              ...(image.rotate && {
+                transform: `rotate(${image.rotate}deg)`,
+                transformOrigin: "50% 100%",
+              }),
+              ...(image.layer === "front" && {
+                filter: "drop-shadow(0 1.4cqw 2.6cqw rgba(0,0,0,0.38))",
+              }),
+              ...(image.layer === "back" && {
+                filter: "brightness(0.8) drop-shadow(0 1.4cqw 2.6cqw rgba(0,0,0,0.22))",
+              }),
+              ...(image.screen && {
+                borderRadius: "1.6cqw",
+                border: "1px solid rgba(255,255,255,0.12)",
+              }),
+            }}
+          />
+        ))}
       </Link>
 
       <div className="flex justify-between items-start gap-3 mt-4">
