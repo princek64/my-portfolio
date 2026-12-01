@@ -75,6 +75,7 @@ const testimonials = [
       "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
     name: "Robert Armbrister",
     role: "President/CEO · SPARK Business Works",
+    photo: "/work/testimonials/robert.webp",
   },
 ];
 
