@@ -8,28 +8,26 @@ import { SLIDE_H, SLIDE_W, StaticContext } from "./slides/parts";
 type Props = {
   slides: DeckSlide[];
   name: string;
-  onClose: () => void;
   fonts: string;
 };
 
 const btn =
   "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50";
 
-/** Tap-through slides, like Stories: tap the right side for next, the left for back. */
-export function Viewer({ slides, name, onClose, fonts }: Props) {
+/** Tap-through slides, like Stories, shown in the page: tap the right side for next, the left third for back. */
+export function Viewer({ slides, name, fonts }: Props) {
   const [index, setIndex] = useState(0);
   const [scale, setScale] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
   const exportRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const closeRef = useRef<HTMLButtonElement>(null);
 
   const go = useCallback((step: number) => setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))), [slides.length]);
 
   useEffect(() => {
-    // Room for the progress bar and controls; on phones the buttons wrap onto two rows.
+    // Room for the site header, the progress bar and the controls; on phones the buttons wrap onto two rows.
     const fit = () => {
-      const reserve = window.innerWidth < 520 ? 260 : 190;
-      setScale(Math.min((window.innerWidth - 24) / SLIDE_W, (window.innerHeight - reserve) / SLIDE_H, 1.6));
+      const reserve = window.innerWidth < 520 ? 380 : 320;
+      setScale(Math.min((window.innerWidth - 48) / SLIDE_W, Math.max(0.5, (window.innerHeight - reserve) / SLIDE_H), 1.2));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -37,20 +35,14 @@ export function Viewer({ slides, name, onClose, fonts }: Props) {
   }, []);
 
   useEffect(() => {
-    closeRef.current?.focus();
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select")) return;
       if (event.key === "ArrowRight") go(1);
       if (event.key === "ArrowLeft") go(-1);
-      if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [go, onClose]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
 
   async function renderAll(): Promise<string[]> {
     const pngs: string[] = [];
@@ -90,7 +82,7 @@ export function Viewer({ slides, name, onClose, fonts }: Props) {
   const slide = slides[index];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Your 2026 wrap" className={`fixed inset-0 z-[10000] flex flex-col items-center bg-[#0a0a0a] text-white ${fonts}`}>
+    <div role="region" aria-label="Your 2026 wrap" className={`mx-auto flex w-full max-w-[600px] flex-col items-center rounded-2xl bg-[#0a0a0a] pb-1 text-white ${fonts}`}>
       <div className="flex w-full max-w-[560px] items-center gap-3 px-3 pt-3">
         <div className="flex flex-1 gap-1" aria-hidden="true">
           {slides.map((s, i) => (
@@ -98,11 +90,6 @@ export function Viewer({ slides, name, onClose, fonts }: Props) {
           ))}
         </div>
         <span className="font-mono text-xs tabular-nums text-white/80">{`${index + 1} / ${slides.length}`}</span>
-        <button ref={closeRef} type="button" onClick={onClose} className={`${btn} min-w-11 px-0 hover:bg-white/10`} aria-label="Close and edit">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
       </div>
 
       <div className="relative mt-3 flex flex-1 items-start justify-center" style={{ width: SLIDE_W * scale }}>
