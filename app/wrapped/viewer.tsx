@@ -3,13 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DeckSlide } from "./deck";
 import { fileSlug, saveFile, slidesToPdf, slideToPng } from "./export";
-import { SLIDE_H, SLIDE_W, StaticContext } from "./slides/parts";
+import type { ReactNode } from "react";
+import { F, SLIDE_H, SLIDE_W, StaticContext } from "./slides/parts";
 
 type Props = {
   slides: DeckSlide[];
   name: string;
   fonts: string;
 };
+
+/** The slide is mounted on an enamel sign: this much cream all round it. */
+const SIGN_PAD = 14;
 
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-[#0098D4] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950";
 const pill = `inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-medium transition-colors disabled:opacity-50 ${ring}`;
@@ -27,8 +31,9 @@ export function Viewer({ slides, name, fonts }: Props) {
   useEffect(() => {
     // Room for the site header, the progress bar and the controls; on phones the buttons wrap onto two rows.
     const fit = () => {
-      const reserve = window.innerWidth < 520 ? 400 : 300;
-      setScale(Math.min((window.innerWidth - 48) / SLIDE_W, Math.max(0.5, (window.innerHeight - reserve) / SLIDE_H), 1.2));
+      // Beside the slide: its sign, the wall and rails above and below, then the controls.
+      const reserve = window.innerWidth < 520 ? 520 : 420;
+      setScale(Math.min((window.innerWidth - 24 - SIGN_PAD * 2) / SLIDE_W, Math.max(0.5, (window.innerHeight - reserve) / SLIDE_H), 1.2));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -83,25 +88,35 @@ export function Viewer({ slides, name, fonts }: Props) {
   const slide = slides[index];
 
   return (
-    <div role="region" aria-label="Your 2026 wrap" className={`mx-auto flex w-full max-w-[600px] flex-col items-center ${fonts}`}>
-      <div
-        style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }}
-        className="overflow-hidden rounded-xl shadow-[0_20px_50px_-24px_rgba(0,0,0,0.55)]"
-        onClick={(event) => {
-          const target = event.target as HTMLElement;
-          // Links inside a slide open as links; the start button moves on; any other tap moves on (right side) or back (left third).
-          if (target.closest("a")) return;
-          if (target.closest("[data-wrap-next]")) return go(1);
-          const box = event.currentTarget.getBoundingClientRect();
-          go(event.clientX - box.left < box.width / 3 ? -1 : 1);
-        }}
-      >
-        <div key={slide.id} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
-          {slide.render()}
+    <div role="region" aria-label="Your 2026 wrap" className={`wrap-stage mx-auto flex w-full max-w-[600px] flex-col items-center ${fonts}`}>
+      <Platform>
+        <div
+          style={{ width: SLIDE_W * scale + SIGN_PAD * 2, padding: SIGN_PAD }}
+          className="wrap-sign relative rounded-[14px] bg-[#F8F6F0]"
+        >
+          {[["left-[5px] top-[5px]"], ["right-[5px] top-[5px]"], ["bottom-[5px] left-[5px]"], ["bottom-[5px] right-[5px]"]].map(([pos]) => (
+            <span key={pos} aria-hidden="true" className={`absolute size-[5px] rounded-full bg-[#9a978e] ${pos}`} />
+          ))}
+          <div
+            style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }}
+            className="overflow-hidden rounded-md"
+            onClick={(event) => {
+              const target = event.target as HTMLElement;
+              // Links inside a slide open as links; the start button moves on; any other tap moves on (right side) or back (left third).
+              if (target.closest("a")) return;
+              if (target.closest("[data-wrap-next]")) return go(1);
+              const box = event.currentTarget.getBoundingClientRect();
+              go(event.clientX - box.left < box.width / 3 ? -1 : 1);
+            }}
+          >
+            <div key={slide.id} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
+              {slide.render()}
+            </div>
+          </div>
         </div>
-      </div>
+      </Platform>
 
-      <div className="mt-5 flex w-full items-center gap-3" style={{ maxWidth: Math.max(SLIDE_W * scale, 320) }}>
+      <div className="mt-6 flex w-full items-center gap-3" style={{ maxWidth: Math.max(SLIDE_W * scale, 320) }}>
         <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous slide" className={chevron}>
           <Chevron direction="left" />
         </button>
@@ -148,5 +163,26 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
     </svg>
+  );
+}
+
+/** The platform the sign hangs on: tiled wall between two black rails, with the yellow warning strip along the bottom. Full width of the window. */
+function Platform({ children }: { children: ReactNode }) {
+  const words = Array.from({ length: 10 }, (_, i) => (
+    <span key={i} style={{ paddingRight: 32 }}>
+      MIND THE GAP
+    </span>
+  ));
+  return (
+    <div className="wrap-platform w-screen">
+      <div className="h-3 bg-[#141414]" aria-hidden="true" />
+      <div className="wrap-wall flex justify-center px-3 py-6">{children}</div>
+      <div className="flex h-[30px] items-center overflow-hidden bg-[#FFD300]" aria-hidden="true">
+        <div className="wrap-gap flex whitespace-nowrap text-[18px] tracking-[0.08em] text-[#121212]" style={{ fontFamily: F.display }}>
+          {words}
+        </div>
+      </div>
+      <div className="h-3 bg-[#141414]" aria-hidden="true" />
+    </div>
   );
 }
