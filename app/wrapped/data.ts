@@ -56,7 +56,7 @@ export const PRINCE: WrapData = {
   name: "Prince",
   total: 285,
   mix: { socials: 106, meetups: 56, talks: 45, hackathons: 31, conferences: 21, workshops: 16 },
-  mixNote: "31 hackathons. Not all of them on purpose.",
+  mixNote: "31 hackathons. Sleep was the delayed service.",
   gap: { from: "January", to: "February", count: 6 },
   busiest: {
     month: "November",
