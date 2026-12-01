@@ -11,8 +11,9 @@ type Props = {
   fonts: string;
 };
 
-const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 disabled:opacity-50";
+const ring = "outline-none focus-visible:ring-2 focus-visible:ring-[#0098D4] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950";
+const pill = `inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-medium transition-colors disabled:opacity-50 ${ring}`;
+const chevron = `inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-neutral-900 transition-colors hover:bg-neutral-100 disabled:opacity-30 disabled:hover:bg-transparent dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-800 ${ring}`;
 
 /** Tap-through slides, like Stories, shown in the page: tap the right side for next, the left third for back. */
 export function Viewer({ slides, name, fonts }: Props) {
@@ -26,7 +27,7 @@ export function Viewer({ slides, name, fonts }: Props) {
   useEffect(() => {
     // Room for the site header, the progress bar and the controls; on phones the buttons wrap onto two rows.
     const fit = () => {
-      const reserve = window.innerWidth < 520 ? 380 : 320;
+      const reserve = window.innerWidth < 520 ? 400 : 300;
       setScale(Math.min((window.innerWidth - 48) / SLIDE_W, Math.max(0.5, (window.innerHeight - reserve) / SLIDE_H), 1.2));
     };
     fit();
@@ -82,47 +83,49 @@ export function Viewer({ slides, name, fonts }: Props) {
   const slide = slides[index];
 
   return (
-    <div role="region" aria-label="Your 2026 wrap" className={`mx-auto flex w-full max-w-[600px] flex-col items-center rounded-2xl bg-[#0a0a0a] pb-1 text-white ${fonts}`}>
-      <div className="flex w-full max-w-[560px] items-center gap-3 px-3 pt-3">
-        <div className="flex flex-1 gap-1" aria-hidden="true">
-          {slides.map((s, i) => (
-            <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-white" : "bg-white/25"}`} />
-          ))}
+    <div role="region" aria-label="Your 2026 wrap" className={`mx-auto flex w-full max-w-[600px] flex-col items-center ${fonts}`}>
+      <div
+        style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }}
+        className="overflow-hidden rounded-xl shadow-[0_20px_50px_-24px_rgba(0,0,0,0.55)]"
+        onClick={(event) => {
+          const target = event.target as HTMLElement;
+          // Links inside a slide open as links; the start button moves on; any other tap moves on (right side) or back (left third).
+          if (target.closest("a")) return;
+          if (target.closest("[data-wrap-next]")) return go(1);
+          const box = event.currentTarget.getBoundingClientRect();
+          go(event.clientX - box.left < box.width / 3 ? -1 : 1);
+        }}
+      >
+        <div key={slide.id} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
+          {slide.render()}
         </div>
-        <span className="font-mono text-xs tabular-nums text-white/80">{`${index + 1} / ${slides.length}`}</span>
       </div>
 
-      <div className="relative mt-3 flex flex-1 items-start justify-center" style={{ width: SLIDE_W * scale }}>
-        <div
-          style={{ width: SLIDE_W * scale, height: SLIDE_H * scale }}
-          className="overflow-hidden rounded-lg"
-          onClick={(event) => {
-            // Links inside a slide open as links; any other tap moves on (right side) or back (left third).
-            if ((event.target as HTMLElement).closest("a")) return;
-            const box = event.currentTarget.getBoundingClientRect();
-            go(event.clientX - box.left < box.width / 3 ? -1 : 1);
-          }}
-        >
-          <div key={slide.id} style={{ transform: `scale(${scale})`, transformOrigin: "top left", width: SLIDE_W, height: SLIDE_H }}>
-            {slide.render()}
+      <div className="mt-5 flex w-full items-center gap-3" style={{ maxWidth: Math.max(SLIDE_W * scale, 320) }}>
+        <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous slide" className={chevron}>
+          <Chevron direction="left" />
+        </button>
+        <div className="flex flex-1 flex-col items-center gap-2">
+          <div className="flex w-full gap-1" aria-hidden="true">
+            {slides.map((s, i) => (
+              <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-neutral-900 dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`} />
+            ))}
           </div>
+          <span className="font-mono text-xs tabular-nums text-neutral-600 dark:text-neutral-400">{`${index + 1} / ${slides.length}`}</span>
         </div>
+        <button type="button" onClick={() => go(1)} disabled={index === slides.length - 1} aria-label="Next slide" className={chevron}>
+          <Chevron direction="right" />
+        </button>
       </div>
 
-      <div className="flex w-full max-w-[560px] flex-wrap items-center justify-center gap-2 px-3 pb-4 pt-3">
-        <button type="button" onClick={() => go(-1)} disabled={index === 0} className={`${btn} border border-white/40 hover:bg-white/10`}>
-          Back
-        </button>
-        <button type="button" onClick={() => go(1)} disabled={index === slides.length - 1} className={`${btn} border border-white/40 hover:bg-white/10`}>
-          Next
-        </button>
-        <button type="button" onClick={downloadImages} disabled={Boolean(busy?.endsWith("…"))} className={`${btn} bg-white text-black hover:bg-white/90`}>
+      <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-2">
+        <button type="button" onClick={downloadImages} disabled={Boolean(busy?.endsWith("…"))} className={`${pill} bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200`}>
           Download images
         </button>
-        <button type="button" onClick={downloadPdf} disabled={Boolean(busy?.endsWith("…"))} className={`${btn} border border-white/40 hover:bg-white/10`}>
+        <button type="button" onClick={downloadPdf} disabled={Boolean(busy?.endsWith("…"))} className={`${pill} border border-neutral-300 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800`}>
           Download PDF
         </button>
-        <p aria-live="polite" className="w-full text-center text-sm text-white/80">
+        <p aria-live="polite" className="w-full text-center text-sm text-neutral-600 dark:text-neutral-400">
           {busy ?? "Images for X, a PDF for a LinkedIn carousel."}
         </p>
       </div>
@@ -140,5 +143,13 @@ export function Viewer({ slides, name, fonts }: Props) {
         </div>
       </StaticContext.Provider>
     </div>
+  );
+}
+
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
   );
 }

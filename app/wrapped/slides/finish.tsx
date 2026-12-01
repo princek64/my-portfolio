@@ -134,9 +134,9 @@ export function End({ data: _data, ...frame }: P) {
         <div style={{ fontWeight: 700, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.85 }}>Find your next event</div>
         <div style={{ fontFamily: F.hammer, fontSize: 22, lineHeight: 1.15, marginTop: 3 }}>londondesignguide.co.uk</div>
       </a>
-      <a href="https://the-lanyard-archive.vercel.app" target="_blank" rel="noopener" className="wrap-set" style={{ position: "absolute", left: 36, right: 36, top: 470, display: "block", textDecoration: "none", background: T.cream, color: T.navy, borderRadius: 8, boxShadow: "inset 0 0 0 5px #F8F6F0, inset 0 0 0 7px #1E3A8A, 0 3px 0 rgba(0,0,0,0.18)", padding: "12px 20px 10px", animationDelay: "950ms" }}>
+      <a href="https://pixelprince.dev/lanyard-archive" target="_blank" rel="noopener" className="wrap-set" style={{ position: "absolute", left: 36, right: 36, top: 470, display: "block", textDecoration: "none", background: T.cream, color: T.navy, borderRadius: 8, boxShadow: "inset 0 0 0 5px #F8F6F0, inset 0 0 0 7px #1E3A8A, 0 3px 0 rgba(0,0,0,0.18)", padding: "12px 20px 10px", animationDelay: "950ms" }}>
         <div style={{ fontWeight: 700, fontSize: 12, letterSpacing: "0.14em", textTransform: "uppercase", color: "#4a4a4a" }}>Collected along the way</div>
-        <div style={{ fontFamily: F.hammer, fontSize: 19, lineHeight: 1.15, marginTop: 3 }}>the-lanyard-archive.vercel.app</div>
+        <div style={{ fontFamily: F.hammer, fontSize: 19, lineHeight: 1.15, marginTop: 3 }}>pixelprince.dev/lanyard-archive</div>
       </a>
     </TileFrame>
   );
