@@ -185,7 +185,7 @@ export default function Page() {
           ))}
         </ul>
         <a
-          href={socialLinks.linkedin}
+          href={socialLinks.linkedinRecommendations}
           target="_blank"
           rel="noopener"
           className="mt-4 inline-flex items-center gap-1 text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
