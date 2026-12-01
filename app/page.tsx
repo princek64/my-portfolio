@@ -53,6 +53,27 @@ const featured: Showcase[] = [
   },
 ];
 
+const testimonials = [
+  {
+    quote:
+      "Prince took ownership of the project from the initial brief right through to completion, leading the design and development and keeping everything on schedule.",
+    name: "Lorna Collingwood",
+    role: "Client · Community Christmas, Marmalade Trust",
+  },
+  {
+    quote:
+      "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
+    name: "Peter McCleery",
+    role: "Founder & CEO · GetSociable",
+  },
+  {
+    quote:
+      "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
+    name: "Robert Armbrister",
+    role: "President/CEO · SPARK Business Works",
+  },
+];
+
 export default function Page() {
   return (
     <section className="animate-page-enter">
@@ -142,33 +163,37 @@ export default function Page() {
         >
           kind words
         </h2>
-        <figure className="pl-4 border-l-2 border-neutral-200 dark:border-neutral-800">
-          <blockquote>
-            <p className="text-[17px] leading-relaxed text-neutral-900 dark:text-neutral-100">
-              “Prince took ownership of the project from the initial brief
-              right through to completion, leading the design and development
-              and keeping everything on schedule.”
-            </p>
-          </blockquote>
-          <figcaption className="mt-4 text-sm">
-            <span className="block font-medium text-neutral-900 dark:text-neutral-100">
-              Lorna Collingwood
-            </span>
-            <span className="block text-neutral-600 dark:text-neutral-400">
-              Client · Community Christmas, Marmalade Trust
-            </span>
-            <a
-              href={socialLinks.linkedin}
-              target="_blank"
-              rel="noopener"
-              className="mt-2 inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-            >
-              <span>Read recommendation on LinkedIn</span>
-              <span className="text-xs" aria-hidden="true">{"\u2197\uFE0E"}</span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </figcaption>
-        </figure>
+        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {testimonials.map(({ quote, name, role }) => (
+            <li key={name} className="flex">
+              <figure className="flex w-full flex-col rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
+                <blockquote>
+                  <p className="text-sm leading-relaxed text-neutral-900 dark:text-neutral-100">
+                    {"\u201C"}{quote}{"\u201D"}
+                  </p>
+                </blockquote>
+                <figcaption className="mt-auto pt-4">
+                  <span className="block text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                    {name}
+                  </span>
+                  <span className="block mt-0.5 text-xs leading-snug text-neutral-600 dark:text-neutral-400 sm:min-h-[2.1rem]">
+                    {role}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={socialLinks.linkedin}
+          target="_blank"
+          rel="noopener"
+          className="mt-4 inline-flex items-center gap-1 text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+        >
+          <span>More on LinkedIn</span>
+          <span className="text-xs" aria-hidden="true">{"\u2197\uFE0E"}</span>
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
       </section>
 
       <section aria-labelledby="playground" className="mt-16">
