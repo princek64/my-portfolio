@@ -108,7 +108,7 @@ export default function Playground() {
           bigger side projects
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-          {personalProjects.map(({ title, href, preview, cardImage, description }) => {
+          {personalProjects.map(({ title, href, preview, description }) => {
             const external = !href.startsWith("/");
             return (
               <article key={href}>
@@ -117,15 +117,14 @@ export default function Playground() {
                   {...(external ? { target: "_blank", rel: "noopener" } : {})}
                   className="group block rounded-2xl"
                 >
-                  <div className="relative aspect-[1053/454] overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600">
-                    <Image
-                      src={cardImage ?? preview}
-                      alt=""
-                      fill
-                      sizes="(max-width: 680px) 100vw, 308px"
-                      className="object-cover"
-                    />
-                  </div>
+                  <Image
+                    src={preview}
+                    alt=""
+                    width={1200}
+                    height={630}
+                    sizes="(max-width: 680px) 100vw, 308px"
+                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                  />
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}
                     <span aria-hidden="true">{external ? "↗︎" : "→"}</span>
