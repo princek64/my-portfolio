@@ -39,7 +39,7 @@ export const workItems: WorkItem[] = [
     summary: "UX audit for a live consumer mobile app.",
     url: "https://getsociable.app/",
     slug: "getsociable",
-    role: "Design engineer placement",
+    role: "Design engineer (contract)",
     capabilities: ["UX Research", "Design Systems", "AI Prototyping"],
     linkLabel: "Live app",
     caseStudy: true,

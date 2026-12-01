@@ -20,7 +20,7 @@ const flagships = [
   {
     title: "GetSociable",
     outcome: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
-    role: "Design engineer placement",
+    role: "Design engineer (contract)",
     stack: ["Figma", "AI prototyping"],
     year: 2026,
     url: "https://getsociable.app/",
