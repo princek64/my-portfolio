@@ -105,13 +105,10 @@ export function Viewer({ slides, name, fonts }: Props) {
         <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous slide" className={chevron}>
           <Chevron direction="left" />
         </button>
-        <div className="flex flex-1 flex-col items-center gap-2">
-          <div className="flex w-full gap-1" aria-hidden="true">
-            {slides.map((s, i) => (
-              <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-neutral-900 dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`} />
-            ))}
-          </div>
-          <span className="font-mono text-xs tabular-nums text-neutral-600 dark:text-neutral-400">{`${index + 1} / ${slides.length}`}</span>
+        <div className="flex flex-1 gap-1" role="progressbar" aria-label="Slide progress" aria-valuemin={1} aria-valuemax={slides.length} aria-valuenow={index + 1} aria-valuetext={`Slide ${index + 1} of ${slides.length}`}>
+          {slides.map((s, i) => (
+            <div key={s.id} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-neutral-900 dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`} />
+          ))}
         </div>
         <button type="button" onClick={() => go(1)} disabled={index === slides.length - 1} aria-label="Next slide" className={chevron}>
           <Chevron direction="right" />

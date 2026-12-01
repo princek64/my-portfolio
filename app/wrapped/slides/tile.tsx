@@ -81,12 +81,12 @@ export function TileFrame({ label, band, line, seed, owner, page, pages, childre
 function Header({ owner, page, pages, line }: SlideProps & { line: LineTag }) {
   return (
     <>
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style={{ position: "absolute", left: 36, top: 4 }}>
+      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style={{ position: "absolute", left: 40, top: 5 }}>
         <circle cx="13" cy="13" r="10" fill="none" stroke={LINE.central} strokeWidth="4.2" />
         <rect x="0" y="10" width="26" height="6" fill={T.navy} />
       </svg>
-      <span style={{ position: "absolute", left: 70, top: 4, height: 26, display: "flex", alignItems: "center", fontWeight: 700, fontSize: 13, letterSpacing: "0.16em" }}>{owner} 2026</span>
-      <span style={{ position: "absolute", right: 36, top: 5, height: 24, display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 12, letterSpacing: "0.12em" }}>
+      <span style={{ position: "absolute", left: 74, top: 5, height: 26, display: "flex", alignItems: "center", fontWeight: 700, fontSize: 13, letterSpacing: "0.16em" }}>{owner} 2026</span>
+      <span style={{ position: "absolute", right: 40, top: 6, height: 24, display: "flex", alignItems: "center", gap: 10, fontWeight: 700, fontSize: 12, letterSpacing: "0.12em" }}>
         <span style={{ background: line.colour, color: line.ink ?? "#ffffff", padding: "0 9px", height: 22, display: "flex", alignItems: "center", borderRadius: 2 }}>{line.name}</span>
         {`${page} / ${pages}`}
       </span>
