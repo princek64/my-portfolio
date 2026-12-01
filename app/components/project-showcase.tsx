@@ -24,6 +24,7 @@ export type Showcase = {
   aspect: string;
   images: StageImage[];
   priority?: boolean;
+  fade?: boolean;
 };
 
 export function ProjectShowcase({
@@ -38,6 +39,7 @@ export function ProjectShowcase({
   aspect,
   images,
   priority,
+  fade,
 }: Showcase) {
   return (
     <article className="group flex w-full flex-col">
@@ -48,28 +50,40 @@ export function ProjectShowcase({
         className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
-        {images.map((image) => (
-          <Image
-            key={image.src}
-            src={image.src}
-            alt=""
-            width={image.width}
-            height={image.height}
-            sizes={image.sizes}
-            priority={priority}
-            className="absolute"
-            style={{
-              left: `${image.left}cqw`,
-              top: `${image.top}cqw`,
-              width: `${image.size}cqw`,
-              height: "auto",
-              ...(image.screen && {
-                borderRadius: "1.6cqw",
-                border: "1px solid rgba(255,255,255,0.12)",
-              }),
-            }}
-          />
-        ))}
+        <div
+          className="absolute inset-0"
+          style={
+            fade
+              ? {
+                  maskImage: "linear-gradient(to bottom, #000 62%, transparent 91%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, #000 62%, transparent 91%)",
+                }
+              : undefined
+          }
+        >
+          {images.map((image) => (
+            <Image
+              key={image.src}
+              src={image.src}
+              alt=""
+              width={image.width}
+              height={image.height}
+              sizes={image.sizes}
+              priority={priority}
+              className="absolute"
+              style={{
+                left: `${image.left}cqw`,
+                top: `${image.top}cqw`,
+                width: `${image.size}cqw`,
+                height: "auto",
+                ...(image.screen && {
+                  borderRadius: "1.6cqw",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                }),
+              }}
+            />
+          ))}
+        </div>
       </Link>
 
       <div className="flex justify-between items-start gap-3 mt-4">

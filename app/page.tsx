@@ -31,9 +31,10 @@ const featured: Showcase[] = [
     linkLabel: "Live app",
     background: "bg-[#0a0a0a]",
     aspect: "aspect-[308/260]",
+    fade: true,
     images: [
-      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 4, top: 9, size: 44, sizes: "(max-width: 640px) 44vw, 136px" },
-      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 52, top: 9, size: 44, sizes: "(max-width: 640px) 44vw, 136px" },
+      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 10, top: 8, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
+      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 55, top: 8, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
     ],
   },
   {
@@ -47,8 +48,8 @@ const featured: Showcase[] = [
     background: "bg-[#cdc7ee]",
     aspect: "aspect-[308/260]",
     images: [
-      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 9, top: 11, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
-      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 51, top: 19, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
+      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 14, top: 10, size: 32, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 54, top: 16, size: 32, sizes: "(max-width: 640px) 32vw, 100px" },
     ],
   },
 ];
