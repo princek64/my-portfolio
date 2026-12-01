@@ -8,9 +8,8 @@ const featured: Showcase[] = [
   {
     title: "Community Christmas Map",
     year: 2026,
-    description: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
-    label: "Design + build",
-    tags: ["Design lead", "Figma", "Next.js", "MapLibre"],
+    description: "Designed and built a website, with Marmalade Trust and Scottish Tech Army, that helps people on their own at Christmas find a local event.",
+    tags: ["Product design", "Development", "Accessibility"],
     slug: "community-christmas-map",
     url: "https://www.communitychristmas.org.uk",
     linkLabel: "Live site",
@@ -18,43 +17,38 @@ const featured: Showcase[] = [
     aspect: "aspect-[640/340]",
     priority: true,
     images: [
-      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 4.4, top: 7, size: 65.6, sizes: "(max-width: 640px) 66vw, 420px", screen: true },
-      { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 62.5, top: 6.5, size: 19.5, sizes: "(max-width: 640px) 20vw, 125px" },
-      { src: "/work/community-christmas-map/mobile-game.png", width: 802, height: 1626, left: 78.5, top: 10.5, size: 19.5, sizes: "(max-width: 640px) 20vw, 125px" },
+      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 5, top: 7, size: 64, sizes: "(max-width: 640px) 64vw, 410px", screen: true },
+      { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 65.5, top: 4, size: 23.5, sizes: "(max-width: 640px) 24vw, 150px" },
     ],
   },
   {
     title: "GetSociable",
     year: 2026,
-    description: "Redesigned onboarding and discovery for a live events app, and built prototypes for developer handoff.",
-    label: "Design + prototype",
-    tags: ["Contract", "Figma", "AI prototyping"],
+    description: "Led the redesign of a social events app and built an interactive design console so the team could review real interactions on phones.",
+    tags: ["Product design", "Design systems", "Prototyping"],
     slug: "getsociable",
     url: "https://getsociable.app/",
     linkLabel: "Live app",
     background: "bg-[#0a0a0a]",
     aspect: "aspect-[308/260]",
     images: [
-      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 3.2, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
-      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 33.8, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
-      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 64.3, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 4, top: 9, size: 44, sizes: "(max-width: 640px) 44vw, 136px" },
+      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 52, top: 9, size: 44, sizes: "(max-width: 640px) 44vw, 136px" },
     ],
   },
   {
     title: "Ichie",
     year: 2026,
-    description: "A personal CRM for remembering the people you meet at events. Designed and built end to end.",
-    label: "Design + build",
-    tags: ["Next.js", "Supabase"],
+    description: "Designed and built a personal CRM for remembering the people you meet at events and what you talked about.",
+    tags: ["Product design", "Development"],
     slug: "ichie",
     url: "https://ichie-web.vercel.app/",
     linkLabel: "Live app",
-    background: "bg-[#141029]",
+    background: "bg-[#cdc7ee]",
     aspect: "aspect-[308/260]",
     images: [
-      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 3.2, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
-      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 33.8, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
-      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 64.3, top: 12.3, size: 32.5, sizes: "(max-width: 640px) 32vw, 100px" },
+      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 9, top: 11, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
+      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 51, top: 19, size: 40, sizes: "(max-width: 640px) 40vw, 124px" },
     ],
   },
 ];
@@ -134,22 +128,61 @@ export default function Page() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {featured.map((project, index) => (
-            <div key={project.slug} className={index === 0 ? "sm:col-span-2" : undefined}>
+            <div key={project.slug} className={index === 0 ? "flex sm:col-span-2" : "flex"}>
               <ProjectShowcase {...project} />
             </div>
           ))}
         </div>
       </section>
 
-      <section aria-labelledby="personal-projects" className="mt-16">
+      <section aria-labelledby="kind-words" className="mt-16">
         <h2
-          id="personal-projects"
+          id="kind-words"
           className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
         >
-          personal projects
+          kind words
         </h2>
+        <figure className="pl-4 border-l-2 border-neutral-200 dark:border-neutral-800">
+          <blockquote>
+            <p className="text-[17px] leading-relaxed text-neutral-900 dark:text-neutral-100">
+              “Prince took ownership of the project from the initial brief
+              right through to completion, leading the design and development
+              and keeping everything on schedule.”
+            </p>
+          </blockquote>
+          <figcaption className="mt-4 text-sm">
+            <span className="block font-medium text-neutral-900 dark:text-neutral-100">
+              Lorna Collingwood
+            </span>
+            <span className="block text-neutral-600 dark:text-neutral-400">
+              Client · Community Christmas, Marmalade Trust
+            </span>
+            <a
+              href={socialLinks.linkedin}
+              target="_blank"
+              rel="noopener"
+              className="mt-2 inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+            >
+              <span>Read recommendation on LinkedIn</span>
+              <span className="text-xs" aria-hidden="true">{"\u2197\uFE0E"}</span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="playground" className="mt-16">
+        <h2
+          id="playground"
+          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight"
+        >
+          playground
+        </h2>
+        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+          Things I make out of curiosity.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-          {personalProjects.map(({ title, href, preview, description }) => {
+          {personalProjects.map(({ title, href, preview, cardImage, description }) => {
             const external = !href.startsWith("/");
             return (
               <article key={href}>
@@ -158,14 +191,15 @@ export default function Page() {
                   {...(external ? { target: "_blank", rel: "noopener" } : {})}
                   className="group block rounded-2xl"
                 >
-                  <Image
-                    src={preview}
-                    alt=""
-                    width={1200}
-                    height={630}
-                    sizes="(max-width: 680px) 100vw, 308px"
-                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
-                  />
+                  <div className="relative aspect-[1053/454] overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600">
+                    <Image
+                      src={cardImage ?? preview}
+                      alt=""
+                      fill
+                      sizes="(max-width: 680px) 100vw, 308px"
+                      className="object-cover"
+                    />
+                  </div>
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}
                     <span aria-hidden="true">{external ? "\u2197\uFE0E" : "→"}</span>
@@ -182,7 +216,7 @@ export default function Page() {
 
         <Link
           href="/work"
-          className="inline-block text-sm font-medium text-neutral-500 dark:text-neutral-400 mt-10 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
+          className="inline-block text-sm font-medium text-neutral-700 dark:text-neutral-300 mt-10 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
         >
           view all work →
         </Link>

@@ -101,10 +101,13 @@ export default function Work() {
 
       <hr className="section-divider mt-14" />
 
-      <section aria-labelledby="personal-projects" className="mt-10">
-        <h2 id="personal-projects" className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
-          personal projects
+      <section aria-labelledby="playground" className="mt-10">
+        <h2 id="playground" className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight">
+          playground
         </h2>
+        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+          Things I make out of curiosity.
+        </p>
         <div className="space-y-10">
           {personalProjects.map(({ title, href, preview, description }) => (
             <article key={href}>

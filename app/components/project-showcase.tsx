@@ -16,7 +16,6 @@ export type Showcase = {
   title: string;
   year: number;
   description: string;
-  label: string;
   tags: string[];
   slug: string;
   url?: string;
@@ -31,7 +30,6 @@ export function ProjectShowcase({
   title,
   year,
   description,
-  label,
   tags,
   slug,
   url,
@@ -42,7 +40,7 @@ export function ProjectShowcase({
   priority,
 }: Showcase) {
   return (
-    <article className="group flex flex-col">
+    <article className="group flex w-full flex-col">
       <Link
         href={`/work/${slug}`}
         aria-hidden="true"
@@ -81,7 +79,7 @@ export function ProjectShowcase({
         >
           {title}
         </Link>
-        <span className="text-neutral-600 dark:text-neutral-300 tabular-nums text-xs font-mono bg-neutral-200/50 dark:bg-neutral-800/50 px-2 py-1 rounded-md shrink-0">
+        <span className="text-neutral-500 dark:text-neutral-400 tabular-nums text-xs font-mono shrink-0 pt-1">
           {year}
         </span>
       </div>
@@ -91,9 +89,6 @@ export function ProjectShowcase({
       </p>
 
       <ul className="mt-3 flex flex-wrap gap-1.5">
-        <li className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#47a3f3]/15 text-[#175a96] dark:bg-[#47a3f3]/20 dark:text-[#9ccbf7]">
-          {label}
-        </li>
         {tags.map((tag) => (
           <li
             key={tag}
@@ -104,7 +99,7 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <Link
           href={`/work/${slug}`}
           className="font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
@@ -116,7 +111,7 @@ export function ProjectShowcase({
             href={url}
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+            className="inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
           >
             <span>{linkLabel || "Live site"}</span>
             <span className="text-xs" aria-hidden="true">{"↗︎"}</span>

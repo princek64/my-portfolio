@@ -27,6 +27,7 @@ export const personalProjects = [
     title: "London Design Guide",
     href: "https://www.londondesignguide.co.uk/",
     preview: "/work/london-design-guide/home.webp",
+    cardImage: "/work/london-design-guide/home-wide.webp",
     description: "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
   },
 ];
