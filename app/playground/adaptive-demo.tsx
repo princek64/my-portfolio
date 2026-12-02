@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { cityNames, flights, type Flight } from "./flight-data";
 
-// Eleven of the layouts from my MA flight-search study. The study used a language
+// Twelve of the layouts from my MA flight-search study. The study used a language
 // model to read the request and pick one layout. Here a small keyword matcher
 // does that job, so this runs with no server and no API key.
 
@@ -11,6 +11,7 @@ type Layout =
   | "highlight"
   | "comparison"
   | "calendar"
+  | "weekends"
   | "destinations"
   | "budget"
   | "ranked"
@@ -26,6 +27,7 @@ type Intent = {
   direct?: boolean;
   sort: "cheapest" | "fastest";
   month?: number;
+  next3?: boolean;
   date?: string;
   layout: Layout;
   why: string;
@@ -36,7 +38,8 @@ type Patch = Partial<Intent>;
 const examples = [
   "cheapest direct flight to Barcelona",
   "compare a direct flight to Rome with one that has a stop",
-  "what is the cheapest weekend to fly to Paris in October?",
+  "what is the cheapest weekend to fly to Paris in the next 3 months?",
+  "which day in November is cheapest to fly to Amsterdam?",
   "where can I go for £60?",
   "what can I get for £60 and how much is left?",
   "find me something good to Lisbon",
@@ -71,7 +74,8 @@ function interpret(raw: string): Intent {
   const date = dm
     ? `2026-${String(MONTHS.find(([n]) => n === dm[2])![1]).padStart(2, "0")}-${dm[1].padStart(2, "0")}`
     : undefined;
-  const withDate = { ...base, date };
+  const next3 = /next (3|three) months|coming months|next few months/.test(text);
+  const withDate = { ...base, date, next3 };
 
   // Same order as the study: the first rule that fits wins.
   if (city && /compare|\bvs\b|versus|with a stop|one stop|1 stop|direct or/.test(text)) {
@@ -92,7 +96,10 @@ function interpret(raw: string): Intent {
   if (city && /best month|cheapest month|which month/.test(text)) {
     return { ...withDate, layout: "monthly", why: "You asked about months, so I'm showing the cheapest fare for each." };
   }
-  if (city && /weekend|which day|cheapest day|best day|what dates/.test(text)) {
+  if (city && /weekend/.test(text)) {
+    return { ...withDate, layout: "weekends", why: "You asked about weekends, so I laid out the months with weekends marked and the cheapest one picked out." };
+  }
+  if (city && /which day|cheapest day|best day|what dates/.test(text)) {
     return { ...withDate, layout: "calendar", why: "The question is about which dates are cheap, so I laid out prices on a calendar." };
   }
   if (city && /when is it cheapest|prices? (rising|going up|trend)|over the next|cheapest time/.test(text)) {
@@ -118,6 +125,7 @@ const layoutNames: Record<Layout, string> = {
   highlight: "highlight",
   comparison: "comparison",
   calendar: "calendar",
+  weekends: "weekends",
   destinations: "destinations",
   budget: "budget",
   ranked: "ranked",
@@ -375,6 +383,116 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] text-neutral-500 dark:text-neutral-400">
         <span>Shaded: cheaper days</span>
         <span>Solid: cheapest weekend day</span>
+        <span>Tap a day to see its flights</span>
+      </p>
+    </div>
+  );
+}
+
+// Months laid out with Friday to Sunday marked and the cheapest weekend picked out.
+function Weekends({ list, intent, onRefine }: { list: Flight[]; intent: Intent; onRefine: Refine }) {
+  const byDate = useMemo(() => {
+    const map: Record<string, Flight> = {};
+    for (const f of list) if (!map[f.date] || f.price < map[f.date].price) map[f.date] = f;
+    return map;
+  }, [list]);
+  const isWeekend = (d: string) => {
+    const dow = new Date(`${d}T00:00:00`).getDay();
+    return dow === 5 || dow === 6 || dow === 0;
+  };
+  const dates = Object.keys(byDate).sort();
+  const weekendDates = dates.filter(isWeekend);
+  const sorted = weekendDates.map((d) => byDate[d].price).sort((a, b) => a - b);
+  const low = sorted[Math.floor(sorted.length / 3)] ?? 0;
+  let best: Flight | null = null;
+  for (const d of weekendDates) if (!best || byDate[d].price < best.price) best = byDate[d];
+  const months = Array.from(new Set(dates.map((d) => d.slice(0, 7))));
+
+  return (
+    <div className="space-y-3">
+      <p className={EYEBROW}>Weekend price calendar</p>
+      {best && (
+        <p className="flex justify-between gap-3 rounded-lg bg-neutral-900 px-4 py-2.5 text-xs font-medium text-white dark:bg-white dark:text-neutral-900">
+          <span>
+            Cheapest weekend departure (Fri to Sun):{" "}
+            {dayLabel(best.date, { weekday: "long", day: "numeric", month: "long" })}
+          </span>
+          <span className="font-mono font-semibold tabular-nums">{money(best.price)}</span>
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {months.map((mk) => {
+          const y = Number(mk.slice(0, 4));
+          const m = Number(mk.slice(5, 7)) - 1;
+          const days = new Date(y, m + 1, 0).getDate();
+          const blanks = (new Date(y, m, 1).getDay() + 6) % 7;
+          return (
+            <div key={mk} className={`${PANEL} p-3`}>
+              <p className="mb-1.5 text-center text-sm font-medium">
+                {MONTH_NAMES[m + 1]} {y}
+              </p>
+              <div className="grid grid-cols-7 gap-0.5">
+                {["M", "T", "W", "T", "F", "S", "S"].map((w, i) => (
+                  <div
+                    key={i}
+                    aria-hidden="true"
+                    className={`py-0.5 text-center font-mono text-[9px] ${i >= 4 ? "font-semibold text-neutral-900 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-600"}`}
+                  >
+                    {w}
+                  </div>
+                ))}
+                {Array.from({ length: blanks }).map((_, i) => (
+                  <div key={`b${i}`} />
+                ))}
+                {Array.from({ length: days }).map((_, i) => {
+                  const day = i + 1;
+                  const key = `${mk}-${String(day).padStart(2, "0")}`;
+                  const f = byDate[key];
+                  const weekend = isWeekend(key);
+                  if (!weekend || !f) {
+                    return (
+                      <div
+                        key={key}
+                        aria-hidden="true"
+                        className="flex h-10 items-center justify-center font-mono text-[10px] tabular-nums text-neutral-300 dark:text-neutral-700"
+                      >
+                        {day}
+                      </div>
+                    );
+                  }
+                  const isBest = best && key === best.date;
+                  const tone = isBest
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                    : f.price <= low
+                      ? "bg-neutral-300/70 dark:bg-neutral-600/60"
+                      : "bg-neutral-100 dark:bg-neutral-800";
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() =>
+                        onRefine(
+                          { date: key, month: undefined, layout: "grid" },
+                          `Flights${intent.city ? ` to ${intent.city}` : ""} on ${dayLabel(key, { day: "numeric", month: "long" })}`
+                        )
+                      }
+                      aria-label={`${dayLabel(key, { weekday: "long", day: "numeric", month: "long" })}, from ${money(f.price)}${isBest ? ", the cheapest weekend departure" : ""}`}
+                      className={`flex h-10 flex-col items-center justify-center rounded-md text-[10px] transition-opacity hover:opacity-80 ${FOCUS} ${tone}`}
+                    >
+                      <span className="font-mono font-semibold leading-none tabular-nums">{day}</span>
+                      <span className="mt-0.5 font-mono text-[8px] leading-none tabular-nums opacity-70">£{Math.round(f.price)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] text-neutral-500 dark:text-neutral-400">
+        <span>Fri to Sun are marked</span>
+        <span>Darker: cheaper weekends</span>
+        <span>Solid: cheapest departure</span>
         <span>Tap a day to see its flights</span>
       </p>
     </div>
@@ -780,6 +898,7 @@ export function AdaptiveDemo() {
         </p>
         <p className="mt-3 flex flex-wrap gap-2 text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
           <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Searching from all London airports</span>
+          {intent.next3 && <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Next 3 months, Oct to Dec 2026</span>}
           {intent.month && <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">{MONTH_NAMES[intent.month]} 2026</span>}
           {intent.maxPrice && <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Up to £{intent.maxPrice}</span>}
           {intent.direct && <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Direct only</span>}
@@ -795,6 +914,7 @@ export function AdaptiveDemo() {
               {intent.layout === "highlight" && <Highlight list={list} />}
               {intent.layout === "comparison" && <Comparison list={list} />}
               {intent.layout === "calendar" && <Calendar list={list} intent={intent} onRefine={refine} />}
+              {intent.layout === "weekends" && <Weekends list={list} intent={intent} onRefine={refine} />}
               {intent.layout === "destinations" && <Destinations list={list} intent={intent} onRefine={refine} />}
               {intent.layout === "budget" && <Budget list={list} intent={intent} onRefine={refine} />}
               {intent.layout === "ranked" && <Ranked list={list} />}
