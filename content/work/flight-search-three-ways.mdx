@@ -16,11 +16,21 @@ For my MA in Digital Media Design at Birkbeck, I built three flight search apps 
 - **Conversational:** you type a request and get flight cards back.
 - **Generative UI:** you type a request and the screen changes to fit it. A calendar for flexible dates, a map for "where can I go", one clear answer for a specific flight.
 
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
+  <CaseStudyImage src="/work/flight-search/dashboard.webp" alt="The dashboard app: search fields, filters and a list of flights to Barcelona" caption="Dashboard" width={1600} height={1266} />
+  <CaseStudyImage src="/work/flight-search/conversational.webp" alt="The conversational app answering a question about a direct or one-stop flight to Rome" caption="Conversational" width={1600} height={1000} />
+</div>
+
 ## How the generative one works
 
 I didn't let the AI design freely. I designed 11 layouts myself. The AI reads the request, pulls out details like destination, dates and budget, and picks one layout. It never touches the flight data. If it picks a layout that doesn't exist, the app falls back to a plain grid.
 
 Each layout shows its name and has a "Refine this view" row, so people can adjust a result with one tap.
+
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
+  <CaseStudyImage src="/work/flight-search/generative-calendar.webp" alt="Generative UI showing a price calendar for the cheapest weekend to fly to Paris in October" caption="Flexible dates: a price calendar" width={1600} height={1000} />
+  <CaseStudyImage src="/work/flight-search/generative-destinations.webp" alt="Generative UI showing destinations under 150 pounds as a grid of cards" caption="Where can I go for £150? A grid of places" width={1600} height={1000} />
+</div>
 
 You can try a small version of this idea in the [Playground](/playground).
 
@@ -35,7 +45,3 @@ Nine people did the same five tasks on all three apps. The tasks ranged from "ch
 - The generative UI split people. Individual scores ran from 35 to 97.5. Some loved a screen shaped around their question. Others lost confidence when the layout changed and nothing stayed in the same place.
 
 My main takeaway: what mattered was less who held control than whether it was visible. People could see the result, but not why the system chose it.
-
-<Callout>
-Nine people is a small group. I read these as signals to follow up, not as proof.
-</Callout>

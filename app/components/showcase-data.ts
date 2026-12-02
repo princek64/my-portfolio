@@ -85,13 +85,11 @@ export const showcases: ShowcaseEntry[] = [
     slug: "flight-search-three-ways",
     background: stage,
     aspect: "aspect-[640/340]",
-    statsTitle: "Usability score (SUS) from nine people",
-    stats: [
-      { value: "89.2", label: "Dashboard" },
-      { value: "71.1", label: "Conversational" },
-      { value: "70.0", label: "Generative UI" },
+    images: [
+      { src: "/work/flight-search/dashboard.webp", width: 1600, height: 1266, left: 3, top: 6, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
+      { src: "/work/flight-search/conversational.webp", width: 1600, height: 1000, left: 25, top: 16, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
+      { src: "/work/flight-search/generative-calendar.webp", width: 1600, height: 1000, left: 47, top: 21, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "front" },
     ],
-    images: [],
   },
   {
     title: "CC Power Connect",
