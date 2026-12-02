@@ -62,7 +62,10 @@ export default function About() {
             → Droidcon London
           </li>
           <li className="pl-4">
-            → Devoxx UK
+            → DDX London
+          </li>
+          <li className="pl-4">
+            → AI + Design Brighton Summit
           </li>
         </ul>
 

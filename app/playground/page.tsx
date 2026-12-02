@@ -66,11 +66,12 @@ export default function Playground() {
       <Experiment
         id="adaptive"
         title="An interface that picks its own layout"
-        intro="My MA research tested interfaces where a language model reads what someone wants and chooses a layout from a fixed set. This is a small version of that idea for flight search."
+        intro="From my MA study on flight search. A language model reads what you ask for and picks one layout from a set I designed. This runs five of those layouts on made-up flights. Try the examples, or type your own."
         decisions={[
-          "It always says which layout it chose and why, because people trust a change they can explain.",
-          "You can override the choice in one click. The layout is a suggestion, not a decision made for you.",
-          "The layouts are a fixed set I designed. The model only chooses between them, so the interface stays predictable.",
+          "I designed every layout. The model only picks one, and never touches the flight data.",
+          "If it can't tell what you want, it falls back to a plain list.",
+          "Each view has a Refine this view row, so you can adjust a result with one tap.",
+          "In the study, people could see the result but not why it was chosen. So this one says why, in the line at the bottom.",
         ]}
       >
         <AdaptiveDemo />
