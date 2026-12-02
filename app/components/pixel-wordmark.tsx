@@ -2,21 +2,34 @@
 
 import { useEffect, useRef } from "react";
 
-// The wordmark is always the real SVG text. A canvas layer on top draws the
-// pixel version. A wave moves left to right: behind the wave front the text
-// fades out (through a CSS mask) while the pixels fade in, so there is no
-// swap and no jump. After a short hold the wave goes back.
+// On hover or focus the wordmark turns into a fine dot matrix with a wave that
+// moves left to right, holds for a moment, then wave back to the real text.
+//
+// The SVG text is always the real thing. Ahead of the wave it is shown as is.
+// Inside the wave a canvas draws both the bending text and the dots, and the
+// SVG is hidden there with a hard CSS mask that lands exactly on a cell edge,
+// so the two never overlap. Everything is drawn in whole device pixels.
+// Only on screens that are at least 2x, where a dot is a few device pixels.
 
 const FORWARD_MS = 800;
 const HOLD_MS = 700;
 const BACK_MS = 800;
-const BAND = 0.35; // width of the soft edge, as a share of the width
-const MASK_STOPS = 28;
+const BAND = 0.35; // width of the wave edge, as a share of the width
+const DOT_CSS = 1.33; // dot pitch in css px
 
-const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+// 1 = dots, 0 = real text, at a position across the width, for wave progress p
+// (0 to 1 going to dots, 1 to 2 coming back).
+function state(xn: number, p: number) {
+  const forward = p <= 1;
+  const t = forward ? p : p - 1;
+  const front = easeInOut(t) * (1 + BAND);
+  const raw = smooth(clamp01((front - xn) / BAND));
+  return forward ? raw : 1 - raw;
+}
 
 export function PixelWordmark() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -35,37 +48,43 @@ export function PixelWordmark() {
     let raf = 0;
     let cancelled = false;
 
-    const clearMask = () => {
-      svg.style.removeProperty("mask-image");
-      svg.style.removeProperty("-webkit-mask-image");
+    const setMask = (value: string | null) => {
+      if (value) {
+        svg.style.setProperty("mask-image", value);
+        svg.style.setProperty("-webkit-mask-image", value);
+      } else {
+        svg.style.removeProperty("mask-image");
+        svg.style.removeProperty("-webkit-mask-image");
+      }
     };
 
     const play = () => {
       if (runningRef.current || reduce.matches) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (dpr < 2) return;
       const rect = svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
-      const W = Math.round(rect.width * dpr);
-      const H = Math.round(rect.height * dpr);
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      runningRef.current = true;
 
+      const W = Math.round(rect.width * dpr);
+      const H = Math.round(rect.height * dpr);
       canvas.width = W;
       canvas.height = H;
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
+      canvas.style.width = `${W / dpr}px`;
+      canvas.style.height = `${H / dpr}px`;
 
       const color = getComputedStyle(svg).color;
       const scale = H / 90; // device px per SVG unit
 
-      // Render the text once, off screen, to decide which cells are on.
+      // The word, drawn once off screen the way the SVG draws it.
       const off = document.createElement("canvas");
       off.width = W;
       off.height = H;
-      const octx = off.getContext("2d", { willReadFrequently: true })!;
-      octx.fillStyle = "#000";
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      if (!octx) return;
+      octx.fillStyle = color;
       octx.textBaseline = "alphabetic";
       octx.font = `700 ${64 * scale}px ${getComputedStyle(text).fontFamily}`;
       if ("letterSpacing" in octx) {
@@ -74,74 +93,92 @@ export function PixelWordmark() {
       const baseline = Math.round(66 * scale);
       const left = Math.round(12 * scale);
       octx.fillText("Prince", left, baseline);
-      const alpha = octx.getImageData(0, 0, W, H).data;
+      const px = octx.getImageData(0, 0, W, H).data;
 
-      // Whole device pixels, with the grid lined up to the baseline and the
-      // start of the word so stems and bottoms land on cell edges.
-      const cell = Math.max(3, Math.round(2.5 * dpr));
-      const gap = Math.max(1, Math.round(cell * 0.2));
+      // Whole device pixels, with the grid lined up to the start of the word
+      // and the baseline so stems and feet land on cell edges.
+      const cell = Math.max(3, Math.round(DOT_CSS * dpr));
+      const gap = 1;
+      const dot = cell - gap;
       const ox = left % cell;
       const oy = baseline % cell;
-      const cols = Math.ceil((W - ox) / cell);
-      const rows = Math.ceil((H - oy) / cell);
 
-      type Dot = { x: number; y: number; cx: number };
-      const dots: Dot[] = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x0 = ox + c * cell;
-          const y0 = oy + r * cell;
+      type Cell = { x: number; y: number; xn: number; on: boolean; wy: number };
+      const cells: Cell[] = [];
+      for (let y = oy - cell; y < H; y += cell) {
+        for (let x = ox - cell; x < W; x += cell) {
           let sum = 0;
           let n = 0;
-          for (let y = Math.max(0, y0); y < Math.min(H, y0 + cell); y++) {
-            for (let x = Math.max(0, x0); x < Math.min(W, x0 + cell); x++) {
-              sum += alpha[(y * W + x) * 4 + 3];
+          for (let yy = Math.max(0, y); yy < Math.min(H, y + cell); yy++) {
+            for (let xx = Math.max(0, x); xx < Math.min(W, x + cell); xx++) {
+              sum += px[(yy * W + xx) * 4 + 3];
               n++;
             }
           }
-          if (n && sum / n / 255 >= 0.42) {
-            dots.push({ x: x0, y: y0, cx: (x0 + cell / 2) / W });
+          const cov = n ? sum / n / 255 : 0;
+          if (cov > 0) {
+            cells.push({
+              x,
+              y,
+              xn: (x + cell / 2) / W,
+              on: cov >= 0.4,
+              // bend of the text inside the wave, in a steady css-px rhythm
+              wy: (y / dpr) * 0.96,
+            });
           }
         }
       }
 
-      // 1 = pixels, 0 = text, for a position across the width.
-      const state = (xn: number, p: number) => {
-        const forward = p <= 1;
-        const t = forward ? p : p - 1;
-        const front = easeInOut(t) * (1 + BAND);
-        const raw = smooth(clamp01((front - xn) / BAND));
-        return forward ? raw : 1 - raw;
-      };
+      // The columns of cells, left to right, to find where the real text
+      // may show.
+      const colXs: number[] = [];
+      for (let x = ox - cell; x < W; x += cell) colXs.push(x);
 
       const render = (p: number) => {
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = color;
-        const size = cell - gap;
-        let last = -1;
-        for (const d of dots) {
-          const s = state(d.cx, p);
-          if (s <= 0) continue;
-          if (s !== last) {
-            ctx.globalAlpha = s;
-            last = s;
+        const amp = 10 * (dpr / 3);
+        for (const c of cells) {
+          const s = state(c.xn, p);
+          if (s <= 0) continue; // the SVG draws this cell
+          if (s < 1) {
+            const bend = Math.round(Math.sin(c.wy + p * 9) * amp * 4 * s * (1 - s));
+            ctx.globalAlpha = 1 - s;
+            ctx.drawImage(off, c.x + bend, c.y, cell, cell, c.x, c.y, cell, cell);
           }
-          ctx.fillRect(d.x, d.y, size, size);
+          if (c.on) {
+            ctx.globalAlpha = Math.min(1, s * 1.4);
+            ctx.fillStyle = color;
+            ctx.fillRect(c.x, c.y, dot, dot);
+          }
         }
         ctx.globalAlpha = 1;
 
-        // Text fades with the same curve, so the two always add up.
-        let stops = "";
-        for (let i = 0; i <= MASK_STOPS; i++) {
-          const xn = i / MASK_STOPS;
-          const a = 1 - state(xn, p);
-          stops += `${i ? "," : ""}rgba(0,0,0,${a.toFixed(3)}) ${(xn * 100).toFixed(2)}%`;
+        // Real text only where no cell is in the wave. One hard edge, on a
+        // cell boundary.
+        const forward = p <= 1;
+        let edge = -1;
+        if (forward) {
+          const i = colXs.findIndex((x) => state((x + cell / 2) / W, p) === 0);
+          edge = i === -1 ? W : colXs[i]; // text shows from here to the right
+          if (i === 0) setMask(null);
+          else if (edge >= W) setMask("linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))");
+          else {
+            const e = (edge / dpr).toFixed(3);
+            setMask(`linear-gradient(to right, rgba(0,0,0,0) ${e}px, #000 ${e}px)`);
+          }
+        } else {
+          const i = colXs.findIndex((x) => state((x + cell / 2) / W, p) > 0);
+          edge = i === -1 ? W : colXs[i]; // text shows from the left up to here
+          if (i === -1) setMask(null);
+          else if (i === 0) setMask("linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))");
+          else {
+            const e = (edge / dpr).toFixed(3);
+            setMask(`linear-gradient(to right, #000 ${e}px, rgba(0,0,0,0) ${e}px)`);
+          }
         }
-        const g = `linear-gradient(to right,${stops})`;
-        svg.style.setProperty("-webkit-mask-image", g);
-        svg.style.setProperty("mask-image", g);
       };
 
+      runningRef.current = true;
       canvas.style.opacity = "1";
       const total = FORWARD_MS + HOLD_MS + BACK_MS;
       const start = performance.now();
@@ -149,7 +186,7 @@ export function PixelWordmark() {
       const finish = () => {
         canvas.style.opacity = "0";
         ctx.clearRect(0, 0, W, H);
-        clearMask();
+        setMask(null);
         runningRef.current = false;
       };
 
@@ -164,25 +201,16 @@ export function PixelWordmark() {
         render(p);
         raf = requestAnimationFrame(frame);
       };
+      render(0);
       raf = requestAnimationFrame(frame);
     };
 
     playRef.current = play;
 
-    const timer = window.setTimeout(() => {
-      let seen = false;
-      try {
-        seen = sessionStorage.getItem("pixel-wordmark") === "1";
-        sessionStorage.setItem("pixel-wordmark", "1");
-      } catch {}
-      if (!seen) (document.fonts?.ready ?? Promise.resolve()).then(() => !cancelled && play());
-    }, 500);
-
     return () => {
       cancelled = true;
-      clearTimeout(timer);
       cancelAnimationFrame(raf);
-      clearMask();
+      setMask(null);
       canvas.style.opacity = "0";
       runningRef.current = false;
     };
