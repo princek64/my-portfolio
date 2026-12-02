@@ -77,6 +77,23 @@ export const showcases: ShowcaseEntry[] = [
     },
   },
   {
+    title: "Flight search, three ways",
+    year: 2026,
+    description:
+      "Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.",
+    tags: ["Research", "AI interfaces", "Prototyping"],
+    slug: "flight-search-three-ways",
+    background: stage,
+    aspect: "aspect-[640/340]",
+    statsTitle: "Usability score (SUS) from nine people",
+    stats: [
+      { value: "89.2", label: "Dashboard" },
+      { value: "71.1", label: "Conversational" },
+      { value: "70.0", label: "Generative UI" },
+    ],
+    images: [],
+  },
+  {
     title: "CC Power Connect",
     year: 2026,
     description:

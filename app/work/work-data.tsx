@@ -81,6 +81,16 @@ export const workItems: WorkItem[] = [
     },
   },
   {
+    title: "Flight search, three ways",
+    year: 2026,
+    description: "Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.",
+    summary: "MA research project. A dashboard, a chat and a generative UI, tested with nine people.",
+    slug: "flight-search-three-ways",
+    role: "MA research project, Birkbeck",
+    capabilities: ["Research", "React", "Groq"],
+    caseStudy: true,
+  },
+  {
     title: "CC Power Connect",
     year: 2026,
     description: "Built the fleet management module, pre-trip inspections and repair orders for an internal app used by an electrical contractor's field crews.",

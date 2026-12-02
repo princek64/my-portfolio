@@ -1,0 +1,41 @@
+---
+title: Flight search, three ways
+year: 2026
+description: Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.
+role: MA research project
+company: Birkbeck, University of London
+status: Completed
+tags: [Research, AI Interfaces, React, TypeScript, Groq]
+---
+
+When you search for flights, who decides what you see? You, the designer, or an AI?
+
+For my MA in Digital Media Design at Birkbeck, I built three flight search apps to find out. All three used the same 81,000 London to Europe flights, so any difference came from the interface.
+
+- **Dashboard:** filters and a results list, like Skyscanner.
+- **Conversational:** you type a request and get flight cards back.
+- **Generative UI:** you type a request and the screen changes to fit it. A calendar for flexible dates, a map for "where can I go", one clear answer for a specific flight.
+
+## How the generative one works
+
+I didn't let the AI design freely. I designed 11 layouts myself. The AI reads the request, pulls out details like destination, dates and budget, and picks one layout. It never touches the flight data. If it picks a layout that doesn't exist, the app falls back to a plain grid.
+
+Each layout shows its name and has a "Refine this view" row, so people can adjust a result with one tap.
+
+You can try a small version of this idea in the [Playground](/playground).
+
+## The test
+
+Nine people did the same five tasks on all three apps. The tasks ranged from "cheapest direct flight to Barcelona" to "I have £150 and a free weekend, where can I go?". I measured usability (SUS), how easy each task felt, and trust.
+
+## What I found
+
+- The dashboard scored highest on usability: **89.2**, against **71.1** for conversational and **70.0** for generative.
+- People said they'd trust the dashboard most for a real booking, even though all three used the same flights.
+- The generative UI split people. Individual scores ran from 35 to 97.5. Some loved a screen shaped around their question. Others lost confidence when the layout changed and nothing stayed in the same place.
+
+My main takeaway: what mattered was less who held control than whether it was visible. People could see the result, but not why the system chose it.
+
+<Callout>
+Nine people is a small group. I read these as signals to follow up, not as proof.
+</Callout>

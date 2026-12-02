@@ -25,6 +25,8 @@ export type Showcase = {
   background: string;
   aspect: string;
   images: StageImage[];
+  stats?: { value: string; label: string }[];
+  statsTitle?: string;
   priority?: boolean;
 };
 
@@ -39,6 +41,8 @@ export function ProjectShowcase({
   background,
   aspect,
   images,
+  stats,
+  statsTitle,
   priority,
 }: Showcase) {
   return (
@@ -50,6 +54,27 @@ export function ProjectShowcase({
         className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
+        {stats && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-neutral-900 dark:text-neutral-100">
+            {statsTitle && (
+              <p className="text-neutral-500 dark:text-neutral-400" style={{ fontSize: "2.4cqw", marginBottom: "3cqw" }}>
+                {statsTitle}
+              </p>
+            )}
+            <div className="flex items-end" style={{ gap: "7cqw" }}>
+              {stats.map((stat) => (
+                <div key={stat.label} className="text-center">
+                  <p className="font-semibold tracking-tight tabular-nums leading-none" style={{ fontSize: "10cqw" }}>
+                    {stat.value}
+                  </p>
+                  <p className="text-neutral-600 dark:text-neutral-400" style={{ fontSize: "2.4cqw", marginTop: "1.6cqw" }}>
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {images.map((image) => (
           <Image
             key={image.src}
