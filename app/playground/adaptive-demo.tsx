@@ -3,11 +3,22 @@
 import { useMemo, useState } from "react";
 import { cityNames, flights, type Flight } from "./flight-data";
 
-// Five of the layouts from my MA flight-search study. The study used a language
+// Eleven of the layouts from my MA flight-search study. The study used a language
 // model to read the request and pick one layout. Here a small keyword matcher
 // does that job, so this runs with no server and no API key.
 
-type Layout = "highlight" | "comparison" | "calendar" | "destinations" | "grid";
+type Layout =
+  | "highlight"
+  | "comparison"
+  | "calendar"
+  | "destinations"
+  | "budget"
+  | "ranked"
+  | "timeline"
+  | "airlines"
+  | "monthly"
+  | "trend"
+  | "grid";
 
 type Intent = {
   city?: string;
@@ -24,9 +35,15 @@ type Patch = Partial<Intent>;
 
 const examples = [
   "cheapest direct flight to Barcelona",
+  "compare a direct flight to Rome with one that has a stop",
   "what is the cheapest weekend to fly to Paris in October?",
   "where can I go for £60?",
-  "compare a direct flight to Rome with one that has a stop",
+  "what can I get for £60 and how much is left?",
+  "find me something good to Lisbon",
+  "what times do flights to Rome leave on 14 November?",
+  "which airlines fly to Barcelona?",
+  "best month to fly to Athens",
+  "when is it cheapest to fly to Madrid?",
   "surprise me",
 ];
 
@@ -50,23 +67,48 @@ function interpret(raw: string): Intent {
   const month = MONTHS.find(([name]) => new RegExp(`\\b${name}\\b`).test(text))?.[1];
   const base = { city, maxPrice, direct, sort: sort as Intent["sort"], month };
 
+  const dm = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(october|november|december|oct|nov|dec)\b/);
+  const date = dm
+    ? `2026-${String(MONTHS.find(([n]) => n === dm[2])![1]).padStart(2, "0")}-${dm[1].padStart(2, "0")}`
+    : undefined;
+  const withDate = { ...base, date };
+
+  // Same order as the study: the first rule that fits wins.
   if (city && /compare|\bvs\b|versus|with a stop|one stop|1 stop|direct or/.test(text)) {
-    return { ...base, direct: false, layout: "comparison", why: "You asked to weigh two things against each other, so I put direct and one-stop side by side." };
+    return { ...withDate, direct: false, layout: "comparison", why: "You asked to weigh two things against each other, so I put direct and one-stop side by side." };
+  }
+  if (!city && maxPrice && /what can i (get|buy)|left over|how much (is|would i have) left|how far/.test(text)) {
+    return { ...withDate, layout: "budget", why: "You named a budget, so I'm showing what it buys and what's left." };
   }
   if (!city && (maxPrice || /where (can|could) i (go|fly)|somewhere|anywhere|where to go/.test(text))) {
-    return { ...base, layout: "destinations", why: "You didn't name a place, so I'm showing where you could go." };
+    return { ...withDate, layout: "destinations", why: "You didn't name a place, so I'm showing where you could go." };
   }
-  if (city && /weekend|which day|cheapest day|best day|what dates|when is it cheapest|cheapest time/.test(text)) {
-    return { ...base, layout: "calendar", why: "The question is about which dates are cheap, so I laid out prices on a calendar." };
+  if (city && /what time|which time|morning|evening|schedule|times? (do|does)/.test(text)) {
+    return { ...withDate, layout: "timeline", why: "You asked about time of day, so I laid the flights out through the day." };
   }
-  if (city && /cheap|cheapest|fast|fastest|quick|quickest|shortest|best/.test(text)) {
-    return { ...base, layout: "highlight", why: "You asked for one best answer, so I'm showing a single flight, big and clear." };
+  if (city && /airline|who flies|carrier/.test(text)) {
+    return { ...withDate, layout: "airlines", why: "You asked who flies it, so I broke the route down by airline." };
+  }
+  if (city && /best month|cheapest month|which month/.test(text)) {
+    return { ...withDate, layout: "monthly", why: "You asked about months, so I'm showing the cheapest fare for each." };
+  }
+  if (city && /weekend|which day|cheapest day|best day|what dates/.test(text)) {
+    return { ...withDate, layout: "calendar", why: "The question is about which dates are cheap, so I laid out prices on a calendar." };
+  }
+  if (city && /when is it cheapest|prices? (rising|going up|trend)|over the next|cheapest time/.test(text)) {
+    return { ...withDate, layout: "trend", why: "You asked how prices move, so I'm showing the cheapest fare week by week." };
+  }
+  if (city && /something good|best options|best value|top \d|good option/.test(text)) {
+    return { ...withDate, layout: "ranked", why: "You asked for the best overall, so I ranked flights on price and speed together." };
+  }
+  if (city && /cheap|cheapest|fast|fastest|quick|quickest|shortest/.test(text)) {
+    return { ...withDate, layout: "highlight", why: "You asked for one best answer, so I'm showing a single flight, big and clear." };
   }
   if (city) {
-    return { ...base, layout: "grid", why: "A plain search for one place, so I'm showing a simple list." };
+    return { ...withDate, layout: "grid", why: "A plain search for one place, so I'm showing a simple list." };
   }
   return {
-    ...base,
+    ...withDate,
     layout: "grid",
     why: "I couldn't tell what you were after, so I fell back to a plain list.",
   };
@@ -77,6 +119,12 @@ const layoutNames: Record<Layout, string> = {
   comparison: "comparison",
   calendar: "calendar",
   destinations: "destinations",
+  budget: "budget",
+  ranked: "ranked",
+  timeline: "timeline",
+  airlines: "airlines",
+  monthly: "monthly",
+  trend: "trend",
   grid: "grid",
 };
 
@@ -385,6 +433,237 @@ function Destinations({ list, intent, onRefine }: { list: Flight[]; intent: Inte
   );
 }
 
+// What a stated budget buys, and what's left.
+function Budget({ list, intent, onRefine }: { list: Flight[]; intent: Intent; onRefine: Refine }) {
+  const budget = intent.maxPrice ?? 0;
+  const cities = useMemo(() => {
+    const best: Record<string, Flight> = {};
+    for (const f of list) if (!best[f.city] || f.price < best[f.city].price) best[f.city] = f;
+    return Object.values(best).sort((a, b) => a.price - b.price).slice(0, 6);
+  }, [list]);
+  const cheapest = list[0];
+  return (
+    <div className="space-y-3">
+      <div className={`${PANEL} p-5`}>
+        <p className={EYEBROW}>Your budget</p>
+        <p className="mt-1 font-mono text-3xl font-semibold tabular-nums">£{budget}</p>
+        <div className="mt-4 flex justify-between font-mono text-[11px] tabular-nums text-neutral-500 dark:text-neutral-400">
+          <span>Cheapest option uses</span>
+          <span>{Math.round((cheapest.price / budget) * 100)}%</span>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+          <div className="h-full rounded-full bg-neutral-900 dark:bg-white" style={{ width: `${Math.min(100, (cheapest.price / budget) * 100)}%` }} />
+        </div>
+      </div>
+      <p className="text-sm font-semibold">Affordable destinations</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {cities.map((f) => (
+          <button
+            key={f.city}
+            type="button"
+            onClick={() => onRefine({ city: f.city, layout: "grid", maxPrice: undefined }, `Flights to ${f.city}`)}
+            className={`${BTN} space-y-2 p-4`}
+          >
+            <span className="block truncate text-base font-semibold">{f.city}</span>
+            <span className="flex justify-between text-xs">
+              <span className="text-neutral-500 dark:text-neutral-400">Trip cost</span>
+              <span className="font-mono font-semibold tabular-nums">£{Math.round(f.price)}</span>
+            </span>
+            <span className="flex justify-between text-xs">
+              <span className="text-neutral-500 dark:text-neutral-400">Budget left</span>
+              <span className="font-mono font-semibold tabular-nums">£{Math.round(budget - f.price)}</span>
+            </span>
+            <span className="block h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+              <span className="block h-full rounded-full bg-neutral-900 dark:bg-white" style={{ width: `${(f.price / budget) * 100}%` }} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// The best five overall: price and speed blended into one score.
+function Ranked({ list }: { list: Flight[] }) {
+  const ranked = useMemo(() => {
+    const pool = list.slice(0, 200);
+    const prices = pool.map((f) => f.price);
+    const mins = pool.map((f) => f.minutes);
+    const [loP, hiP, loM, hiM] = [Math.min(...prices), Math.max(...prices), Math.min(...mins), Math.max(...mins)];
+    const inv = (v: number, lo: number, hi: number) => (hi === lo ? 1 : 1 - (v - lo) / (hi - lo));
+    return pool
+      .map((f) => ({ f, score: Math.round((inv(f.price, loP, hiP) * 0.6 + inv(f.minutes, loM, hiM) * 0.4) * 100) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+  }, [list]);
+  return (
+    <div className="space-y-2">
+      <p className={EYEBROW}>Ranked by overall value · price + speed</p>
+      {ranked.map(({ f, score }, i) => (
+        <div key={f.id} className={`${PANEL} flex items-center gap-3 p-4 ${i === 0 ? "border-neutral-500 dark:border-neutral-400" : ""}`}>
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-semibold ${i === 0 ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"}`}
+          >
+            {i + 1}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{f.airline}</span>
+            <span className="block font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+              {f.departs} to {f.arrives} · {stopsLabel(f.stops)}
+            </span>
+          </span>
+          <span className="w-12 shrink-0 text-right">
+            <span className="block font-mono text-lg font-semibold leading-none tabular-nums">{score}</span>
+            <span className="block font-mono text-[9px] text-neutral-500 dark:text-neutral-400">/100</span>
+          </span>
+          <span className="w-12 shrink-0 text-right font-mono text-base font-semibold tabular-nums">£{Math.round(f.price)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// One day, laid out by departure time.
+function Timeline({ list, intent }: { list: Flight[]; intent: Intent }) {
+  const day = intent.date ?? list[0].date;
+  const flightsOnDay = list.filter((f) => f.date === day).sort((a, b) => a.departs.localeCompare(b.departs));
+  const bands = [
+    { label: "Morning", range: "05:00 to 11:59", test: (h: number) => h >= 5 && h < 12 },
+    { label: "Afternoon", range: "12:00 to 16:59", test: (h: number) => h >= 12 && h < 17 },
+    { label: "Evening", range: "17:00 to 21:59", test: (h: number) => h >= 17 && h < 22 },
+    { label: "Night", range: "22:00 to 04:59", test: (h: number) => h >= 22 || h < 5 },
+  ]
+    .map((b) => ({ ...b, rows: flightsOnDay.filter((f) => b.test(Number(f.departs.slice(0, 2)))) }))
+    .filter((b) => b.rows.length > 0);
+  return (
+    <div className="space-y-2">
+      <p className={EYEBROW}>Departures on {dayLabel(day, { weekday: "long", day: "numeric", month: "long" })}</p>
+      {bands.map((b) => {
+        const low = Math.min(...b.rows.map((f) => f.price));
+        return (
+          <div key={b.label} className={`${PANEL} p-4`}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold">
+                {b.label} <span className="font-mono text-[10px] font-normal text-neutral-500 dark:text-neutral-400">{b.range}</span>
+              </span>
+              <span className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">from £{low.toFixed(2)}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {b.rows.map((f) => (
+                <span
+                  key={f.id}
+                  className={`flex items-center gap-2 rounded-full border px-2.5 py-1.5 font-mono text-xs tabular-nums ${f.price === low ? "border-transparent bg-neutral-900 text-white dark:bg-white dark:text-neutral-900" : "border-neutral-200 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800"}`}
+                >
+                  <span className="font-semibold">{f.departs}</span>
+                  <span className="text-[10px] opacity-70">{f.stops === 0 ? "direct" : "1 stop"}</span>
+                  <span className="font-semibold">£{Math.round(f.price)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// The route, broken down by airline.
+function Airlines({ list }: { list: Flight[] }) {
+  const rows = useMemo(() => {
+    const groups: Record<string, Flight[]> = {};
+    for (const f of list) (groups[f.airline] ||= []).push(f);
+    return Object.entries(groups)
+      .map(([airline, fl]) => {
+        const p = fl.map((f) => f.price).sort((a, b) => a - b);
+        return {
+          airline,
+          count: fl.length,
+          min: p[0],
+          typical: p[Math.floor(p.length / 2)],
+          direct: fl.filter((f) => f.stops === 0).length / fl.length,
+          fastest: Math.min(...fl.map((f) => f.minutes)),
+        };
+      })
+      .sort((a, b) => a.min - b.min);
+  }, [list]);
+  const top = Math.max(...rows.map((r) => r.typical));
+  return (
+    <div className="space-y-2">
+      <p className={EYEBROW}>
+        {rows.length} airline{rows.length === 1 ? "" : "s"} on this route · ranked by lowest fare
+      </p>
+      {rows.map((r) => (
+        <div key={r.airline} className={`${PANEL} p-4`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{r.airline}</p>
+              <p className="mt-1 font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+                {r.count} flights · {Math.round(r.direct * 100)}% direct · fastest {hours(r.fastest)}
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="font-mono text-lg font-semibold leading-none tabular-nums">{money(r.min)}</p>
+              <p className="mt-0.5 font-mono text-[10px] text-neutral-500 dark:text-neutral-400">~£{Math.round(r.typical)} typical</p>
+            </div>
+          </div>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
+            <div className="h-full rounded-full bg-neutral-900/60 dark:bg-white/60" style={{ width: `${Math.max(6, (r.typical / top) * 100)}%` }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Bars: cheapest fare per month, or per week. The cheapest one is filled.
+function Bars({ list, by }: { list: Flight[]; by: "month" | "week" }) {
+  const bars = useMemo(() => {
+    const map: Record<string, { label: string; price: number }> = {};
+    for (const f of list) {
+      const d = new Date(`${f.date}T00:00:00`);
+      let key: string;
+      let label: string;
+      if (by === "month") {
+        key = f.date.slice(0, 7);
+        label = d.toLocaleDateString("en-GB", { month: "short" });
+      } else {
+        const monday = new Date(d);
+        monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        key = monday.toISOString().slice(0, 10);
+        label = monday.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      }
+      if (!map[key] || f.price < map[key].price) map[key] = { label, price: f.price };
+    }
+    return Object.keys(map).sort().map((k) => map[k]);
+  }, [list, by]);
+  const max = Math.max(...bars.map((b) => b.price));
+  const low = bars.reduce((a, b) => (b.price < a.price ? b : a));
+  return (
+    <div className="space-y-2">
+      <p className={EYEBROW}>
+        {by === "month" ? "Cheapest by month" : "Price trend · cheapest fare per week"} · best is {by === "week" ? "w/c " : ""}
+        {low.label} at {money(low.price)}
+      </p>
+      <div className={`${PANEL} p-4`}>
+        <div className="flex h-44 items-end justify-between gap-1 sm:gap-2" role="img" aria-label={`Cheapest fare per ${by}`}>
+          {bars.map((b, i) => (
+            <div key={`${b.label}${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+              <span className={`font-mono text-[10px] tabular-nums ${b === low ? "font-semibold" : "text-neutral-500 dark:text-neutral-400"}`}>
+                £{Math.round(b.price)}
+              </span>
+              <div
+                className={`w-full max-w-[40px] rounded-t ${b === low ? "bg-neutral-900 dark:bg-white" : "bg-neutral-200 dark:bg-neutral-700"}`}
+                style={{ height: `${Math.max(8, (b.price / max) * 100)}px` }}
+              />
+              <span className={`font-mono text-[9px] uppercase ${b === low ? "font-semibold" : "text-neutral-500 dark:text-neutral-400"}`}>{b.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // The plain fallback.
 function Grid({ list }: { list: Flight[] }) {
   const [all, setAll] = useState(false);
@@ -424,9 +703,9 @@ function Grid({ list }: { list: Flight[] }) {
 }
 
 export function AdaptiveDemo() {
-  const [text, setText] = useState(examples[1]);
-  const [title, setTitle] = useState(examples[1]);
-  const [intent, setIntent] = useState<Intent>(() => interpret(examples[1]));
+  const [text, setText] = useState(examples[2]);
+  const [title, setTitle] = useState(examples[2]);
+  const [intent, setIntent] = useState<Intent>(() => interpret(examples[2]));
 
   const list = useMemo(() => select(intent), [intent]);
 
@@ -517,6 +796,12 @@ export function AdaptiveDemo() {
               {intent.layout === "comparison" && <Comparison list={list} />}
               {intent.layout === "calendar" && <Calendar list={list} intent={intent} onRefine={refine} />}
               {intent.layout === "destinations" && <Destinations list={list} intent={intent} onRefine={refine} />}
+              {intent.layout === "budget" && <Budget list={list} intent={intent} onRefine={refine} />}
+              {intent.layout === "ranked" && <Ranked list={list} />}
+              {intent.layout === "timeline" && <Timeline list={list} intent={intent} />}
+              {intent.layout === "airlines" && <Airlines list={list} />}
+              {intent.layout === "monthly" && <Bars list={list} by="month" />}
+              {intent.layout === "trend" && <Bars list={list} by="week" />}
               {intent.layout === "grid" && <Grid list={list} />}
             </>
           )}
