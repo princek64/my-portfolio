@@ -57,7 +57,7 @@ export default function Work() {
           .
         </p>
         <div className="space-y-10">
-          {personalProjects.map(({ title, href, preview, description }) => (
+          {personalProjects.map(({ title, href, preview, description, shows }) => (
             <article key={href}>
               <a href={href} className="group block rounded-2xl">
                 <Image
@@ -74,6 +74,9 @@ export default function Work() {
               </a>
               <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
                 {description}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <span className="font-medium">Shows:</span> {shows}
               </p>
             </article>
           ))}

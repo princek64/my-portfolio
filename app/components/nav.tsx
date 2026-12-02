@@ -8,6 +8,7 @@ import { PixelWordmark } from "./pixel-wordmark";
 
 const navItems = {
   "/work": { name: "Work" },
+  "/playground": { name: "Playground" },
   "/about": { name: "About" },
   "/blog": { name: "Writing" },
 };

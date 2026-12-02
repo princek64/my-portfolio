@@ -22,12 +22,14 @@ export const personalProjects = [
     href: "/lanyard-archive",
     preview: "/work/lanyard-archive/exhibition.jpg",
     description: "The passes I kept from events around London. Pick one up, turn it over, or try the buttons on the Solana badge.",
+    shows: "Creative engineering and small interaction details.",
   },
   {
     title: "London Design Guide",
     href: "https://www.londondesignguide.co.uk/",
     preview: "/work/london-design-guide/home.webp",
     description: "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
+    shows: "Spotting a problem and building the answer myself.",
   },
 ];
 

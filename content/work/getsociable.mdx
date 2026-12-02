@@ -9,59 +9,34 @@ tags: [UX Research, Design Systems, AI Prototyping, Figma]
 ---
 
 {/*
-  TODO (Prince), before this goes to main:
-  - Old-app screenshots: none exist yet. Add them to public/work/getsociable/
-    (e.g. before-home.png, before-filters.png), wire up the <Comparison> below,
-    and rename the "The new screens" heading to "Before and after".
-  - Console screenshot: crop to ONE decision card (e.g. "Listing types" with its
-    Why and Evidence panels). The full console shows internal notes and a named
-    client contact, so get Peter's OK first.
-  - Testing: seven interviews is in. I assumed the six findings in "What testing
-    changed" came from those interviews, so confirm that. Add the tasks or format
-    if you want more detail.
-  - Listings vs Plans reasoning: confirm it is your reasoning, not only the log's.
-  - Earlier research ("cluttered"): confirm who ran it and when.
-  - Figma variables: CV says they were added later. Confirm the JSON import works
-    before saying more than that.
-  - Browser audit currently reports 2 tap-target findings on the notifications
-    prompt's Allow button. Don't claim all checks pass.
-  - Client sign-off for publishing the decision log details.
+  TODO (Prince):
+  - Old-app screenshots: add to public/work/getsociable/, wire up a <Comparison>
+    in "The new screens", then rename it "Before and after".
+  - Confirm the testing findings below came from the seven interviews.
+  - Confirm the Listings vs Plans reasoning is yours, not only the log's.
+  - Browser audit still reports 2 tap-target findings on the notifications
+    Allow button. Don't claim every check passes.
+  - Client sign-off for the decision details (Peter OK'd the console shot).
 */}
 
-GetSociable helps people find social events and make plans with friends. As a Design Engineer on a four-month contract, I redesigned onboarding, home, discovery and planning. I also built a design console where the team could try the screens on a phone and see why each one looks the way it does.
-
-I worked closely with the founder and the engineering team, using earlier user research, seven interviews of my own and team feedback to guide the decisions.
+GetSociable helps people find social events and make plans with friends. I was a design engineer on a four-month contract. I redesigned onboarding, home, discovery and planning, and built a design console so the team could try every screen on a phone and see why it looks the way it does.
 
 - **7** user interviews
 - **112** screens and states
-- **50** logged design decisions
-- **40** documented components
+- **50** logged decisions
 - **142** design tokens
 
-## The app I started with
+## Where I started
 
-I reviewed onboarding, the home feed, discovery, maps, itinerary planning and social features. I compared the live app with the design documentation and findings from two rounds of user testing completed before I joined.
+I reviewed the live app and the findings from two earlier rounds of testing. Three things stood out:
 
-Three things stood out:
+- Onboarding asked for personal details and several interests before you could see any events.
+- Similar content looked different from one section to the next.
+- It wasn't clear whether you were browsing your home city or another one.
 
-- **Onboarding:** people had to give personal details and choose several interests before they could explore events.
-- **Content hierarchy:** similar types of content looked different from one section to the next.
-- **Location:** the app did not make clear the difference between your home city and a city you wanted to browse.
-
-The filters had their own problems. The live app used filled pills across 15 categories that scrolled sideways, and once you had scrolled it was hard to tell which one was selected. It also had two category systems: system types in Filters, like Live Music and Arts & Culture, and everyday language in Search, like Pub Quizzes and Beer Gardens. Earlier testing described the home screen as cluttered.
-
-The design system audit also found consistency gaps in the existing Figma components.
+The filters had problems too. Fifteen filled pills scrolled sideways, and once you'd scrolled you couldn't tell which was selected.
 
 ## The new screens
-
-{/* TODO (Prince): Comparison of the old app and the new one, for example:
-<Comparison
-  left={{ src: "/work/getsociable/before-home.png", alt: "...", label: "Before" }}
-  right={{ src: "/work/getsociable/home.png", alt: "...", label: "After" }}
-/>
-*/}
-
-The redesigned home feed, group plans and search.
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <PhoneFrame src="/work/getsociable/home.png" alt="GetSociable home feed with event listings and category tabs" caption="Home feed" />
@@ -69,79 +44,30 @@ The redesigned home feed, group plans and search.
   <PhoneFrame src="/work/getsociable/search-categories.png" alt="Search screen showing popular event categories" caption="Search categories" />
 </div>
 
-## Design decisions
+## Three decisions
 
-### Separate Listings from Plans
+**Listings and Plans are different things.** Listings are what the app shows you. A plan is something you make. Finding something for tonight takes a few taps. Planning a night out takes dates and a group. So I split them with a Listings / Plans toggle, named for what each holds. Plans isn't in the row of listing types, because a new user would land on an empty screen.
 
-Listings are things the app shows you. A plan is something you make. Finding something for tonight takes a few taps. Organising a later night out means dates, a group and something to build.
+**One question per screen in onboarding.** Each question now gets its own screen. That fixed how the questions are asked. It didn't reduce how much we ask. I also made home city and browsing city separate, so planning a trip doesn't feel like moving house.
 
-So I split them with a Listings / Plans toggle, named for what each side holds instead of "Now / Later". My notes argued for two separate layouts first. The toggle won.
-
-- Plans is not in the row of listing types. At the front, a new user would open on an empty screen. At the end, nobody would see it.
-- There is no separate "create a plan" strip. The + on each listing is the way in.
-- Plans and Listings use the same components in the same positions.
-
-### Navigation and filters
-
-Underlined type tabs replaced the filled pills, so the active type is marked by a line and weight, not by colour alone. There are five listing types: Live Entertainment, Eat & Drink, Experiences, Festivals and Deals. Date, Sort and Filter sit in one row of chips.
-
-Filters reset when you switch listing type, because the values mean different things for each type.
-
-### Saving and adding to a plan
-
-The + first added a listing straight to a plan. Now it opens one sheet with three choices: save for later, add to a plan, or share. A green tick shows that you've done something with a listing. The options I didn't choose are kept in a "screen graveyard", so the team can see what was tried.
-
-### Onboarding: separate the setup decisions
-
-The existing flow asked for a city, gender, date of birth and preferences before showing events. Selecting multiple interests was required to continue.
-
-The audit and earlier testing showed people leaving before they understood why the app needed this information. That raised two questions: how to present each step, and what to ask before someone could explore.
-
-I restructured the flow around one question per screen, so each decision gets its own focus. That fixed how the questions are presented. It did not, by itself, reduce the amount of information required. I also reviewed when to ask for location and notification permissions, and explored Google, Apple and email sign-in.
-
-For location, I made home city and browsing city separate and explicit. Someone planning a trip should be able to look for events at their destination without thinking they've changed where they live.
-
-### Discovery: revise the layout after team feedback
-
-My first proposal used the same layout across every discovery section, to fix the inconsistencies in the feed. The product team pointed out that some sections used carousels on purpose, and that my layout made their content harder to scan.
-
-I revised the designs to keep those carousels, and used a more structured layout where comparing items mattered most. The feedback helped me tell which differences needed fixing and which ones suited the content.
-
-### Search: balance detail and comparison
-
-I compared search layouts around one question: how much does someone need to see to tell one event from another? The tradeoff was between more detail on each event and results that are easy to scan together.
+**I changed my discovery layout after feedback.** My first idea was one layout for every section. The product team pointed out that some carousels were deliberate and my layout made them harder to scan. I kept those carousels and used a stricter layout only where people compare items.
 
 ## The design console
 
-I built the prototype and the record of why it looks the way it does into one HTML file I called the design console. It uses AI-assisted prototyping, so I could try an idea, test the interaction on a phone and compare it with the alternatives before choosing.
+I built the prototype and the reason behind every choice into one HTML file. Each decision lists the options, why one won and what it was based on. That's what I handed to the developers.
 
-{/* TODO (Prince): console screenshot, cropped to one decision card, after Peter agrees. */}
+<CaseStudyImage src="/work/getsociable/console.webp" alt="The design console showing the home screen on a phone, with the Listing types decision, why it was chosen and the evidence" caption="One decision in the console: the options, why, and the evidence" width={1600} height={923} />
 
-- **112 screens and states**, viewable one at a time or as an index.
-- **50 design decisions**, each with switchable options. 37 of them have a note on the evidence.
-- **A library of 40 components**, drawn from the prototype's own styles, so the documentation can't drift from the screens.
-- **142 design tokens**, exported as W3C JSON, CSS, SCSS, Tailwind, SwiftUI and Android XML. I added Figma variables later.
-
-Each decision records the options, why one was chosen and what it was based on. That is what I handed to the developers. Recording why a pattern should stay was as useful as explaining what should change.
-
-To keep it honest, I added automated checks: a static check for tokens, icons, type and accessibility markup; a browser audit of every screen in light and dark, covering tap targets, clipping, contrast, names, headings and dialogs; and tests for the component library, festival navigation and map rules.
+Automated checks run on every screen in light and dark, covering tap targets, contrast and names. Tokens export as W3C JSON, CSS, Tailwind, SwiftUI and Android XML.
 
 ## What testing changed
 
-In October 2026 I ran seven user interviews on the prototype. Here is what came up, and what I changed.
+In October 2026 I ran seven interviews on the prototype.
 
-- **The icon-only toggle wasn't read as List and Map.** I added "List" and "Map" labels.
-- **Two + buttons on a plan page confused people.** I removed the floating one.
-- **A red clash warning read as "something went wrong with the booking".** It's now amber with a text label. Red is kept for delete.
-- **A plan started from a festival event got the wrong date.** New plans now take the dates of the item or festival.
-- **People needed to see how a list was sorted.** A "Sorted by" line appears once a sort is applied.
-- **Colours carried more than one meaning.** Each status colour now has one job.
-
-## What I took from the work
-
-My first discovery proposal treated a shared layout as the answer to inconsistent presentation. Team feedback showed why that was too broad: the sections held different content and did not all benefit from the same treatment. I revised the recommendation to account for how each section was used.
-
-That decision shaped the handoff too. Writing down why a pattern should stay turned out to be as useful as explaining what should change.
+- People didn't read the icon-only toggle as List and Map. I added labels.
+- Two + buttons on a plan page confused people. I removed the floating one.
+- A red clash warning read as "the booking failed". It's now amber with text. Red is only for delete.
+- Plans started from a festival event got the wrong date. They now take the dates of the item.
 
 ## Client feedback
 

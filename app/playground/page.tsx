@@ -110,7 +110,7 @@ export default function Playground() {
           bigger side projects
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-          {personalProjects.map(({ title, href, preview, description }) => {
+          {personalProjects.map(({ title, href, preview, description, shows }) => {
             const external = !href.startsWith("/");
             return (
               <article key={href}>
@@ -135,6 +135,9 @@ export default function Playground() {
                 </a>
                 <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
                   {description}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <span className="font-medium">Shows:</span> {shows}
                 </p>
               </article>
             );

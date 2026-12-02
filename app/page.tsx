@@ -112,6 +112,57 @@ export default function Page() {
         </div>
       </section>
 
+      <section aria-labelledby="playground" className="mt-16">
+        <h2
+          id="playground"
+          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight"
+        >
+          playground
+        </h2>
+        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+          Things I make out of curiosity.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
+          {personalProjects.map(({ title, href, preview, description, shows }) => {
+            const external = !href.startsWith("/");
+            return (
+              <article key={href}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+                  className="group block rounded-2xl"
+                >
+                  <Image
+                    src={preview}
+                    alt=""
+                    width={1200}
+                    height={630}
+                    sizes="(max-width: 680px) 100vw, 308px"
+                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                  />
+                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
+                    {title}{" "}
+                    <span aria-hidden="true">{external ? "\u2197\uFE0E" : "→"}</span>
+                    {external && <span className="sr-only">(opens in a new tab)</span>}
+                  </h3>
+                </a>
+                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                  {description}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <span className="font-medium">Shows:</span> {shows}
+                </p>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          <PillLink href="/playground">Try the experiments</PillLink>
+          <PillLink href="/work">View all work</PillLink>
+        </div>
+      </section>
+
       <section aria-labelledby="kind-words" className="mt-16">
         <h2
           id="kind-words"
@@ -162,54 +213,6 @@ export default function Page() {
           <PillLink href={socialLinks.linkedinRecommendations} external>
             More on LinkedIn
           </PillLink>
-        </div>
-      </section>
-
-      <section aria-labelledby="playground" className="mt-16">
-        <h2
-          id="playground"
-          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight"
-        >
-          playground
-        </h2>
-        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-          Things I make out of curiosity.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-          {personalProjects.map(({ title, href, preview, description }) => {
-            const external = !href.startsWith("/");
-            return (
-              <article key={href}>
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
-                  className="group block rounded-2xl"
-                >
-                  <Image
-                    src={preview}
-                    alt=""
-                    width={1200}
-                    height={630}
-                    sizes="(max-width: 680px) 100vw, 308px"
-                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
-                  />
-                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
-                    {title}{" "}
-                    <span aria-hidden="true">{external ? "\u2197\uFE0E" : "→"}</span>
-                    {external && <span className="sr-only">(opens in a new tab)</span>}
-                  </h3>
-                </a>
-                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-                  {description}
-                </p>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 flex flex-wrap gap-3">
-          <PillLink href="/playground">Try the experiments</PillLink>
-          <PillLink href="/work">View all work</PillLink>
         </div>
       </section>
 
