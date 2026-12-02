@@ -1,0 +1,128 @@
+import type { Showcase } from "./project-showcase";
+
+// Neutral stage so the cards follow the monochrome theme.
+const stage = "bg-neutral-100 dark:bg-neutral-900";
+
+export type ShowcaseEntry = Showcase & {
+  /** Wider arrangement for the full-width cards on the Work page. */
+  wide?: Pick<Showcase, "aspect" | "images">;
+};
+
+export const showcases: ShowcaseEntry[] = [
+  {
+    title: "Community Christmas Map",
+    year: 2026,
+    description:
+      "Designed and built a website, with Marmalade Trust and Scottish Tech Army, that helps people on their own at Christmas find a local event.",
+    tags: ["Product design", "Development", "Accessibility"],
+    slug: "community-christmas-map",
+    url: "https://www.communitychristmas.org.uk",
+    linkLabel: "Live site",
+    background: stage,
+    aspect: "aspect-[640/340]",
+    priority: true,
+    images: [
+      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 5, top: 7, size: 64, sizes: "(max-width: 640px) 64vw, 410px", screen: true },
+      { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 65.5, top: 4, size: 23.5, sizes: "(max-width: 640px) 24vw, 150px" },
+    ],
+  },
+  {
+    title: "GetSociable",
+    year: 2026,
+    description:
+      "Led the redesign of a social events app and built an interactive design console so the team could review real interactions on phones.",
+    tags: ["Product design", "Design systems", "Prototyping"],
+    slug: "getsociable",
+    url: "https://getsociable.app/",
+    linkLabel: "Live app",
+    background: stage,
+    aspect: "aspect-[308/260]",
+    images: [
+      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
+      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
+      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
+    ],
+    wide: {
+      aspect: "aspect-[640/340]",
+      images: [
+        { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 22, top: 9, size: 21, sizes: "(max-width: 640px) 21vw, 134px", rotate: -4, layer: "back" },
+        { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 57, top: 9, size: 21, sizes: "(max-width: 640px) 21vw, 134px", rotate: 4, layer: "back" },
+        { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 38, top: 2.5, size: 24, sizes: "(max-width: 640px) 24vw, 154px", layer: "front" },
+      ],
+    },
+  },
+  {
+    title: "Ichie",
+    year: 2026,
+    description:
+      "Designed and built a personal CRM for remembering the people you meet at events and what you talked about.",
+    tags: ["Product design", "Development"],
+    slug: "ichie",
+    url: "https://ichie-web.vercel.app/",
+    linkLabel: "Live app",
+    background: stage,
+    aspect: "aspect-[308/260]",
+    images: [
+      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
+      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
+      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
+    ],
+    wide: {
+      aspect: "aspect-[640/340]",
+      images: [
+        { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 22, top: 9, size: 21, sizes: "(max-width: 640px) 21vw, 134px", rotate: -4, layer: "back" },
+        { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 57, top: 9, size: 21, sizes: "(max-width: 640px) 21vw, 134px", rotate: 4, layer: "back" },
+        { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 38, top: 2.5, size: 24, sizes: "(max-width: 640px) 24vw, 154px", layer: "front" },
+      ],
+    },
+  },
+  {
+    title: "CC Power Connect",
+    year: 2026,
+    description:
+      "Built the fleet management module, pre-trip inspections and repair orders for an internal app used by an electrical contractor's field crews.",
+    tags: ["Vue 3", "TypeScript", "Quasar"],
+    slug: "ccpower",
+    url: "https://www.ccpwr.com/",
+    linkLabel: "Company website",
+    background: stage,
+    aspect: "aspect-[640/340]",
+    images: [
+      { src: "/work/ccpower/inspection-form.png", width: 1688, height: 1195, left: 5, top: 6, size: 56, sizes: "(max-width: 640px) 56vw, 360px", screen: true, layer: "back" },
+      { src: "/work/ccpower/fleet-list.png", width: 1688, height: 1195, left: 37, top: 10, size: 58, sizes: "(max-width: 640px) 58vw, 372px", screen: true, layer: "front" },
+    ],
+  },
+  {
+    title: "OrbitFour",
+    year: 2025,
+    description:
+      "Built most of the frontend and much of the backend for a domain registrar: search, checkout, DNS, transfers, billing and an admin portal.",
+    tags: ["Vue", "Nuxt", "Node.js"],
+    slug: "orbit-four",
+    url: "https://www.orbitfour.com/",
+    linkLabel: "Live site",
+    background: stage,
+    aspect: "aspect-[640/340]",
+    images: [
+      { src: "/work/orbit-four/domain-search.webp", width: 2000, height: 1108, left: 4, top: 7, size: 62, sizes: "(max-width: 640px) 62vw, 400px", screen: true, layer: "back" },
+      { src: "/work/orbit-four/billing.webp", width: 2000, height: 1108, left: 34, top: 15, size: 62, sizes: "(max-width: 640px) 62vw, 400px", screen: true, layer: "front" },
+    ],
+  },
+  {
+    title: "Miller Johnson",
+    year: 2024,
+    description:
+      "Built the frontend for a law firm's internal eDiscovery tool, replacing spreadsheets for tracking cases, vendor invoices and approvals.",
+    tags: ["React", "Next.js", "Material UI"],
+    slug: "miller-johnson",
+    url: "https://millerjohnson.com/",
+    linkLabel: "Company website",
+    background: "bg-white",
+    aspect: "aspect-[640/340]",
+    images: [
+      { src: "/work/logos/miller-johnson.png", width: 273, height: 136, left: 32, top: 16.5, size: 36, sizes: "(max-width: 640px) 36vw, 230px" },
+    ],
+  },
+];
+
+export const featured = showcases.slice(0, 3);

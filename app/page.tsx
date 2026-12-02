@@ -1,59 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { socialLinks } from "./config";
-import { ProjectShowcase, type Showcase } from "./components/project-showcase";
+import { ProjectShowcase } from "./components/project-showcase";
+import { featured } from "./components/showcase-data";
+import { PillLink } from "./components/pill-link";
 import { personalProjects } from "./work/work-data";
-
-const featured: Showcase[] = [
-  {
-    title: "Community Christmas Map",
-    year: 2026,
-    description: "Designed and built a website, with Marmalade Trust and Scottish Tech Army, that helps people on their own at Christmas find a local event.",
-    tags: ["Product design", "Development", "Accessibility"],
-    slug: "community-christmas-map",
-    url: "https://www.communitychristmas.org.uk",
-    linkLabel: "Live site",
-    background: "bg-[#193c34]",
-    aspect: "aspect-[640/340]",
-    priority: true,
-    images: [
-      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 5, top: 7, size: 64, sizes: "(max-width: 640px) 64vw, 410px", screen: true },
-      { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 65.5, top: 4, size: 23.5, sizes: "(max-width: 640px) 24vw, 150px" },
-    ],
-  },
-  {
-    title: "GetSociable",
-    year: 2026,
-    description: "Led the redesign of a social events app and built an interactive design console so the team could review real interactions on phones.",
-    tags: ["Product design", "Design systems", "Prototyping"],
-    slug: "getsociable",
-    url: "https://getsociable.app/",
-    linkLabel: "Live app",
-    background: "bg-[#0a0a0a]",
-    aspect: "aspect-[308/260]",
-    images: [
-      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
-      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
-      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
-    ],
-  },
-  {
-    title: "Ichie",
-    year: 2026,
-    description: "Designed and built a personal CRM for remembering the people you meet at events and what you talked about.",
-    tags: ["Product design", "Development"],
-    slug: "ichie",
-    url: "https://ichie-web.vercel.app/",
-    linkLabel: "Live app",
-    background: "bg-[#cdc7ee]",
-    aspect: "aspect-[308/260]",
-    images: [
-      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
-      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
-      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
-    ],
-  },
-];
 
 const testimonials = [
   {
@@ -207,16 +158,11 @@ export default function Page() {
             </li>
           ))}
         </ul>
-        <a
-          href={socialLinks.linkedinRecommendations}
-          target="_blank"
-          rel="noopener"
-          className="mt-4 inline-flex items-center gap-1 text-sm text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-        >
-          <span>More on LinkedIn</span>
-          <span className="text-xs" aria-hidden="true">{"\u2197\uFE0E"}</span>
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+        <div className="mt-4">
+          <PillLink href={socialLinks.linkedinRecommendations} external>
+            More on LinkedIn
+          </PillLink>
+        </div>
       </section>
 
       <section aria-labelledby="playground" className="mt-16">
@@ -261,19 +207,9 @@ export default function Page() {
           })}
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm font-medium">
-          <Link
-            href="/playground"
-            className="text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
-          >
-            try the experiments →
-          </Link>
-          <Link
-            href="/work"
-            className="text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
-          >
-            view all work →
-          </Link>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <PillLink href="/playground">Try the experiments</PillLink>
+          <PillLink href="/work">View all work</PillLink>
         </div>
       </section>
 

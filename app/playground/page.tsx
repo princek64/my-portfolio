@@ -5,6 +5,7 @@ import { personalProjects } from "../work/work-data";
 import { AdaptiveDemo } from "./adaptive-demo";
 import { TokensDemo } from "./tokens-demo";
 import { SwitchDemo } from "./switch-demo";
+import { BackLink } from "../components/nav-history";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -53,6 +54,7 @@ function Experiment({
 export default function Playground() {
   return (
     <section className="animate-page-enter">
+      <BackLink fallbackHref="/" fallbackLabel="Home" />
       <h1 className="mb-3 text-2xl font-medium tracking-tight gradient-text">
         playground.
       </h1>

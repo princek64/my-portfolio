@@ -77,7 +77,7 @@ export function ProjectShowcase({
               }),
               ...(image.screen && {
                 borderRadius: "1.6cqw",
-                border: "1px solid rgba(255,255,255,0.12)",
+                border: "1px solid rgba(127,127,127,0.25)",
               }),
             }}
           />
@@ -111,10 +111,10 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+      <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-5 text-sm">
         <Link
           href={`/work/${slug}`}
-          className="font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
+          className="inline-flex min-h-11 items-center font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
         >
           Read case study →
         </Link>
@@ -123,7 +123,7 @@ export function ProjectShowcase({
             href={url}
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
           >
             <span>{linkLabel || "Live site"}</span>
             <span className="text-xs" aria-hidden="true">{"↗︎"}</span>

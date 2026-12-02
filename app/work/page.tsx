@@ -2,9 +2,10 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { caseStudyItems, getWorkSlug, otherItems, personalProjects } from "./work-data";
-import { AbstractArt } from "../components/AbstractArt";
-import { IchieMark } from "../components/ichie-mark";
+import { getWorkSlug, otherItems, personalProjects } from "./work-data";
+import { ProjectShowcase } from "../components/project-showcase";
+import { showcases } from "../components/showcase-data";
+import { BackLink } from "../components/nav-history";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -29,74 +30,17 @@ function ExternalLink({ href, label, title }: { href: string; label: string; tit
 export default function Work() {
   return (
     <section className="animate-page-enter">
+      <BackLink fallbackHref="/" fallbackLabel="Home" />
       <h1 className="mb-8 text-2xl font-medium tracking-tight gradient-text">work.</h1>
 
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
         case studies
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
-        {caseStudyItems.map((project, index) => {
-          const slug = getWorkSlug(project);
-          const isLead = index === 0;
-
-          return (
-            <article key={slug} className={`flex flex-col ${isLead ? "md:col-span-2" : ""}`}>
-              <Link
-                href={`/work/${slug}`}
-                aria-hidden="true"
-                tabIndex={-1}
-                className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 group/image mb-4 ${isLead ? "h-48 sm:h-56" : "h-44"} ${project.logo ? project.logo.background : "bg-neutral-50 dark:bg-[#151515]"}`}
-              >
-                {project.slug === "ichie" ? (
-                  <IchieMark />
-                ) : project.logo ? (
-                  <Image
-                    src={project.logo.src}
-                    alt=""
-                    fill
-                    sizes={isLead ? "(max-width: 768px) 100vw, 640px" : "(max-width: 768px) 100vw, 320px"}
-                    className={`${project.logo.className} transition-transform duration-500 group-hover/image:scale-[1.03]`}
-                  />
-                ) : (
-                  <AbstractArt index={index} />
-                )}
-              </Link>
-
-              <div className="flex justify-between items-start gap-3 mb-2">
-                <Link
-                  href={`/work/${slug}`}
-                  className="text-black dark:text-white font-semibold tracking-tight text-lg leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
-                >
-                  {project.title}
-                </Link>
-                <span className="text-neutral-600 dark:text-neutral-300 tabular-nums text-xs font-mono bg-neutral-200/50 dark:bg-neutral-800/50 px-2 py-1 rounded-md shrink-0">
-                  {project.year}
-                </span>
-              </div>
-
-              <p className="text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-                {project.description}
-              </p>
-
-              <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-2">
-                {[project.role, ...project.capabilities].filter(Boolean).join(" · ")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm">
-                <Link
-                  href={`/work/${slug}`}
-                  className="font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
-                >
-                  Read case study →
-                </Link>
-                {project.url && (
-                  <ExternalLink href={project.url} label={project.linkLabel || "Live site"} title={project.title} />
-                )}
-              </div>
-            </article>
-          );
-        })}
+      <div className="flex flex-col gap-14">
+        {showcases.map(({ wide, ...project }, index) => (
+          <ProjectShowcase key={project.slug} {...project} {...wide} priority={index === 0} />
+        ))}
       </div>
 
       <hr className="section-divider mt-14" />

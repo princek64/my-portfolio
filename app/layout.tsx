@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { DM_Sans } from "next/font/google";
 import { Navbar } from "./components/nav";
+import { NavHistory } from "./components/nav-history";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "./components/footer";
@@ -121,6 +122,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <main id="main-content" className="flex-auto min-w-0 mt-2 md:mt-6 flex flex-col px-6 sm:px-4 md:px-0 max-w-[640px] w-full">
+            <NavHistory />
             <Navbar />
             {children}
             <Footer />
