@@ -35,20 +35,33 @@ type Intent = {
 
 type Patch = Partial<Intent>;
 
-const examples = [
-  "cheapest direct flight to Barcelona",
-  "compare a direct flight to Rome with one that has a stop",
-  "what is the cheapest weekend to fly to Paris in the next 3 months?",
-  "which day in November is cheapest to fly to Amsterdam?",
+const starters = [
+  "cheapest weekend to Paris in the next 3 months",
   "where can I go for £60?",
-  "what can I get for £60 and how much is left?",
-  "find me something good to Lisbon",
-  "what times do flights to Rome leave on 14 November?",
-  "which airlines fly to Barcelona?",
-  "best month to fly to Athens",
-  "when is it cheapest to fly to Madrid?",
-  "surprise me",
+  "compare direct vs one stop to Rome",
 ];
+
+const moreExamples: { group: string; items: string[] }[] = [
+  {
+    group: "Dates",
+    items: [
+      "which day in November is cheapest to fly to Amsterdam?",
+      "best month to fly to Athens",
+      "when is it cheapest to fly to Madrid?",
+    ],
+  },
+  { group: "Money", items: ["what can I get for £60 and how much is left?"] },
+  {
+    group: "One answer",
+    items: ["cheapest direct flight to Barcelona", "find me something good to Lisbon"],
+  },
+  {
+    group: "Time and airlines",
+    items: ["what times do flights to Rome leave on 14 November?", "which airlines fly to Barcelona?"],
+  },
+  { group: "Anything else", items: ["surprise me"] },
+];
+const moreCount = moreExamples.reduce((n, g) => n + g.items.length, 0);
 
 const MONTHS: [string, number][] = [
   ["october", 10],
@@ -821,13 +834,15 @@ function Grid({ list }: { list: Flight[] }) {
 }
 
 export function AdaptiveDemo() {
-  const [text, setText] = useState(examples[2]);
-  const [title, setTitle] = useState(examples[2]);
-  const [intent, setIntent] = useState<Intent>(() => interpret(examples[2]));
+  const [text, setText] = useState(starters[0]);
+  const [title, setTitle] = useState(starters[0]);
+  const [intent, setIntent] = useState<Intent>(() => interpret(starters[0]));
+  const [more, setMore] = useState(false);
 
   const list = useMemo(() => select(intent), [intent]);
 
   function ask(value: string) {
+    setMore(false);
     setText(value);
     setTitle(value);
     setIntent(interpret(value));
@@ -876,19 +891,52 @@ export function AdaptiveDemo() {
         </button>
       </form>
 
-      <ul className="mt-3 flex flex-wrap gap-1.5">
-        {examples.map((example) => (
-          <li key={example}>
-            <button
-              type="button"
-              onClick={() => ask(example)}
-              className={`rounded-full bg-neutral-100 px-2.5 py-0.5 text-left text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 ${FOCUS}`}
-            >
-              {example}
-            </button>
-          </li>
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        {starters.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => ask(example)}
+            className={`rounded-full bg-neutral-100 px-2.5 py-1 text-left text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 ${FOCUS}`}
+          >
+            {example}
+          </button>
         ))}
-      </ul>
+        <button
+          type="button"
+          aria-expanded={more}
+          aria-controls="more-examples"
+          onClick={() => setMore(!more)}
+          className={`rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-500 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-500 dark:hover:text-white ${FOCUS}`}
+        >
+          More examples ({moreCount}) <span aria-hidden="true">{more ? "▴" : "▾"}</span>
+        </button>
+      </div>
+      {more && (
+        <div
+          id="more-examples"
+          className="mt-3 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-800 sm:grid-cols-2"
+        >
+          {moreExamples.map((g) => (
+            <div key={g.group}>
+              <p className={EYEBROW}>{g.group}</p>
+              <ul className="mt-1.5 space-y-0.5">
+                {g.items.map((item) => (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      onClick={() => ask(item)}
+                      className={`-mx-1 block w-full rounded px-1 py-1 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white ${FOCUS}`}
+                    >
+                      {item}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-5 min-h-[18rem] rounded-xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-5">
         <p className={EYEBROW}>Query</p>
