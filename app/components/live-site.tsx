@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "./pill-link";
 
 interface LiveSiteProps {
   src: string;
@@ -66,7 +67,7 @@ export function LiveSite({ src, title, caption }: LiveSiteProps) {
       <figcaption className="mt-3 text-center font-mono text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
         {caption ? `${caption} · ` : ""}
         <a href={src} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-          Open the live site ↗
+          Open the live site <ArrowUpRight className="ml-0.5 inline-block align-[-1px]" />
         </a>
       </figcaption>
     </figure>

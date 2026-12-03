@@ -6,6 +6,7 @@ import { getWorkSlug, otherItems, personalProjects } from "./work-data";
 import { ProjectShowcase } from "../components/project-showcase";
 import { showcases } from "../components/showcase-data";
 import { BackLink } from "../components/nav-history";
+import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -21,7 +22,7 @@ function ExternalLink({ href, label, title }: { href: string; label: string; tit
       className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
     >
       <span>{label}</span>
-      <span className="text-xs" aria-hidden="true">{"↗︎"}</span>
+      <ArrowUpRight />
       <span className="sr-only">for {title} (opens in a new tab)</span>
     </a>
   );
@@ -69,7 +70,7 @@ export default function Work() {
                   className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50"
                 />
                 <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
-                  {title} <span aria-hidden="true">{href.startsWith("/") ? "→" : "↗"}</span>
+                  {title} {href.startsWith("/") ? <ArrowRight className="ml-1 inline-block align-[-1px]" /> : <ArrowUpRight className="ml-1 inline-block align-[-1px]" />}
                 </h3>
               </a>
               <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">

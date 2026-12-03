@@ -3,7 +3,7 @@ import Link from "next/link";
 import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
-import { PillLink } from "./components/pill-link";
+import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
 import { personalProjects } from "./work/work-data";
 
 const testimonials = [
@@ -110,6 +110,11 @@ export default function Page() {
             </div>
           ))}
         </div>
+        <div className="mt-10">
+          <PillLink href="/work" variant="primary">
+            View all work
+          </PillLink>
+        </div>
       </section>
 
       <section aria-labelledby="playground" className="mt-16">
@@ -142,7 +147,7 @@ export default function Page() {
                   />
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}
-                    <span aria-hidden="true">{external ? "\u2197\uFE0E" : "→"}</span>
+                    {external ? <ArrowUpRight className="ml-1 inline-block align-[-1px]" /> : <ArrowRight className="ml-1 inline-block align-[-1px]" />}
                     {external && <span className="sr-only">(opens in a new tab)</span>}
                   </h3>
                 </a>
@@ -159,7 +164,6 @@ export default function Page() {
 
         <div className="mt-10 flex flex-wrap gap-3">
           <PillLink href="/playground">Try the experiments</PillLink>
-          <PillLink href="/work">View all work</PillLink>
         </div>
       </section>
 
@@ -220,7 +224,7 @@ export default function Page() {
       <div className="mb-4 mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800">
         <div className="prose prose-neutral dark:prose-invert text-[15px] leading-relaxed mb-8">
           <p>
-            When I'm not designing or coding, I'm usually throwing pottery, taking photos, or volunteering at London tech events like Droidcon and React Advanced. I also lead a small volunteer team at{" "}
+            When I'm not designing or coding, I'm usually throwing pottery, taking photos, tinkering with AI, watching anime or listening to Pink Floyd. I also lead a small volunteer team at{" "}
             <a
               href="https://www.scottishtecharmy.org/"
               target="_blank"

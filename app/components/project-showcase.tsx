@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "./pill-link";
 
 export type StageImage = {
   src: string;
@@ -47,7 +48,7 @@ export function ProjectShowcase({
         href={`/work/${slug}`}
         aria-hidden="true"
         tabIndex={-1}
-        className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
+        className={`relative block w-full ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
         {images.map((image) => (
@@ -111,22 +112,25 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-auto pt-2 flex flex-wrap items-center gap-x-5 text-sm">
+      <div className="mt-auto flex flex-wrap items-center gap-x-6 pt-2 text-sm">
         <Link
           href={`/work/${slug}`}
-          className="inline-flex min-h-11 items-center font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
+          className="group/cta inline-flex min-h-11 items-center gap-1.5 font-medium text-neutral-900 dark:text-neutral-100"
         >
-          Read case study →
+          <span className="underline decoration-neutral-300 underline-offset-4 transition-colors group-hover/cta:decoration-current dark:decoration-neutral-600">
+            Read case study
+          </span>
+          <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
         </Link>
         {url && (
           <a
             href={url}
             target="_blank"
             rel="noopener"
-            className="inline-flex min-h-11 items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+            className="group/ext inline-flex min-h-11 items-center gap-1 text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
           >
             <span>{linkLabel || "Live site"}</span>
-            <span className="text-xs" aria-hidden="true">{"↗︎"}</span>
+            <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
             <span className="sr-only">for {title} (opens in a new tab)</span>
           </a>
         )}

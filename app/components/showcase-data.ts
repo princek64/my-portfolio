@@ -1,7 +1,7 @@
 import type { Showcase } from "./project-showcase";
 
-// Neutral stage so the cards follow the monochrome theme.
-const stage = "bg-neutral-100 dark:bg-neutral-900";
+// No fill behind the images: they sit straight on the page.
+const stage = "";
 
 export type ShowcaseEntry = Showcase & {
   /** Wider arrangement for the full-width cards on the Work page. */
@@ -38,9 +38,9 @@ export const showcases: ShowcaseEntry[] = [
     background: stage,
     aspect: "aspect-[308/260]",
     images: [
-      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
-      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
-      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
+      { src: "/work/getsociable/search-categories.png", width: 802, height: 1626, left: 13, top: 14, size: 33, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
+      { src: "/work/getsociable/group-plans.png", width: 802, height: 1626, left: 54, top: 14, size: 33, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
+      { src: "/work/getsociable/home.png", width: 802, height: 1626, left: 30.5, top: 3, size: 39, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
     ],
     wide: {
       aspect: "aspect-[640/340]",
@@ -63,9 +63,9 @@ export const showcases: ShowcaseEntry[] = [
     background: stage,
     aspect: "aspect-[308/260]",
     images: [
-      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 13, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
-      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 47, top: 16, size: 40, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
-      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 26, top: 9, size: 48, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
+      { src: "/work/ichie/people-redacted.png", width: 802, height: 1626, left: 13, top: 14, size: 33, sizes: "(max-width: 640px) 36vw, 124px", rotate: -5, layer: "back" },
+      { src: "/work/ichie/event-detail.png", width: 802, height: 1626, left: 54, top: 14, size: 33, sizes: "(max-width: 640px) 36vw, 124px", rotate: 5, layer: "back" },
+      { src: "/work/ichie/moments.png", width: 802, height: 1626, left: 30.5, top: 3, size: 39, sizes: "(max-width: 640px) 42vw, 148px", layer: "front" },
     ],
     wide: {
       aspect: "aspect-[640/340]",
@@ -132,7 +132,7 @@ export const showcases: ShowcaseEntry[] = [
     slug: "miller-johnson",
     url: "https://millerjohnson.com/",
     linkLabel: "Company website",
-    background: "bg-white",
+    background: "overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-700",
     aspect: "aspect-[640/340]",
     images: [
       { src: "/work/logos/miller-johnson.png", width: 273, height: 136, left: 32, top: 16.5, size: 36, sizes: "(max-width: 640px) 36vw, 230px" },

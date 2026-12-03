@@ -6,6 +6,7 @@ import { AdaptiveDemo } from "./adaptive-demo";
 import { TokensDemo } from "./tokens-demo";
 import { SwitchDemo } from "./switch-demo";
 import { BackLink } from "../components/nav-history";
+import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -130,7 +131,7 @@ export default function Playground() {
                   />
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}
-                    <span aria-hidden="true">{external ? "↗︎" : "→"}</span>
+                    {external ? <ArrowUpRight className="ml-1 inline-block align-[-1px]" /> : <ArrowRight className="ml-1 inline-block align-[-1px]" />}
                     {external && <span className="sr-only">(opens in a new tab)</span>}
                   </h3>
                 </a>
