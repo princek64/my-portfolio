@@ -49,7 +49,7 @@ export function BackLink({
   return (
     <Link
       href={target.href}
-      className="group relative mb-8 inline-flex h-10 items-center gap-2 rounded-lg border border-neutral-300 pl-3.5 pr-[18px] text-sm font-medium text-neutral-900 transition-colors duration-200 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:active:bg-neutral-700"
+      className="group mb-8 relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium pl-3 pr-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
     >
       <svg
         width="14"

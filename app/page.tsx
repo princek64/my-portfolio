@@ -114,14 +114,14 @@ export default function Page() {
             </p>
           </div>
 
-          <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
               href={socialLinks.email}
-              className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-[18px] text-sm font-medium text-white transition-colors duration-200 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+              className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
             >
               Get in touch
             </a>
-            <ul className="flex items-center gap-2 text-base text-neutral-700 dark:text-neutral-300">
+            <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
               {[
                 { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
                 { href: socialLinks.github, label: "GitHub", Icon: FaGithub },
@@ -134,7 +134,7 @@ export default function Page() {
                     target="_blank"
                     rel="noopener"
                     aria-label={label}
-                    className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300 transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-white"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:text-neutral-900 dark:hover:text-white"
                   >
                     <Icon aria-hidden="true" />
                     <span className="sr-only">(opens in a new tab)</span>

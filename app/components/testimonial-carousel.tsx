@@ -46,7 +46,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
   }
 
   const arrow =
-    "relative flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300 text-neutral-900 transition-colors before:absolute before:-inset-0.5 before:content-[''] hover:bg-neutral-100 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
+    "relative flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-200 text-neutral-900 transition-colors before:absolute before:-inset-0.5 before:content-[''] hover:bg-neutral-50 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:border-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-900";
 
   return (
     <div>

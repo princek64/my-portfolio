@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const base =
-  "group/pill relative inline-flex h-10 items-center gap-2 rounded-lg px-[18px] text-sm font-medium transition-colors duration-200 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']";
+const base = "group/pill relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']";
 const outline =
-  "border border-neutral-300 text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:active:bg-neutral-700";
+  "inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200";
 const primary =
-  "bg-neutral-900 text-white hover:bg-neutral-700 active:bg-neutral-600 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 dark:active:bg-neutral-300";
+  "inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200";
 
 type IconProps = { className?: string };
 
