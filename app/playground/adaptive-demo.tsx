@@ -318,6 +318,8 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
     if ((dow === 0 || dow === 6) && (!weekend || byDate[d].price < weekend.price)) weekend = byDate[d];
   }
   const months = Array.from(new Set(dates.map((d) => d.slice(0, 7))));
+  const [active, setActive] = useState(0);
+  const current = Math.min(active, months.length - 1);
 
   return (
     <div className="space-y-3">
@@ -331,8 +333,24 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
           <span className="font-mono font-semibold tabular-nums">{money(weekend.price)}</span>
         </p>
       )}
-      <div className={`grid grid-cols-1 gap-3 ${months.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-        {months.map((mk) => {
+      {months.length > 1 && (
+        <div role="tablist" aria-label="Month" className="flex w-fit gap-1 rounded-full bg-neutral-100 p-1 dark:bg-neutral-800">
+          {months.map((mk, i) => (
+            <button
+              key={mk}
+              type="button"
+              role="tab"
+              aria-selected={i === current}
+              onClick={() => setActive(i)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${FOCUS} ${i === current ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-600 dark:text-white" : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"}`}
+            >
+              {MONTH_NAMES[Number(mk.slice(5, 7))]}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="w-full max-w-md">
+        {months.filter((_, i) => i === current).map((mk) => {
           const y = Number(mk.slice(0, 4));
           const m = Number(mk.slice(5, 7)) - 1;
           const days = new Date(y, m + 1, 0).getDate();
@@ -381,7 +399,7 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
                         )
                       }
                       aria-label={f ? `${dayLabel(key, { weekday: "long", day: "numeric", month: "long" })}, from ${money(f.price)}` : undefined}
-                      className={`flex h-10 flex-col items-center justify-center rounded-md text-[10px] transition-colors enabled:hover:bg-neutral-200 dark:enabled:hover:bg-neutral-700 ${FOCUS} ${tone}`}
+                      className={`flex h-11 flex-col items-center justify-center rounded-md text-[11px] transition-colors enabled:hover:bg-neutral-200 dark:enabled:hover:bg-neutral-700 ${FOCUS} ${tone}`}
                     >
                       <span className="font-mono font-medium leading-none tabular-nums">{day}</span>
                       {f && <span className="mt-0.5 font-mono text-[8px] leading-none tabular-nums opacity-70">£{Math.round(f.price)}</span>}
@@ -402,19 +420,19 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
   );
 }
 
-// Months laid out with Friday to Sunday marked and the cheapest weekend picked out.
+// Only the weekends: a Friday, Saturday and Sunday per row, with the cheapest one picked out.
 function Weekends({ list, intent, onRefine }: { list: Flight[]; intent: Intent; onRefine: Refine }) {
   const byDate = useMemo(() => {
     const map: Record<string, Flight> = {};
     for (const f of list) if (!map[f.date] || f.price < map[f.date].price) map[f.date] = f;
     return map;
   }, [list]);
-  const isWeekend = (d: string) => {
+  const column = (d: string) => {
     const dow = new Date(`${d}T00:00:00`).getDay();
-    return dow === 5 || dow === 6 || dow === 0;
+    return dow === 5 ? 0 : dow === 6 ? 1 : dow === 0 ? 2 : -1;
   };
   const dates = Object.keys(byDate).sort();
-  const weekendDates = dates.filter(isWeekend);
+  const weekendDates = dates.filter((d) => column(d) >= 0);
   const sorted = weekendDates.map((d) => byDate[d].price).sort((a, b) => a - b);
   const low = sorted[Math.floor(sorted.length / 3)] ?? 0;
   let best: Flight | null = null;
@@ -439,71 +457,63 @@ function Weekends({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
           const m = Number(mk.slice(5, 7)) - 1;
           const days = new Date(y, m + 1, 0).getDate();
           const blanks = (new Date(y, m, 1).getDay() + 6) % 7;
+          const rows: (string | null)[][] = [];
+          for (let day = 1; day <= days; day++) {
+            const key = `${mk}-${String(day).padStart(2, "0")}`;
+            const col = column(key);
+            if (col < 0) continue;
+            const row = Math.floor((day - 1 + blanks) / 7);
+            (rows[row] ||= [null, null, null])[col] = key;
+          }
           return (
             <div key={mk} className={`${PANEL} p-3`}>
-              <p className="mb-1.5 text-center text-sm font-medium">
+              <p className="mb-2 text-center text-sm font-medium">
                 {MONTH_NAMES[m + 1]} {y}
               </p>
-              <div className="grid grid-cols-7 gap-0.5">
-                {["M", "T", "W", "T", "F", "S", "S"].map((w, i) => (
-                  <div
-                    key={i}
-                    aria-hidden="true"
-                    className={`py-0.5 text-center font-mono text-[9px] ${i >= 4 ? "font-semibold text-neutral-900 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-600"}`}
-                  >
+              <div className="grid grid-cols-3 gap-1">
+                {["Fri", "Sat", "Sun"].map((w) => (
+                  <div key={w} aria-hidden="true" className="pb-1 text-center font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
                     {w}
                   </div>
                 ))}
-                {Array.from({ length: blanks }).map((_, i) => (
-                  <div key={`b${i}`} />
-                ))}
-                {Array.from({ length: days }).map((_, i) => {
-                  const day = i + 1;
-                  const key = `${mk}-${String(day).padStart(2, "0")}`;
-                  const f = byDate[key];
-                  const weekend = isWeekend(key);
-                  if (!weekend || !f) {
-                    return (
-                      <div
-                        key={key}
-                        aria-hidden="true"
-                        className="flex h-10 items-center justify-center font-mono text-[10px] tabular-nums text-neutral-300 dark:text-neutral-700"
-                      >
-                        {day}
-                      </div>
-                    );
-                  }
-                  const isBest = best && key === best.date;
-                  const tone = isBest
-                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                    : f.price <= low
-                      ? "bg-neutral-300/70 dark:bg-neutral-600/60"
-                      : "bg-neutral-100 dark:bg-neutral-800";
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() =>
-                        onRefine(
-                          { date: key, month: undefined, layout: "grid" },
-                          `Flights${intent.city ? ` to ${intent.city}` : ""} on ${dayLabel(key, { day: "numeric", month: "long" })}`
-                        )
-                      }
-                      aria-label={`${dayLabel(key, { weekday: "long", day: "numeric", month: "long" })}, from ${money(f.price)}${isBest ? ", the cheapest weekend departure" : ""}`}
-                      className={`flex h-10 flex-col items-center justify-center rounded-md text-[10px] transition-opacity hover:opacity-80 ${FOCUS} ${tone}`}
-                    >
-                      <span className="font-mono font-semibold leading-none tabular-nums">{day}</span>
-                      <span className="mt-0.5 font-mono text-[8px] leading-none tabular-nums opacity-70">£{Math.round(f.price)}</span>
-                    </button>
-                  );
-                })}
+                {rows
+                  .filter(Boolean)
+                  .flatMap((row, ri) =>
+                    row.map((key, ci) => {
+                      const f = key ? byDate[key] : undefined;
+                      if (!key || !f) return <div key={`${ri}-${ci}`} className="h-11" />;
+                      const day = Number(key.slice(8));
+                      const isBest = best && key === best.date;
+                      const tone = isBest
+                        ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                        : f.price <= low
+                          ? "bg-neutral-300/70 dark:bg-neutral-600/60"
+                          : "bg-neutral-100 dark:bg-neutral-800";
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() =>
+                            onRefine(
+                              { date: key, month: undefined, layout: "grid" },
+                              `Flights${intent.city ? ` to ${intent.city}` : ""} on ${dayLabel(key, { day: "numeric", month: "long" })}`
+                            )
+                          }
+                          aria-label={`${dayLabel(key, { weekday: "long", day: "numeric", month: "long" })}, from ${money(f.price)}${isBest ? ", the cheapest weekend departure" : ""}`}
+                          className={`flex h-11 flex-col items-center justify-center rounded-md transition-opacity hover:opacity-80 ${FOCUS} ${tone}`}
+                        >
+                          <span className="font-mono text-xs font-semibold leading-none tabular-nums">{day}</span>
+                          <span className="mt-1 font-mono text-[10px] leading-none tabular-nums opacity-70">£{Math.round(f.price)}</span>
+                        </button>
+                      );
+                    })
+                  )}
               </div>
             </div>
           );
         })}
       </div>
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] text-neutral-500 dark:text-neutral-400">
-        <span>Fri to Sun are marked</span>
         <span>Darker: cheaper weekends</span>
         <span>Solid: cheapest departure</span>
         <span>Tap a day to see its flights</span>

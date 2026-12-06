@@ -74,13 +74,17 @@ export default function Playground() {
           The passes I kept from events around London. Pick one up, turn it
           over, or try the buttons on the Solana badge.
         </p>
-        <div className="mt-5 overflow-hidden rounded-[20px] border border-neutral-200 dark:border-neutral-800 bg-[#ffdf60]">
+        {/* The iframe is a little wider than its frame, so the page's own scrollbar sits outside the clip. */}
+        <div
+          className="overflow-hidden rounded-[20px] border border-neutral-200 bg-[#ffdf60] bg-cover bg-center dark:border-neutral-800 mt-5"
+          style={{ backgroundImage: "url(/work/lanyard-archive/exhibition.jpg)" }}
+        >
           <iframe
             src="https://the-lanyard-archive.vercel.app/"
             title="The Lanyard Archive, playable"
-            loading="lazy"
             allow="autoplay; fullscreen"
-            className="block h-[520px] w-full border-0 sm:h-[560px]"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="block h-[560px] w-[calc(100%+17px)] max-w-none border-0 sm:h-[620px]"
           />
         </div>
         <div className="mt-4">

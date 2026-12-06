@@ -11,27 +11,31 @@ const testimonials = [
     quote:
       "Prince took ownership of the project from the initial brief right through to completion, leading the design and development and keeping everything on schedule.",
     name: "Lorna Collingwood",
+    slot: "feature" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "Client · Community Christmas, Marmalade Trust",
     photo: "/work/testimonials/lorna.webp",
   },
   {
     quote:
-      "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
-    name: "Peter McCleery",
-    role: "Founder & CEO · GetSociable",
-    photo: "/work/testimonials/peter.webp",
-  },
-  {
-    quote:
       "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
     name: "Robert Armbrister",
+    slot: "card" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "President/CEO · SPARK Business Works",
     photo: "/work/testimonials/robert.webp",
   },
   {
     quote:
+      "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
+    name: "Peter McCleery",
+    slot: "tall" as "feature" | "tall" | "wide" | "strip" | "card",
+    role: "Founder & CEO · GetSociable",
+    photo: "/work/testimonials/peter.webp",
+  },
+  {
+    quote:
       "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
     name: "Nikki Perk",
+    slot: "card" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "Senior colleague",
     photo: "/work/testimonials/nikki.webp",
   },
@@ -39,6 +43,7 @@ const testimonials = [
     quote:
       "Prince truly stands out as one of the most authentic and motivated individuals I've had the privilege of collaborating with.",
     name: "Emanuel Pelean",
+    slot: "card" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "Sr. Staff Technical Product Manager · GE Aerospace",
     photo: "/work/testimonials/emanuel.webp",
   },
@@ -46,6 +51,7 @@ const testimonials = [
     quote:
       "Prince is such a fun developer to work with. His positive attitude is contagious and spreads to the entire project team.",
     name: "Tyler Buell",
+    slot: "wide" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "Senior Software Engineer · Ludus",
     photo: "/work/testimonials/tyler.webp",
   },
@@ -53,6 +59,7 @@ const testimonials = [
     quote:
       "Prince is a great developer, and his attitude is the best to have on a team. He was very quick to learn and never backed down from a challenge.",
     name: "Sepehr Alizadeh",
+    slot: "strip" as "feature" | "tall" | "wide" | "strip" | "card",
     role: "Component Library Engineer · Koyfin",
     photo: "/work/testimonials/sepehr.webp",
   },
@@ -200,46 +207,56 @@ export default function Page() {
           id="kind-words"
           className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
         >
-          kind words
+          what people say
         </h2>
-        <ul className="gap-3 sm:columns-3">
-          {testimonials.map(({ quote, name, role, photo }) => (
-            <li key={name} className="mb-3 break-inside-avoid">
-              <figure className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
-                <figcaption className="flex items-start gap-3">
-                  {photo ? (
-                    <Image
-                      src={photo}
-                      alt=""
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 shrink-0 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-300"
-                    >
-                      {name.split(" ").map((part) => part[0]).join("")}
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {testimonials.map(({ quote, name, role, photo, slot }) => {
+            const feature = slot === "feature";
+            const strip = slot === "strip";
+            const box = {
+              feature: "sm:col-span-2 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900",
+              tall: "sm:row-span-2 border border-neutral-200 dark:border-neutral-800",
+              wide: "sm:col-span-2 border border-neutral-200 dark:border-neutral-800",
+              strip: "sm:col-span-3 bg-neutral-100 dark:bg-neutral-900",
+              card: "border border-neutral-200 dark:border-neutral-800",
+            }[slot ?? "card"];
+            const muted = feature ? "text-neutral-300 dark:text-neutral-600" : "text-neutral-600 dark:text-neutral-400";
+            return (
+              <li key={name} className={`flex ${box.split(" ").filter((c) => c.startsWith("sm:col-span") || c.startsWith("sm:row-span")).join(" ")}`}>
+                <figure
+                  className={`flex w-full flex-col rounded-2xl p-5 ${strip ? "sm:flex-row sm:items-start sm:gap-10" : ""} ${box.split(" ").filter((c) => !c.startsWith("sm:col-span") && !c.startsWith("sm:row-span")).join(" ")}`}
+                >
+                  <figcaption className={`flex items-start gap-3 ${strip ? "sm:w-60 sm:shrink-0" : ""}`}>
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt=""
+                        width={feature ? 56 : 40}
+                        height={feature ? 56 : 40}
+                        className={`${feature ? "h-14 w-14" : "h-10 w-10"} shrink-0 rounded-full object-cover`}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                      >
+                        {name.split(" ").map((part) => part[0]).join("")}
+                      </span>
+                    )}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-tight">{name}</span>
+                      <span className={`mt-0.5 block text-xs leading-snug ${muted}`}>{role}</span>
                     </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium leading-tight text-neutral-900 dark:text-neutral-100">
-                      {name}
-                    </span>
-                    <span className="block mt-0.5 text-xs leading-snug text-neutral-600 dark:text-neutral-400">
-                      {role}
-                    </span>
-                  </span>
-                </figcaption>
-                <blockquote className="mt-4">
-                  <p className="text-sm leading-relaxed text-neutral-900 dark:text-neutral-100">
-                    {"\u201C"}{quote}{"\u201D"}
-                  </p>
-                </blockquote>
-              </figure>
-            </li>
-          ))}
+                  </figcaption>
+                  <blockquote className={strip ? "mt-4 sm:mt-0" : "mt-4"}>
+                    <p className={`${feature ? "text-base sm:text-lg" : "text-sm"} leading-relaxed`}>
+                      {"\u201C"}{quote}{"\u201D"}
+                    </p>
+                  </blockquote>
+                </figure>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
