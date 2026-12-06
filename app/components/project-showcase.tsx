@@ -48,7 +48,7 @@ export function ProjectShowcase({
         href={`/work/${slug}`}
         aria-hidden="true"
         tabIndex={-1}
-        className={`relative block w-full ${aspect} ${background}`}
+        className={`relative block w-full overflow-hidden rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
         {images.map((image) => (
@@ -112,14 +112,12 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-center gap-x-6 pt-2 text-sm">
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-1 pt-4 text-sm">
         <Link
           href={`/work/${slug}`}
-          className="group/cta inline-flex min-h-11 items-center gap-1.5 font-medium text-neutral-900 dark:text-neutral-100"
+          className="group/cta inline-flex min-h-11 items-center gap-2 rounded-full bg-neutral-900 px-5 font-medium text-white transition-colors duration-200 hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
-          <span className="underline decoration-neutral-300 underline-offset-4 transition-colors group-hover/cta:decoration-current dark:decoration-neutral-600">
-            Read case study
-          </span>
+          <span>Read case study</span>
           <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
         </Link>
         {url && (
@@ -127,10 +125,12 @@ export function ProjectShowcase({
             href={url}
             target="_blank"
             rel="noopener"
-            className="group/ext inline-flex min-h-11 items-center gap-1 text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+            className="group/ext inline-flex min-h-11 items-center gap-2.5 text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
           >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-neutral-300 transition-colors group-hover/ext:border-neutral-500 dark:border-neutral-700 dark:group-hover/ext:border-neutral-500">
+              <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
+            </span>
             <span>{linkLabel || "Live site"}</span>
-            <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
             <span className="sr-only">for {title} (opens in a new tab)</span>
           </a>
         )}

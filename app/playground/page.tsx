@@ -3,10 +3,8 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { personalProjects } from "../work/work-data";
 import { AdaptiveDemo } from "./adaptive-demo";
-import { TokensDemo } from "./tokens-demo";
-import { SwitchDemo } from "./switch-demo";
 import { BackLink } from "../components/nav-history";
-import { ArrowRight, ArrowUpRight } from "../components/pill-link";
+import { ArrowRight, ArrowUpRight, PillLink } from "../components/pill-link";
 
 export const metadata: Metadata = {
   title: "Playground",
@@ -53,6 +51,7 @@ function Experiment({
 }
 
 export default function Playground() {
+  const ldg = personalProjects.find((p) => p.href.startsWith("http"));
   return (
     <section className="animate-page-enter">
       <BackLink fallbackHref="/" fallbackLabel="Home" />
@@ -63,6 +62,31 @@ export default function Playground() {
         Small things I make out of curiosity. They all work, so click them,
         tab through them and break them.
       </p>
+
+      <section aria-labelledby="lanyard" className="mt-10">
+        <h2
+          id="lanyard"
+          className="text-lg font-semibold tracking-tight text-black dark:text-white"
+        >
+          The Lanyard Archive
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+          The passes I kept from events around London. Pick one up, turn it
+          over, or try the buttons on the Solana badge.
+        </p>
+        <div className="mt-5 overflow-hidden rounded-[20px] border border-neutral-200 dark:border-neutral-800 bg-[#ffdf60]">
+          <iframe
+            src="https://the-lanyard-archive.vercel.app/"
+            title="The Lanyard Archive, playable"
+            loading="lazy"
+            allow="autoplay; fullscreen"
+            className="block h-[520px] w-full border-0 sm:h-[560px]"
+          />
+        </div>
+        <div className="mt-4">
+          <PillLink href="/lanyard-archive">View full screen</PillLink>
+        </div>
+      </section>
 
       <Experiment
         id="adaptive"
@@ -78,74 +102,35 @@ export default function Playground() {
         <AdaptiveDemo />
       </Experiment>
 
-      <Experiment
-        id="tokens"
-        title="One set of design tokens, five formats"
-        intro="At GetSociable I set up tokens that export to CSS, Tailwind, SwiftUI and Android. This uses this site's own tokens: change the indigo and every format updates."
-        decisions={[
-          "Tokens live in one place, and the formats are generated from it, so design and code can't drift apart.",
-          "Names follow the same pattern in every format, so a developer can guess the one they haven't seen.",
-          "The JSON follows the W3C design tokens format, a shared standard that tooling can read.",
-        ]}
-      >
-        <TokensDemo />
-      </Experiment>
-
-      <Experiment
-        id="switch"
-        title="A switch with all its states"
-        intro="A toggle looks simple until you build every state. This one is a real switch, so a keyboard and a screen reader both work."
-        decisions={[
-          "It's a button with the switch role. Space and Enter work, and the state is announced.",
-          "The state is written out as well as coloured, so colour is never the only signal.",
-          "The thumb stretches when pressed and settles with a small spring. With reduced motion turned on, it just moves.",
-        ]}
-      >
-        <SwitchDemo />
-      </Experiment>
-
-      <section aria-labelledby="bigger" className="mt-16">
-        <h2
-          id="bigger"
-          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
-        >
-          bigger side projects
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
-          {personalProjects.map(({ title, href, preview, description, shows }) => {
-            const external = !href.startsWith("/");
-            return (
-              <article key={href}>
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
-                  className="group block rounded-2xl"
-                >
-                  <Image
-                    src={preview}
-                    alt=""
-                    width={1200}
-                    height={630}
-                    sizes="(max-width: 680px) 100vw, 308px"
-                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
-                  />
-                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
-                    {title}{" "}
-                    {external ? <ArrowUpRight className="ml-1 inline-block align-[-1px]" /> : <ArrowRight className="ml-1 inline-block align-[-1px]" />}
-                    {external && <span className="sr-only">(opens in a new tab)</span>}
-                  </h3>
-                </a>
-                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-                  {description}
-                </p>
-                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                  <span className="font-medium">Shows:</span> {shows}
-                </p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      {ldg && (
+        <article className="mt-16 max-w-[calc(50%-0.75rem)] min-w-[16rem]">
+          <a
+            href={ldg.href}
+            target="_blank"
+            rel="noopener"
+            className="group block rounded-[20px]"
+          >
+            <Image
+              src={ldg.preview}
+              alt=""
+              width={1200}
+              height={630}
+              sizes="(max-width: 680px) 100vw, 308px"
+              className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
+            />
+            <h3 className="mt-4 text-lg font-semibold tracking-tight group-hover:underline">
+              {ldg.title} <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </h3>
+          </a>
+          <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+            {ldg.description}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <span className="font-medium">Shows:</span> {ldg.shows}
+          </p>
+        </article>
+      )}
     </section>
   );
 }

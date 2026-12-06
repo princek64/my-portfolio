@@ -28,6 +28,34 @@ const testimonials = [
     role: "President/CEO · SPARK Business Works",
     photo: "/work/testimonials/robert.webp",
   },
+  {
+    quote:
+      "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
+    name: "Nikki Perk",
+    role: "Senior colleague",
+    photo: "/work/testimonials/nikki.webp",
+  },
+  {
+    quote:
+      "Prince truly stands out as one of the most authentic and motivated individuals I've had the privilege of collaborating with.",
+    name: "Emanuel Pelean",
+    role: "Sr. Staff Technical Product Manager · GE Aerospace",
+    photo: "/work/testimonials/emanuel.webp",
+  },
+  {
+    quote:
+      "Prince is such a fun developer to work with. His positive attitude is contagious and spreads to the entire project team.",
+    name: "Tyler Buell",
+    role: "Senior Software Engineer · Ludus",
+    photo: "/work/testimonials/tyler.webp",
+  },
+  {
+    quote:
+      "Prince is a great developer, and his attitude is the best to have on a team. He was very quick to learn and never backed down from a challenge.",
+    name: "Sepehr Alizadeh",
+    role: "Component Library Engineer · Koyfin",
+    photo: "/work/testimonials/sepehr.webp",
+  },
 ];
 
 export default function Page() {
@@ -135,7 +163,7 @@ export default function Page() {
                 <a
                   href={href}
                   {...(external ? { target: "_blank", rel: "noopener" } : {})}
-                  className="group block rounded-2xl"
+                  className="group block rounded-[20px]"
                 >
                   <Image
                     src={preview}
@@ -143,7 +171,7 @@ export default function Page() {
                     width={1200}
                     height={630}
                     sizes="(max-width: 680px) 100vw, 308px"
-                    className="w-full h-auto rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                    className="w-full h-auto rounded-[20px] border border-neutral-200 dark:border-neutral-800 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
                   />
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}
@@ -174,11 +202,11 @@ export default function Page() {
         >
           kind words
         </h2>
-        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <ul className="gap-3 sm:columns-3">
           {testimonials.map(({ quote, name, role, photo }) => (
-            <li key={name} className="flex">
-              <figure className="flex w-full flex-col rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
-                <figcaption className="flex items-start gap-3 sm:min-h-[2.75rem]">
+            <li key={name} className="mb-3 break-inside-avoid">
+              <figure className="w-full rounded-xl border border-neutral-200 dark:border-neutral-800 p-4">
+                <figcaption className="flex items-start gap-3">
                   {photo ? (
                     <Image
                       src={photo}
@@ -213,11 +241,6 @@ export default function Page() {
             </li>
           ))}
         </ul>
-        <div className="mt-4">
-          <PillLink href={socialLinks.linkedinRecommendations} external>
-            More on LinkedIn
-          </PillLink>
-        </div>
       </section>
 
       {/* ── Human section ─────────────────────────────────────────────── */}

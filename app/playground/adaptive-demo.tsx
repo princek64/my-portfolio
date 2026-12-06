@@ -331,7 +331,7 @@ function Calendar({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
           <span className="font-mono font-semibold tabular-nums">{money(weekend.price)}</span>
         </p>
       )}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-3 ${months.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {months.map((mk) => {
           const y = Number(mk.slice(0, 4));
           const m = Number(mk.slice(5, 7)) - 1;
@@ -433,7 +433,7 @@ function Weekends({ list, intent, onRefine }: { list: Flight[]; intent: Intent; 
           <span className="font-mono font-semibold tabular-nums">{money(best.price)}</span>
         </p>
       )}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className={`grid grid-cols-1 gap-3 ${months.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {months.map((mk) => {
           const y = Number(mk.slice(0, 4));
           const m = Number(mk.slice(5, 7)) - 1;
