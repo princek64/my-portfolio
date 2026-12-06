@@ -23,7 +23,7 @@ export const showcases: ShowcaseEntry[] = [
     aspect: "aspect-[640/340]",
     priority: true,
     images: [
-      { src: "/work/community-christmas-map/web-staff-overview.png", width: 2880, height: 1800, left: 3.5, top: 6, size: 66, sizes: "(max-width: 640px) 66vw, 424px", screen: true },
+      { src: "/work/community-christmas-map/web-visitor.webp", width: 2880, height: 1800, left: 3.5, top: 6, size: 66, sizes: "(max-width: 640px) 66vw, 424px", screen: true },
       { src: "/work/community-christmas-map/mobile-christmas-day.png", width: 802, height: 1626, left: 72, top: 1.7, size: 24.5, sizes: "(max-width: 640px) 25vw, 157px" },
     ],
   },
