@@ -20,6 +20,7 @@ export type Showcase = {
   year: number;
   description: string;
   tags: string[];
+  outcome?: string;
   slug: string;
   url?: string;
   linkLabel?: string;
@@ -34,6 +35,7 @@ export function ProjectShowcase({
   year,
   description,
   tags,
+  outcome,
   slug,
   url,
   linkLabel,
@@ -100,6 +102,12 @@ export function ProjectShowcase({
       <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
         {description}
       </p>
+
+      {outcome && (
+        <p className="mt-3 border-l-2 border-neutral-300 pl-3 text-sm leading-snug text-neutral-900 dark:border-neutral-600 dark:text-neutral-100">
+          <span className="font-medium">Result:</span> {outcome}
+        </p>
+      )}
 
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {tags.map((tag) => (

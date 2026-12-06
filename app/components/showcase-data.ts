@@ -15,6 +15,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Designed and built a website, with Marmalade Trust and Scottish Tech Army, that helps people on their own at Christmas find a local event.",
     tags: ["Product design", "Development", "Accessibility"],
+    outcome: "27 events live from about 50 sent in, and around 100 people visiting each week.",
     slug: "community-christmas-map",
     url: "https://www.communitychristmas.org.uk",
     linkLabel: "Live site",
@@ -32,6 +33,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Led the redesign of a social events app and built an interactive design console so the team could review real interactions on phones.",
     tags: ["Product design", "Design systems", "Prototyping"],
+    outcome: "Handed to the team with 112 screens and 50 logged decisions, after 7 user interviews.",
     slug: "getsociable",
     url: "https://getsociable.app/",
     linkLabel: "Live app",
@@ -52,11 +54,36 @@ export const showcases: ShowcaseEntry[] = [
     },
   },
   {
+    title: "Flight search, three ways",
+    year: 2026,
+    description:
+      "Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.",
+    tags: ["Research", "AI interfaces", "Prototyping"],
+    outcome: "The dashboard scored 89.2 on usability and the generative UI 70.0, from nine people.",
+    slug: "flight-search-three-ways",
+    background: stage,
+    aspect: "aspect-[308/260]",
+    images: [
+      { src: "/work/flight-search/dashboard.webp", width: 1600, height: 1266, left: 4, top: 5, size: 60, sizes: "(max-width: 640px) 60vw, 190px", screen: true, layer: "back" },
+      { src: "/work/flight-search/conversational.webp", width: 1600, height: 1000, left: 17, top: 24, size: 60, sizes: "(max-width: 640px) 60vw, 190px", screen: true, layer: "back" },
+      { src: "/work/flight-search/generative-calendar.webp", width: 1600, height: 1000, left: 31, top: 43, size: 62, sizes: "(max-width: 640px) 62vw, 196px", screen: true, layer: "front" },
+    ],
+    wide: {
+      aspect: "aspect-[640/340]",
+      images: [
+      { src: "/work/flight-search/dashboard.webp", width: 1600, height: 1266, left: 3, top: 6, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
+      { src: "/work/flight-search/conversational.webp", width: 1600, height: 1000, left: 25, top: 16, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
+      { src: "/work/flight-search/generative-calendar.webp", width: 1600, height: 1000, left: 47, top: 21, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "front" },
+      ],
+    },
+  },
+  {
     title: "Ichie",
     year: 2026,
     description:
       "Designed and built a personal CRM for remembering the people you meet at events and what you talked about.",
     tags: ["Product design", "Development"],
+    outcome: "Live, and I use it after events myself.",
     slug: "ichie",
     url: "https://ichie-web.vercel.app/",
     linkLabel: "Live app",
@@ -77,26 +104,12 @@ export const showcases: ShowcaseEntry[] = [
     },
   },
   {
-    title: "Flight search, three ways",
-    year: 2026,
-    description:
-      "Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.",
-    tags: ["Research", "AI interfaces", "Prototyping"],
-    slug: "flight-search-three-ways",
-    background: stage,
-    aspect: "aspect-[640/340]",
-    images: [
-      { src: "/work/flight-search/dashboard.webp", width: 1600, height: 1266, left: 3, top: 6, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
-      { src: "/work/flight-search/conversational.webp", width: 1600, height: 1000, left: 25, top: 16, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "back" },
-      { src: "/work/flight-search/generative-calendar.webp", width: 1600, height: 1000, left: 47, top: 21, size: 50, sizes: "(max-width: 640px) 50vw, 320px", screen: true, layer: "front" },
-    ],
-  },
-  {
     title: "CC Power Connect",
     year: 2026,
     description:
       "Built the fleet management module, pre-trip inspections and repair orders for an internal app used by an electrical contractor's field crews.",
     tags: ["Vue 3", "TypeScript", "Quasar"],
+    outcome: "Live and used by the company's field crews.",
     slug: "ccpower",
     url: "https://www.ccpwr.com/",
     linkLabel: "Company website",
@@ -113,6 +126,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Built most of the frontend and much of the backend for a domain registrar: search, checkout, DNS, transfers, billing and an admin portal.",
     tags: ["Vue", "Nuxt", "Node.js"],
+    outcome: "A registrar built from scratch, live in production.",
     slug: "orbit-four",
     url: "https://www.orbitfour.com/",
     linkLabel: "Live site",
@@ -129,6 +143,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Built the frontend for a law firm's internal eDiscovery tool, replacing spreadsheets for tracking cases, vendor invoices and approvals.",
     tags: ["React", "Next.js", "Material UI"],
+    outcome: "Replaced spreadsheets for the eDiscovery team. Live on the firm's intranet.",
     slug: "miller-johnson",
     url: "https://millerjohnson.com/",
     linkLabel: "Company website",
@@ -140,4 +155,5 @@ export const showcases: ShowcaseEntry[] = [
   },
 ];
 
-export const featured = showcases.slice(0, 3);
+const featuredSlugs = ["community-christmas-map", "getsociable", "flight-search-three-ways"];
+export const featured = featuredSlugs.map((slug) => showcases.find((x) => x.slug === slug)!);
