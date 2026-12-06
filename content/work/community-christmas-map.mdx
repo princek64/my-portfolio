@@ -10,42 +10,69 @@ url: https://www.communitychristmas.org.uk
 
 <LiveSite src="https://www.communitychristmas.org.uk" title="Community Christmas, the live website" caption="The live site. Try searching a town" />
 
-Community Christmas helps people who'd otherwise spend Christmas Day alone find a lunch, a carol service or just some company nearby. I designed and built it for Marmalade Trust, the loneliness charity, as a volunteer with Scottish Tech Army. It went live in November 2026.
+Community Christmas helps people who'd otherwise spend Christmas Day alone find a lunch, a carol service or just some company near them. I designed and built it for Marmalade Trust, the loneliness charity, as a volunteer with Scottish Tech Army. It went live in November 2026.
 
 ## The problem
 
-Churches, councils, cafés and community groups all put on Christmas Day events. They're on noticeboards, in newsletters and in Facebook groups, if they're listed at all. The people who'd most like to go are often older, on a phone, and the least likely to find them.
+Every year, churches, councils, cafés and community groups put on Christmas Day events. They're listed on noticeboards, in parish newsletters and in Facebook groups, if they're listed at all. The people who'd most like to go are often older, often on a phone, and often the least likely to find them.
 
-Marmalade Trust wanted one place for all of them, run by a small team that already kept events in a Google Sheet.
+Marmalade Trust wanted one place to find them all, run by a small team who already keep their events in a Google Sheet.
 
 ## What I made
 
-- **Visitors** type a postcode or town and get nearby events as a list, with a map one tap away.
-- **Hosts** fill in a short form. No account, and a private link to change the event later.
-- **Staff** get a portal. Nothing goes live until they approve it, and it opens on what needs doing: new events, possible duplicates and missing accessibility details.
+For visitors, it's a search box. Type a postcode or a town, and you get the events nearby as a list, with a map one tap away.
 
-<CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview with a to-do list of events to approve, possible duplicates and missing accessibility details, and counts of live events" caption="The staff portal opens on what needs doing (sample events)" width={2880} height={1800} plain />
+For hosts, it's a short form. Six steps, no account to create, and a private link to change or withdraw the event later.
 
-## Two decisions
+<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
+  <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="Visitors: a postcode or a town" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-host-form.png" alt="Step 1 of 6 of the host form, Tell us about your event, with a progress bar and the first questions" caption="Hosts: six short steps" width={802} height={1626} plain />
+</div>
 
-**Design for someone who is 80, on an old phone, without their glasses.** The things that decide whether you go (when, where, cost, step-free access) are large, bold and dark. Grey is only for things you can skip. Every button has a clear edge so it looks pressable.
+For the charity's staff, it's a portal. Nothing goes live until they approve it, and the first thing they see is what needs doing: new events, possible duplicates and events missing accessibility details.
 
-**Never guess.** If a host hasn't said an event is free or step-free, the site shows nothing, not a hopeful badge. Turning up to steps you can't manage is worse than not knowing.
+<CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview on Christmas Day, showing how many events are on now, still to come and finished, with the events listed" caption="On Christmas Day the staff portal shows what's on now (sample events)" width={2880} height={1800} plain />
 
-## What changed after launch
+## Designing for older eyes
 
-- Many visitors were on computers, where a "Call" button does nothing. Phone numbers can now be copied too.
-- On a weak signal the map could fail and take the pins with it. I rebuilt it so pins always show, and nearby ones group into numbered bubbles.
-- Staff saw a text box where hosts had tick boxes, because the two forms had drifted apart. They now share one set of questions.
+The person reading might be 80, on an old phone, without their glasses. So the facts that decide whether someone goes, like when, where, cost and step-free access, are large, bold and dark. Grey is kept for things you can skip. Every button has a clear edge, so it looks like something you can press.
+
+The site also never guesses. If a host hasn't said whether an event is free or step-free, it shows nothing rather than a hopeful badge. Turning up to find steps you can't manage is worse than not knowing.
+
+## Beyond the brief
+
+The brief was a map and a form. Talking to the team showed the work was bigger, so I built around it:
+
+- **Help first, never a dead end.** When a search finds nothing nearby, the page leads with the charity's phone number and a "Let us know" button, and only then a game. "Let us know" records the area only, nothing about the person.
+- **A caller search for the phone line.** The charity answers calls too, so staff can type where a caller lives, tick the events to read out and copy a ready-written text with times, cost and access. A host's private contact details stay staff-only.
+- **Knowing where hosts are needed.** Those "Let us know" taps become an Areas list, so staff can see where people are looking, who is following up and where events now exist.
+- **Every event looks cared for.** Hosts can add a photo, and when they don't, the event gets a small drawing for its type, so the list never has empty grey boxes.
+- **Easy to pass on.** Every event link shares with a proper picture and title, staff can print posters with a QR code for a town, and other websites can embed a live list.
+
+<CaseStudyImage src="/work/community-christmas-map/web-caller-search.png" alt="The caller search page: events near a postcode with their time, cost, booking and access, and a ready-written text for the caller" caption="Staff on a call pick the events to read out, then copy a text to send (sample events)" width={2880} height={1800} plain />
+
+## Things we learned after launch
+
+Analytics showed many visitors on computers, where a "Call" button does nothing, so phone numbers can now be copied as well as called.
+
+On a weak signal, part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles that open as you zoom in.
+
+In testing, staff saw a plain text box where hosts had tick boxes, because the two forms had drifted apart. Now both share one set of questions.
 
 ## A bit of Christmas
 
-It's a site for one day, so it should feel like it. On Christmas Day it says so, with lights, snow and "Today" or "On now" on events. If a search finds nothing nearby, there's a short game while you wait.
+The site is for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box.
+
+When a search finds nothing nearby, there's a Christmas game to play while you wait, a new one each week. The latest is a walk down a snowy street: you meet carol singers, Santa and his reindeer, and help neighbours with small outdoor jobs like shovelling a path or lighting lanterns, with carols playing. It ends by asking whether to find a welcome near you.
 
 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
-  <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
-  <CaseStudyImage src="/work/community-christmas-map/mobile-game.png" alt="Christmas pairs, a card-matching game, with two pairs found" caption="Nothing nearby? A game while you wait" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="Nothing nearby? Help first, then a game" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game: a walk down a snowy street" width={802} height={1626} plain />
 </div>
+
+## Where it is now
+
+Live at [communitychristmas.org.uk](https://www.communitychristmas.org.uk), with hosts adding events ahead of 25 December. The next step is moving the events from the Google Sheet into the charity's HubSpot, so staff can run everything from one place.
 
 ## Client feedback
 
