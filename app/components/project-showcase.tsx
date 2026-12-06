@@ -120,10 +120,10 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-[13px]">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-[13px]">
         <Link
           href={`/work/${slug}`}
-          className="group/cta relative inline-flex h-9 items-center gap-1.5 rounded-full bg-neutral-900 pl-4 pr-3.5 font-medium text-white transition-colors duration-200 before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          className="group/cta relative inline-flex h-9 items-center gap-1.5 rounded-lg bg-neutral-900 px-3.5 font-medium text-white transition-colors duration-200 before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           <span>Read case study</span>
           <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
@@ -133,12 +133,10 @@ export function ProjectShowcase({
             href={url}
             target="_blank"
             rel="noopener"
-            className="group/ext relative inline-flex h-9 items-center gap-2 text-neutral-600 transition-colors before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+            className="group/ext relative inline-flex h-9 items-center gap-1.5 rounded-lg border border-neutral-300 px-3.5 font-medium text-neutral-900 transition-colors duration-200 before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 transition-colors group-hover/ext:border-neutral-500 dark:border-neutral-700 dark:group-hover/ext:border-neutral-500">
-              <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
-            </span>
             <span>{linkLabel || "Live site"}</span>
+            <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
             <span className="sr-only">for {title} (opens in a new tab)</span>
           </a>
         )}

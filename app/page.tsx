@@ -117,7 +117,7 @@ export default function Page() {
           <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-3">
             <a
               href={socialLinks.email}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-neutral-900 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+              className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-[18px] text-sm font-medium text-white transition-colors duration-200 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               Get in touch
             </a>
@@ -134,7 +134,7 @@ export default function Page() {
                     target="_blank"
                     rel="noopener"
                     aria-label={label}
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 transition-colors duration-200 hover:bg-neutral-200 hover:text-neutral-900 dark:bg-neutral-800 dark:hover:bg-neutral-700 dark:hover:text-white"
+                    className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300 transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-white"
                   >
                     <Icon aria-hidden="true" />
                     <span className="sr-only">(opens in a new tab)</span>

@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const base =
-  "group/pill inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-200";
-const soft =
-  "bg-neutral-100 text-neutral-900 hover:bg-neutral-200 active:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:active:bg-neutral-600";
+  "group/pill relative inline-flex h-10 items-center gap-2 rounded-lg px-[18px] text-sm font-medium transition-colors duration-200 before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-['']";
+const outline =
+  "border border-neutral-300 text-neutral-900 hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:active:bg-neutral-700";
 const primary =
   "bg-neutral-900 text-white hover:bg-neutral-700 active:bg-neutral-600 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 dark:active:bg-neutral-300";
 
@@ -29,15 +29,15 @@ export function ArrowUpRight({ className = "" }: IconProps) {
 export function PillLink({
   href,
   external,
-  variant = "soft",
+  variant = "outline",
   children,
 }: {
   href: string;
   external?: boolean;
-  variant?: "soft" | "primary";
+  variant?: "outline" | "primary";
   children: ReactNode;
 }) {
-  const cls = `${base} ${variant === "primary" ? primary : soft}`;
+  const cls = `${base} ${variant === "primary" ? primary : outline}`;
   if (external) {
     return (
       <a href={href} target="_blank" rel="noopener" className={cls}>
