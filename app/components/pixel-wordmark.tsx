@@ -95,22 +95,64 @@ export function PixelWordmark() {
       octx.fillText("Prince", left, baseline);
       const px = octx.getImageData(0, 0, W, H).data;
 
-      // Whole device pixels, with the grid lined up to the start of the word
-      // and the baseline so stems and feet land on cell edges.
-      const cell = Math.max(3, Math.round(DOT_CSS * dpr));
-      const gap = 1;
-      const dot = cell - gap;
-      const ox = left % cell;
-      const oy = baseline % cell;
+      // Measure the word: where its left edge, top and baseline are, and how
+      // thick a stem is. Then pick a dot pitch so the stem is a whole number
+      // of dots wide and the capital height a whole number of dots tall. That
+      // is what keeps the P's line straight.
+      const solid = (x: number, y: number) =>
+        x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 128;
+      let minX = W;
+      let minY = H;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          if (solid(x, y)) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+          }
+        }
+      }
+      const capH = Math.max(1, baseline - minY);
+      const stemRow = Math.round(baseline - capH * 0.15);
+      let stem = 0;
+      while (solid(minX + stem, stemRow)) stem++;
+      const target = DOT_CSS * dpr;
+      let cell = target;
+      let bestError = Infinity;
+      for (let n = Math.round(capH / (target * 1.25)); n <= Math.round(capH / (target * 0.8)); n++) {
+        const c = capH / n;
+        const error = Math.abs(stem / c - Math.round(stem / c));
+        if (error < bestError - 0.001) {
+          bestError = error;
+          cell = c;
+        }
+      }
+      const dot = cell * 0.78;
 
-      type Cell = { x: number; y: number; xn: number; on: boolean; wy: number };
+      type Cell = { x: number; y: number; w: number; h: number; fx: number; fy: number; xn: number; on: boolean; wy: number };
       const cells: Cell[] = [];
-      for (let y = oy - cell; y < H; y += cell) {
-        for (let x = ox - cell; x < W; x += cell) {
+      const firstCol = -Math.ceil(minX / cell) - 1;
+      const lastCol = Math.ceil((W - minX) / cell) + 1;
+      const rowCount = Math.ceil(baseline / cell) + 2;
+      const colXs: { x: number; xn: number }[] = [];
+      for (let c = firstCol; c <= lastCol; c++) {
+        const fx = minX + c * cell;
+        const x = Math.round(fx);
+        if (x >= 0 && x < W) colXs.push({ x, xn: (fx + cell / 2) / W });
+      }
+      for (let r = 0; r < rowCount; r++) {
+        const fy = baseline - (r + 1) * cell;
+        const y0 = Math.round(fy);
+        const y1 = Math.round(fy + cell);
+        if (y1 <= 0 || y0 >= H) continue;
+        for (let c = firstCol; c <= lastCol; c++) {
+          const fx = minX + c * cell;
+          const x0 = Math.round(fx);
+          const x1 = Math.round(fx + cell);
+          if (x1 <= 0 || x0 >= W) continue;
           let sum = 0;
           let n = 0;
-          for (let yy = Math.max(0, y); yy < Math.min(H, y + cell); yy++) {
-            for (let xx = Math.max(0, x); xx < Math.min(W, x + cell); xx++) {
+          for (let yy = Math.max(0, y0); yy < Math.min(H, y1); yy++) {
+            for (let xx = Math.max(0, x0); xx < Math.min(W, x1); xx++) {
               sum += px[(yy * W + xx) * 4 + 3];
               n++;
             }
@@ -118,37 +160,37 @@ export function PixelWordmark() {
           const cov = n ? sum / n / 255 : 0;
           if (cov > 0) {
             cells.push({
-              x,
-              y,
-              xn: (x + cell / 2) / W,
-              on: cov >= 0.4,
-              // bend of the text inside the wave, in a steady css-px rhythm
-              wy: (y / dpr) * 0.96,
+              x: x0,
+              y: y0,
+              w: x1 - x0,
+              h: y1 - y0,
+              fx: fx + (cell - dot) / 2,
+              fy: fy + (cell - dot) / 2,
+              xn: (fx + cell / 2) / W,
+              on: cov >= 0.45,
+              wy: (fy / dpr) * 0.9,
             });
           }
         }
       }
 
-      // The columns of cells, left to right, to find where the real text
-      // may show.
-      const colXs: number[] = [];
-      for (let x = ox - cell; x < W; x += cell) colXs.push(x);
-
       const render = (p: number) => {
         ctx.clearRect(0, 0, W, H);
-        const amp = 10 * (dpr / 3);
+        // The wave bends the text sideways, but only in whole dots, so a stem
+        // stays a straight line of dots and never frays into single pixels.
+        const reach = 1.5; // dots, at the strongest point of the wave
         for (const c of cells) {
           const s = state(c.xn, p);
           if (s <= 0) continue; // the SVG draws this cell
           if (s < 1) {
-            const bend = Math.round(Math.sin(c.wy + p * 9) * amp * 4 * s * (1 - s));
+            const bend = Math.round(Math.sin(c.wy + p * 9) * reach * 4 * s * (1 - s));
             ctx.globalAlpha = 1 - s;
-            ctx.drawImage(off, c.x + bend, c.y, cell, cell, c.x, c.y, cell, cell);
+            ctx.drawImage(off, Math.round(c.x + bend * cell), c.y, c.w, c.h, c.x, c.y, c.w, c.h);
           }
           if (c.on) {
             ctx.globalAlpha = Math.min(1, s * 1.4);
             ctx.fillStyle = color;
-            ctx.fillRect(c.x, c.y, dot, dot);
+            ctx.fillRect(c.fx, c.fy, dot, dot);
           }
         }
         ctx.globalAlpha = 1;
@@ -158,8 +200,8 @@ export function PixelWordmark() {
         const forward = p <= 1;
         let edge = -1;
         if (forward) {
-          const i = colXs.findIndex((x) => state((x + cell / 2) / W, p) === 0);
-          edge = i === -1 ? W : colXs[i]; // text shows from here to the right
+          const i = colXs.findIndex((col) => state(col.xn, p) === 0);
+          edge = i === -1 ? W : colXs[i].x; // text shows from here to the right
           if (i === 0) setMask(null);
           else if (edge >= W) setMask("linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))");
           else {
@@ -167,8 +209,8 @@ export function PixelWordmark() {
             setMask(`linear-gradient(to right, rgba(0,0,0,0) ${e}px, #000 ${e}px)`);
           }
         } else {
-          const i = colXs.findIndex((x) => state((x + cell / 2) / W, p) > 0);
-          edge = i === -1 ? W : colXs[i]; // text shows from the left up to here
+          const i = colXs.findIndex((col) => state(col.xn, p) > 0);
+          edge = i === -1 ? W : colXs[i].x; // text shows from the left up to here
           if (i === -1) setMask(null);
           else if (i === 0) setMask("linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0))");
           else {
