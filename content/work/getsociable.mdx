@@ -27,6 +27,9 @@ GetSociable helps people find social events and make plans with friends. I was a
 - **7** user interviews
 - **50** logged design decisions
 
+<CaseTabs>
+<CaseTab label="Design" icon="design">
+
 ## The new screens
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
@@ -59,8 +62,6 @@ I built the prototype and the reason behind every choice into one HTML file. Eac
 
 <CaseStudyImage src="/work/getsociable/console.webp" alt="The design console showing the home screen on a phone, with the Listing types decision, why it was chosen and the evidence" caption="One decision in the console: the options, why, and the evidence" width={1600} height={923} />
 
-Automated checks run on every screen in light and dark, covering tap targets, contrast and names. Tokens export as W3C JSON, CSS, Tailwind, SwiftUI and Android XML.
-
 ## What testing changed
 
 In October 2026 I ran seven interviews on the prototype.
@@ -75,3 +76,32 @@ In October 2026 I ran seven interviews on the prototype.
 <Finding from="Peter McCleery · Founder & CEO, GetSociable">
 From day one, he demonstrated a rare combination of design thinking, technical ability, and attention to detail, ultimately producing a high-quality interactive prototype that significantly elevated our product vision.
 </Finding>
+
+</CaseTab>
+<CaseTab label="Code" icon="code">
+
+## What I built
+
+- A working prototype in a single HTML file, with no build step and no dependencies. A founder can open it in any browser, and a developer can read all of it.
+- A design console around it: every decision with its options, the reasons and the evidence, next to the screen it affects.
+
+## Keeping it consistent
+
+- Every colour, size, radius, shadow and spacing step is a token. A script generates the token file and the style guide from the prototype, and a check fails if they drift apart.
+- A static check blocks new rule breaks, like raw colour values or loose spacing. Older exceptions are listed, and only new ones fail.
+- The console exports the tokens as W3C JSON, CSS, Tailwind, SwiftUI and Android XML.
+- A short rules file that developers and AI coding tools read first. It holds the five rules that caused most of the rework, plus ready-made instructions for jobs like adding a component.
+
+## Accessibility
+
+- Aimed at WCAG 2.2 AA. A browser audit renders every screen and state in light and dark, and measures tap targets, clipped text, contrast and font size.
+- Icons sit on a fixed size scale, and tap targets are meant to be 44 by 44 pixels.
+- The audit currently has one open finding, on the notifications prompt's Allow button.
+
+## Tests
+
+- Small scripts check the rules that break easily, like festival navigation and the map's link and tile rules.
+- The static check, the token sync and those scripts run with one command.
+
+</CaseTab>
+</CaseTabs>
