@@ -105,7 +105,7 @@ export function ProjectShowcase({
 
       {outcome && (
         <p className="mt-3 border-l-2 border-neutral-300 pl-3 text-sm leading-snug text-neutral-900 dark:border-neutral-600 dark:text-neutral-100">
-          <span className="mr-1 font-pixel text-sm">Result:</span> {outcome}
+          <span className="mr-1 font-semibold text-neutral-900 dark:text-white">Result:</span> {outcome}
         </p>
       )}
 
@@ -113,7 +113,7 @@ export function ProjectShowcase({
         {tags.map((tag) => (
           <li
             key={tag}
-            className="px-2 py-0.5 rounded-md font-pixel text-[13px] bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+            className="px-2 py-0.5 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
           >
             {tag}
           </li>

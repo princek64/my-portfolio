@@ -86,7 +86,7 @@ export default function Page() {
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
-          <div className="mb-5 flex items-center gap-2.5 font-pixel text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <PixelDot />
             <span>open to design engineering roles in London</span>
           </div>
