@@ -95,7 +95,7 @@ export default function Page() {
             I design it.
             <br />
             I build it.
-            <span aria-hidden="true" className="ml-[0.1em] inline-block h-[0.36em] w-[0.36em] bg-[#2f6bff]" />
+            <span aria-hidden="true" className="ml-[0.1em] inline-block h-[0.36em] w-[0.36em] bg-neutral-900 dark:bg-white" />
           </h1>
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">

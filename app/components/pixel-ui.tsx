@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /** A small blue square, the same pixel as the favicon. */
 export function PixelDot({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`inline-block h-[7px] w-[7px] shrink-0 bg-[#2f6bff] ${className}`} />;
+  return <span aria-hidden="true" className={`inline-block h-[7px] w-[7px] shrink-0 bg-neutral-900 dark:bg-white ${className}`} />;
 }
 
 /** Section label in the pixel font, with the blue square in front. */
