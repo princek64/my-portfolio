@@ -14,7 +14,7 @@ Community Christmas helps people who'd otherwise spend Christmas Day alone find 
 
 **What I did:** the design and the build.
 
-**Who else:** the Marmalade Trust team, who approve every event and decide which ones stay live.
+**Who else:** the Marmalade Trust team.
 
 <CaseTabs>
 <CaseTab label="Design" icon="design">
@@ -36,13 +36,12 @@ Churches, councils, cafés and community groups all put on Christmas Day events,
 The person reading might be 80, on an old phone, without their glasses.
 
 - The facts that decide whether someone goes (when, where, cost, step-free access) are large, bold and dark. Grey is only for things you can skip.
-- It never guesses. If a host hasn't said an event is free or step-free, the site shows nothing, not a hopeful badge.
 
 ## Beyond the brief
 
 The brief was a map and a form. Talking to the team showed the work was bigger:
 
-- **Help first, never a dead end.** When a search finds nothing nearby, the page leads with the charity's phone number and a "Let us know" button, then a game. "Let us know" records the area only, nothing about the person.
+- **A way forward when nothing's nearby.** When a search finds nothing, the page leads with the charity's phone number and a "Let us know" button, then a game. "Let us know" records the area only, nothing about the person.
 - **A caller search for the phone line.** Staff type where a caller lives, tick the events to read out and copy a ready-written text with times, cost and access.
 - **Knowing where hosts are needed.** Those "Let us know" taps become an Areas list, so staff can see where people are looking and where events now exist.
 
@@ -60,7 +59,7 @@ The site is for one day of the year, so it should feel like it. On Christmas Eve
 
 ## Since launch
 
-So far about 50 events have been sent in and 27 are live, because Marmalade Trust decides which ones to keep. Around 100 people visit each week. Two things changed after launch:
+So far about 50 events have been sent in and 27 are live, as Marmalade Trust decides which ones to keep. Around 100 people visit each week. Two things changed after launch:
 
 - Many visitors were on computers, where a "Call" button does nothing, so phone numbers can now be copied as well as called.
 - On a weak signal, part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles.
@@ -79,10 +78,8 @@ The finished website is far better than we originally envisaged.
 ## How it's built
 
 - One Next.js app (App Router, React 19, strict TypeScript) for three audiences: visitors, hosts and staff.
-- Events live in a Google Sheet that Marmalade Trust owns, read through a small Apps Script API. Without a sheet the app runs on 52 sample events, so previews and tests need no Google account.
-- Raw sheet text never reaches the screens. Everything becomes one clean event shape first, and a test checks that internal columns can't leak.
-- Forms use server actions and Zod, with plain-English errors.
-- Searches store the area only, never the full postcode.
+- Events live in a Google Sheet that Marmalade Trust owns, read through a small Apps Script API.
+- Forms use server actions and Zod.
 
 ## Structure
 

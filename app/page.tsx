@@ -74,7 +74,7 @@ export default function Page() {
           <Image
             src="/profile.png"
             alt="Profile photo"
-            className="mx-auto block rounded-full bg-gray-100 grayscale transition-opacity duration-200 hover:opacity-90"
+            className="mx-auto block rounded-full bg-gray-100 transition-opacity duration-200 hover:opacity-90"
             unoptimized
             width={160}
             height={160}
