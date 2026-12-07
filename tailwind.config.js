@@ -7,6 +7,8 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-dm-sans)"],
         mono: ["var(--font-geist-mono)"],
+        display: ["var(--font-bricolage)", "var(--font-dm-sans)"],
+        pixel: ["var(--font-pixelify)", "var(--font-geist-mono)"],
       },
       typography: {
         quoteless: {

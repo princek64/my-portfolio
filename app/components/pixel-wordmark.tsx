@@ -277,7 +277,7 @@ export function PixelWordmark() {
           ref={textRef}
           x="12"
           y="66"
-          className="font-sans tracking-tight"
+          className="font-display tracking-tight"
           fontWeight="700"
           fontSize="64"
           fill="currentColor"

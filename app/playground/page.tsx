@@ -55,7 +55,7 @@ export default function Playground() {
   return (
     <section className="animate-page-enter">
       <BackLink fallbackHref="/" fallbackLabel="Home" />
-      <h1 className="mb-3 text-2xl font-medium tracking-tight gradient-text">
+      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
         playground.
       </h1>
       <p className="text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">

@@ -2,7 +2,7 @@ import "./global.css";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, Bricolage_Grotesque, Pixelify_Sans } from "next/font/google";
 import { Navbar } from "./components/nav";
 import { NavHistory } from "./components/nav-history";
 import { Analytics } from "@vercel/analytics/react";
@@ -16,6 +16,20 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
   weight: ["400", "500", "700"],
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const pixelify = Pixelify_Sans({
+  subsets: ["latin"],
+  variable: "--font-pixelify",
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -67,7 +81,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cx(GeistSans.variable, GeistMono.variable, dmSans.variable)}>
+    <html lang="en" className={cx(GeistSans.variable, GeistMono.variable, dmSans.variable, bricolage.variable, pixelify.variable)}>
       <head>
         <link
           rel="alternate"

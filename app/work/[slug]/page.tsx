@@ -78,7 +78,7 @@ export default function WorkDetail({
 
       <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 mb-10">
         <div className="flex items-start justify-between gap-4 mb-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 leading-snug">
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
             {metadata.title}
           </h1>
           <span className="text-neutral-500 dark:text-neutral-400 tabular-nums text-sm shrink-0 mt-0.5">

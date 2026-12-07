@@ -4,6 +4,7 @@ import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
+import { PixelDot, PixelRule, SectionLabel } from "./components/pixel-ui";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
 import { personalProjects } from "./work/work-data";
@@ -85,13 +86,16 @@ export default function Page() {
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
-          <div className="flex items-center gap-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="mb-5 flex items-center gap-2.5 font-pixel text-sm text-neutral-600 dark:text-neutral-400">
+            <PixelDot />
             <span>open to design engineering roles in London</span>
           </div>
 
-          <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
+          <h1 className="mb-6 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
             I design it.
+            <br />
             I build it.
+            <span aria-hidden="true" className="ml-[0.1em] inline-block h-[0.36em] w-[0.36em] bg-[#2f6bff]" />
           </h1>
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
@@ -116,7 +120,7 @@ export default function Page() {
           <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
               href={socialLinks.email}
-              className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
+              className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
             >
               Get in touch
             </a>
@@ -145,14 +149,11 @@ export default function Page() {
         </div>
       </div>
 
+      <PixelRule className="mb-10 mt-2" />
+
       {/* ── Selected work ────────────────────────────────────────────── */}
       <section aria-labelledby="selected-work">
-        <h2
-          id="selected-work"
-          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
-        >
-          recent work
-        </h2>
+        <SectionLabel id="selected-work">recent work</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {featured.map((project, index) => (
             <div key={project.slug} className={index === 0 ? "flex sm:col-span-2" : "flex"}>
@@ -167,13 +168,10 @@ export default function Page() {
         </div>
       </section>
 
-      <section aria-labelledby="playground" className="mt-16">
-        <h2
-          id="playground"
-          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight"
-        >
-          playground
-        </h2>
+      <PixelRule className="my-14" />
+
+      <section aria-labelledby="playground">
+        <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.
         </p>
@@ -217,13 +215,10 @@ export default function Page() {
         </div>
       </section>
 
-      <section aria-labelledby="kind-words" className="mt-16">
-        <h2
-          id="kind-words"
-          className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
-        >
-          what people say
-        </h2>
+      <PixelRule className="my-14" />
+
+      <section aria-labelledby="kind-words">
+        <SectionLabel id="kind-words">what people say</SectionLabel>
         <TestimonialCarousel items={testimonials} />
       </section>
 

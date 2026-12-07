@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <section className="animate-page-enter">
-      <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
+      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
         i build it and i design it.
       </h1>
 

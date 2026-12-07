@@ -90,11 +90,11 @@ export function ProjectShowcase({
       <div className="flex justify-between items-start gap-3 mt-4">
         <Link
           href={`/work/${slug}`}
-          className="text-black dark:text-white font-semibold tracking-tight text-lg leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
+          className="text-black dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
         >
           {title}
         </Link>
-        <span className="text-neutral-500 dark:text-neutral-400 tabular-nums text-xs font-mono shrink-0 pt-1">
+        <span className="text-neutral-500 dark:text-neutral-400 font-pixel text-sm shrink-0 pt-1">
           {year}
         </span>
       </div>
@@ -105,7 +105,7 @@ export function ProjectShowcase({
 
       {outcome && (
         <p className="mt-3 border-l-2 border-neutral-300 pl-3 text-sm leading-snug text-neutral-900 dark:border-neutral-600 dark:text-neutral-100">
-          <span className="font-medium">Result:</span> {outcome}
+          <span className="mr-1 font-pixel text-sm">Result:</span> {outcome}
         </p>
       )}
 
@@ -113,7 +113,7 @@ export function ProjectShowcase({
         {tags.map((tag) => (
           <li
             key={tag}
-            className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+            className="px-2 py-0.5 rounded-md font-pixel text-[13px] bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
           >
             {tag}
           </li>
@@ -123,7 +123,7 @@ export function ProjectShowcase({
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Link
           href={`/work/${slug}`}
-          className="group/cta relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors duration-200"
+          className="group/cta relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors duration-200"
         >
           <span>Read case study</span>
           <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
@@ -133,7 +133,7 @@ export function ProjectShowcase({
             href={url}
             target="_blank"
             rel="noopener"
-            className="group/ext relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
+            className="group/ext relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
           >
             <span>{linkLabel || "Live site"}</span>
             <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />

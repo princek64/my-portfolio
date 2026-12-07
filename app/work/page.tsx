@@ -6,6 +6,7 @@ import { getWorkSlug, otherItems, personalProjects } from "./work-data";
 import { ProjectShowcase } from "../components/project-showcase";
 import { showcases } from "../components/showcase-data";
 import { BackLink } from "../components/nav-history";
+import { SectionLabel } from "../components/pixel-ui";
 import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 
 export const metadata: Metadata = {
@@ -32,11 +33,9 @@ export default function Work() {
   return (
     <section className="animate-page-enter">
       <BackLink fallbackHref="/" fallbackLabel="Home" />
-      <h1 className="mb-8 text-2xl font-medium tracking-tight gradient-text">work.</h1>
+      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">work.</h1>
 
-      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
-        case studies
-      </h2>
+      <SectionLabel>case studies</SectionLabel>
 
       <div className="flex flex-col gap-14">
         {showcases.map(({ wide, ...project }, index) => (
@@ -47,9 +46,7 @@ export default function Work() {
       <hr className="section-divider mt-14" />
 
       <section aria-labelledby="playground" className="mt-10">
-        <h2 id="playground" className="text-sm font-medium text-neutral-800 dark:text-neutral-200 tracking-tight">
-          playground
-        </h2>
+        <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.{" "}
           <Link href="/playground" className="underline underline-offset-2 hover:text-neutral-900 dark:hover:text-neutral-100">
@@ -86,9 +83,7 @@ export default function Work() {
 
       <hr className="section-divider mt-14" />
 
-      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mt-10 mb-2 tracking-tight">
-        other experience
-      </h2>
+      <SectionLabel className="mb-2 mt-10">other experience</SectionLabel>
       <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">
         Frontend and full stack work for clients and companies, 2020 to 2026.
       </p>
