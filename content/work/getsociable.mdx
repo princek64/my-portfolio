@@ -1,10 +1,9 @@
 ---
 title: GetSociable
 year: 2026
-description: Redesigned a social events app and built a design console that records every decision, so design and development worked from the same screens.
+description: Redesigned onboarding, discovery and planning for a social events app, and built an interactive design console that records every decision.
 role: Design Engineer (Contract)
 duration: Jul–Oct 2026
-status: Completed
 tags: [UX Research, Design Systems, AI Prototyping, Figma]
 ---
 
@@ -19,14 +18,22 @@ tags: [UX Research, Design Systems, AI Prototyping, Figma]
   - Client sign-off for the decision details (Peter OK'd the console shot).
 */}
 
-GetSociable helps people find social events and make plans with friends. I was a design engineer on a four-month contract. I redesigned onboarding, home, discovery and planning, and built a design console so the team could try every screen on a phone and see why it looks the way it does.
+GetSociable helps people find social events and make plans with friends. I was a design engineer on a four-month contract. I redesigned onboarding, home, discovery and planning, and built a design console so the team could try the interactive prototype and see what each screen looks like and does.
 
-**What I did:** the redesign, the seven user interviews and the design console. **Who else:** the founder and the engineering team, who I worked with throughout.
+**What I did:** the redesign, the seven user interviews and the design console.
+
+**Who else:** the founder, the marketing team and the engineering team, who I worked with throughout.
 
 - **7** user interviews
-- **112** screens and states
-- **50** logged decisions
-- **142** design tokens
+- **50** logged design decisions
+
+## The new screens
+
+<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <PhoneFrame src="/work/getsociable/home.png" alt="GetSociable home feed with event listings and category tabs" caption="Home feed" />
+  <PhoneFrame src="/work/getsociable/group-plans.png" alt="GetSociable Group Plan screen for organising plans with friends" caption="Group Plans" />
+  <PhoneFrame src="/work/getsociable/search-categories.png" alt="Search screen showing popular event categories" caption="Search categories" />
+</div>
 
 ## Where I started
 
@@ -37,14 +44,6 @@ I reviewed the live app and the findings from two earlier rounds of testing. Thr
 - It wasn't clear whether you were browsing your home city or another one.
 
 The filters had problems too. Fifteen filled pills scrolled sideways, and once you'd scrolled you couldn't tell which was selected.
-
-## The new screens
-
-<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
-  <PhoneFrame src="/work/getsociable/home.png" alt="GetSociable home feed with event listings and category tabs" caption="Home feed" />
-  <PhoneFrame src="/work/getsociable/group-plans.png" alt="GetSociable Group Plan screen for organising plans with friends" caption="Group Plans" />
-  <PhoneFrame src="/work/getsociable/search-categories.png" alt="Search screen showing popular event categories" caption="Search categories" />
-</div>
 
 ## Three decisions
 
@@ -69,7 +68,7 @@ In October 2026 I ran seven interviews on the prototype.
 - People didn't read the icon-only toggle as List and Map. I added labels.
 - Two + buttons on a plan page confused people. I removed the floating one.
 - A red clash warning read as "the booking failed". It's now amber with text. Red is only for delete.
-- Plans started from a festival event got the wrong date. They now take the dates of the item.
+- Plans started from a festival event picked up the wrong date. They now use the festival's own dates.
 
 ## Client feedback
 

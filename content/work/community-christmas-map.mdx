@@ -1,7 +1,7 @@
 ---
 title: Community Christmas Map
 year: 2026
-description: Designed and built the website that helps people who'd otherwise be alone on Christmas Day find a local event, for Marmalade Trust.
+description: A website, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.
 role: Design and build
 tags: [Product Design, Next.js, MapLibre, Motion]
 status: Live
@@ -10,74 +10,96 @@ url: https://www.communitychristmas.org.uk
 
 <LiveSite src="https://www.communitychristmas.org.uk" title="Community Christmas, the live website" caption="The live site. Try searching a town" />
 
-Community Christmas helps people who'd otherwise spend Christmas Day alone find a lunch, a carol service or just some company near them. I designed and built it for Marmalade Trust, the loneliness charity, as a volunteer with Scottish Tech Army. It went live in November 2026.
+Community Christmas helps people who'd otherwise spend Christmas Day alone find a lunch, a carol service or just some company nearby. I designed and built it for Marmalade Trust, the loneliness charity, as a volunteer with Scottish Tech Army. It went live in November 2026.
 
-**What I did:** the design and the build. **Who else:** the Marmalade Trust team, who approve every event and decide which ones stay live.
+**What I did:** the design and the build.
+
+**Who else:** the Marmalade Trust team, who approve every event and decide which ones stay live.
+
+<CaseTabs>
+<CaseTab label="Design" icon="design">
 
 ## The problem
 
-Every year, churches, councils, cafés and community groups put on Christmas Day events. They're listed on noticeboards, in parish newsletters and in Facebook groups, if they're listed at all. The people who'd most like to go are often older, often on a phone, and often the least likely to find them.
-
-Marmalade Trust wanted one place to find them all, run by a small team who already keep their events in a Google Sheet.
+Churches, councils, cafés and community groups all put on Christmas Day events, but they're scattered across noticeboards, newsletters and Facebook groups. Marmalade Trust wanted one place for all of them, run by a small team that already kept events in a Google Sheet.
 
 ## What I made
 
-For visitors, it's a search box. Type a postcode or a town, and you get the events nearby as a list, with a map one tap away.
-
-For hosts, it's a short form. Six steps, no account to create, and a private link to change or withdraw the event later.
-
-<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
-  <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="Visitors: a postcode or a town" width={802} height={1626} plain />
-  <CaseStudyImage src="/work/community-christmas-map/mobile-host-form.png" alt="Step 1 of 6 of the host form, Tell us about your event, with a progress bar and the first questions" caption="Hosts: six short steps" width={802} height={1626} plain />
-</div>
-
-For the charity's staff, it's a portal. Nothing goes live until they approve it, and the first thing they see is what needs doing: new events, possible duplicates and events missing accessibility details.
+- **Visitors** type a postcode or town and get nearby events as a list, with a map one tap away.
+- **Hosts** fill in a short form. No account, and a private link to change the event later.
+- **Staff** get a portal. Nothing goes live until they approve it, and it opens on what needs doing.
 
 <CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview on Christmas Day, showing how many events are on now, still to come and finished, with the events listed" caption="On Christmas Day the staff portal shows what's on now (sample events)" width={2880} height={1800} plain />
 
 ## Designing for older eyes
 
-The person reading might be 80, on an old phone, without their glasses. So the facts that decide whether someone goes, like when, where, cost and step-free access, are large, bold and dark. Grey is kept for things you can skip. Every button has a clear edge, so it looks like something you can press.
+The person reading might be 80, on an old phone, without their glasses.
 
-The site also never guesses. If a host hasn't said whether an event is free or step-free, it shows nothing rather than a hopeful badge. Turning up to find steps you can't manage is worse than not knowing.
+- The facts that decide whether someone goes (when, where, cost, step-free access) are large, bold and dark. Grey is only for things you can skip.
+- It never guesses. If a host hasn't said an event is free or step-free, the site shows nothing, not a hopeful badge.
 
 ## Beyond the brief
 
-The brief was a map and a form. Talking to the team showed the work was bigger, so I built around it:
+The brief was a map and a form. Talking to the team showed the work was bigger:
 
-- **Help first, never a dead end.** When a search finds nothing nearby, the page leads with the charity's phone number and a "Let us know" button, and only then a game. "Let us know" records the area only, nothing about the person.
-- **A caller search for the phone line.** The charity answers calls too, so staff can type where a caller lives, tick the events to read out and copy a ready-written text with times, cost and access. A host's private contact details stay staff-only.
-- **Knowing where hosts are needed.** Those "Let us know" taps become an Areas list, so staff can see where people are looking, who is following up and where events now exist.
-- **Every event looks cared for.** Hosts can add a photo, and when they don't, the event gets a small drawing for its type, so the list never has empty grey boxes.
-- **Easy to pass on.** Every event link shares with a proper picture and title, staff can print posters with a QR code for a town, and other websites can embed a live list.
+- **Help first, never a dead end.** When a search finds nothing nearby, the page leads with the charity's phone number and a "Let us know" button, then a game. "Let us know" records the area only, nothing about the person.
+- **A caller search for the phone line.** Staff type where a caller lives, tick the events to read out and copy a ready-written text with times, cost and access.
+- **Knowing where hosts are needed.** Those "Let us know" taps become an Areas list, so staff can see where people are looking and where events now exist.
 
 <CaseStudyImage src="/work/community-christmas-map/web-caller-search.png" alt="The caller search page: events near a postcode with their time, cost, booking and access, and a ready-written text for the caller" caption="Staff on a call pick the events to read out, then copy a text to send (sample events)" width={2880} height={1800} plain />
 
-## What went wrong after launch
-
-Analytics showed many visitors on computers, where a "Call" button does nothing, so phone numbers can now be copied as well as called.
-
-On a weak signal, part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles that open as you zoom in.
-
-In testing, staff saw a plain text box where hosts had tick boxes, because the two forms had drifted apart. Now both share one set of questions.
-
 ## A bit of Christmas
 
-The site is for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box.
+The site is for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box. When nothing's nearby there's a Christmas game, with a new one each week.
 
-When a search finds nothing nearby, there's a Christmas game to play while you wait, a new one each week. The latest is a walk down a snowy street: you meet carol singers, Santa and his reindeer, and help neighbours with small outdoor jobs like shovelling a path or lighting lanterns, with carols playing. It ends by asking whether to find a welcome near you.
-
-<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-8">
-  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="Nothing nearby? Help first, then a game" width={802} height={1626} plain />
-  <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game: a walk down a snowy street" width={802} height={1626} plain />
+<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
+  <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="Nothing nearby? Help first" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game" width={802} height={1626} plain />
 </div>
 
-## Where it is now
+## Since launch
 
-Live at [communitychristmas.org.uk](https://www.communitychristmas.org.uk). So far hosts have sent in about 50 events and 27 are live, because Marmalade Trust decides which ones to keep. Around 100 people visit each week. The next step is moving the events from the Google Sheet into the charity's HubSpot, so staff can run everything from one place.
+So far about 50 events have been sent in and 27 are live, because Marmalade Trust decides which ones to keep. Around 100 people visit each week. Two things changed after launch:
+
+- Many visitors were on computers, where a "Call" button does nothing, so phone numbers can now be copied as well as called.
+- On a weak signal, part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles.
+
+The next step is moving the events from the Google Sheet into the charity's HubSpot, so staff can run everything from one place.
 
 ## Client feedback
 
 <Finding from="Lorna Collingwood · Client, Marmalade Trust">
 The finished website is far better than we originally envisaged.
 </Finding>
+
+</CaseTab>
+<CaseTab label="Code" icon="code">
+
+## How it's built
+
+- One Next.js app (App Router, React 19, strict TypeScript) for three audiences: visitors, hosts and staff.
+- Events live in a Google Sheet that Marmalade Trust owns, read through a small Apps Script API. Without a sheet the app runs on 52 sample events, so previews and tests need no Google account.
+- Raw sheet text never reaches the screens. Everything becomes one clean event shape first, and a test checks that internal columns can't leak.
+- Forms use server actions and Zod, with plain-English errors.
+- Searches store the area only, never the full postcode.
+
+## Structure
+
+- Colours, radii and breakpoints are tokens in one stylesheet, with no hard-coded colours in components. A test fails if the share image colours drift from them.
+- The code is documented for the next developer: how the app works end to end, a file map, the rules that mustn't break, and a UI guide.
+
+## Accessibility
+
+- Large readable text, one obvious action, and nothing hidden behind hover.
+- Colours are checked for contrast. The pale green accent is never used for text.
+- Automated WCAG 2.2 AA scans (axe) run on every main page.
+
+## Tests
+
+- 690 unit tests (Vitest) cover sheet parsing, privacy, forms, approvals and filters.
+- About 200 browser tests (Playwright) walk every journey for visitors, hosts and staff, including a lost connection.
+- Everything runs on every pull request, and nothing merges while it's red.
+
+</CaseTab>
+</CaseTabs>

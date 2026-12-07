@@ -37,7 +37,7 @@ export const workItems: WorkItem[] = [
   {
     title: "GetSociable",
     year: 2026,
-    description: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
+    description: "Redesigned onboarding, discovery and planning for a social events app, and built an interactive prototype the team could try before building.",
     summary: "UX audit for a live consumer mobile app.",
     url: "https://getsociable.app/",
     slug: "getsociable",
@@ -66,7 +66,7 @@ export const workItems: WorkItem[] = [
   {
     title: "Community Christmas Map",
     year: 2026,
-    description: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
+    description: "A site, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.",
     summary: "Event finder, host form and staff portal. Leading design and build.",
     url: "https://www.communitychristmas.org.uk",
     slug: "community-christmas-map",
@@ -83,7 +83,7 @@ export const workItems: WorkItem[] = [
   {
     title: "Flight search, three ways",
     year: 2026,
-    description: "Built three flight search apps on the same data to test who should decide what you see, the designer or an AI.",
+    description: "My MA research: three flight search apps on the same data, tested with nine people, to see who should decide what you see, the designer or an AI.",
     summary: "MA research project. A dashboard, a chat and a generative UI, tested with nine people.",
     slug: "flight-search-three-ways",
     role: "MA research project, Birkbeck",

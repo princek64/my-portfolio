@@ -123,7 +123,7 @@ export function ProjectShowcase({
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Link
           href={`/work/${slug}`}
-          className="group/cta relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
+          className="group/cta relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors duration-200"
         >
           <span>Read case study</span>
           <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />

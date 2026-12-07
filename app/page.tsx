@@ -74,7 +74,7 @@ export default function Page() {
           <Image
             src="/profile.png"
             alt="Profile photo"
-            className="mx-auto block rounded-full bg-gray-100 transition-opacity duration-200 hover:opacity-90"
+            className="mx-auto block rounded-full bg-gray-100 grayscale transition-opacity duration-200 hover:opacity-90"
             unoptimized
             width={160}
             height={160}
@@ -86,7 +86,7 @@ export default function Page() {
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
           <div className="flex items-center gap-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
-            <span>open to design engineering and product design roles in London</span>
+            <span>open to design engineering roles in London</span>
           </div>
 
           <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
@@ -96,8 +96,7 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
-              Product designer and design engineer in London, with seven
-              years of experience. I design interfaces, build them in code,
+              Design engineer in London, with seven years of experience. I design interfaces, build them in code,
               and take ideas from concept to production.
             </p>
             <p>
@@ -152,7 +151,7 @@ export default function Page() {
           id="selected-work"
           className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight"
         >
-          selected work
+          recent work
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {featured.map((project, index) => (
