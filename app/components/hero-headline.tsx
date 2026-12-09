@@ -227,7 +227,8 @@ export function HeroHeadline() {
                 />
               ))}
               <span className="hd-tag absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-1 font-mono text-[11px] font-medium leading-none tracking-normal text-white dark:bg-white dark:text-neutral-900">
-                Hug × Hug
+                <span className="sm:hidden">Fill</span>
+                <span className="max-sm:hidden">Hug</span> × Hug
               </span>
               <span className="hd-cursor absolute left-full top-full -ml-1 -mt-1 flex items-start gap-0.5 text-neutral-900 dark:text-white">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
