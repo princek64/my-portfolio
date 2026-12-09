@@ -49,18 +49,19 @@ export default function Page() {
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <PixelDot />
-            <span>open to design engineering roles and projects in London</span>
+            <span>design engineer · open to roles and projects</span>
           </div>
 
           <HeroHeadline />
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
-              Design engineer in London, with seven years of experience. I design interfaces, build them in code,
-              and take ideas from concept to production.
+              I take a feature from the first user interview to shipped code: the research and usability tests, the
+              design system, and the frontend in React, Next.js and Vue, with accessibility built in from the start.
+              Seven years in frontend, plus an MA in Digital Media Design.
             </p>
             <p>
-              Currently building{" "}
+              Looking for a product team in London that wants one person across all three. Currently building{" "}
               <a
                 href="https://www.londondesignguide.co.uk/"
                 target="_blank"
