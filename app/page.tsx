@@ -5,6 +5,7 @@ import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
 import { PixelDot, SectionLabel } from "./components/pixel-ui";
+import { HeroHeadline } from "./components/hero-headline";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
 import { personalProjects } from "./work/work-data";
@@ -91,12 +92,7 @@ export default function Page() {
             <span>open to design engineering roles in London</span>
           </div>
 
-          <h1 className="mb-6 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
-            I design it.
-            <br />
-            I build it.
-            <span aria-hidden="true" className="ml-[0.1em] inline-block h-[0.36em] w-[0.36em] bg-neutral-900 dark:bg-white" />
-          </h1>
+          <HeroHeadline />
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
