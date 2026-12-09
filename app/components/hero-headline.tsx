@@ -29,7 +29,7 @@ const CODE: Line[] = [
       { t: " designEngineer(it" },
       { t: ":", c: "kw" },
       { t: " " },
-      { t: "Idea", c: "ty" },
+      { t: "Element", c: "ty" },
       { t: ") {" },
     ],
   },

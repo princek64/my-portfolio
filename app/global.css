@@ -478,8 +478,11 @@ table {
 
 /* Sizes follow the width on phones (column = viewport minus 48px), fixed from sm up. */
 .hd-head { font-size: clamp(32px, calc((100vw - 48px) / 7.5), 48px); }
-.hd-code { font-size: calc((100vw - 48px) / 20.6); }
+.hd-code { font-size: calc((100vw - 48px) / 22.6); }
 @media (min-width: 640px) {
+  .hd-code { font-size: 18px; }
+}
+@media (min-width: 768px) {
   .hd-code { font-size: 20px; }
 }
 
