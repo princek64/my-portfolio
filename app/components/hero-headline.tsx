@@ -25,17 +25,19 @@ type Line = { indent?: boolean; parts: Part[] };
 const CODE: Line[] = [
   {
     parts: [
-      { t: "function", c: "kw" },
-      { t: " designEngineer(it" },
-      { t: ":", c: "kw" },
-      { t: " " },
-      { t: "Element", c: "ty" },
-      { t: ") {" },
+      { t: "export const", c: "kw" },
+      { t: " Hero = () => (" },
     ],
   },
-  { indent: true, parts: [{ t: "design(it);" }] },
-  { indent: true, parts: [{ t: "build(it);" }] },
-  { parts: [{ t: "}" }] },
+  {
+    indent: true,
+    parts: [
+      { t: "<h1>", c: "ty" },
+      { t: "I design it. I build it." },
+      { t: "</h1>", c: "ty" },
+    ],
+  },
+  { parts: [{ t: ");" }] },
 ];
 
 const TOTAL = CODE.reduce((n, l) => n + l.parts.reduce((m, p) => m + p.t.length, 0), 0);
