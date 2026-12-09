@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About a design engineer in London",
@@ -41,9 +40,6 @@ export default function About() {
             <span className="font-medium text-neutral-800 dark:text-neutral-200">the thinking →</span> accessibility early, systems over one-off screens, and AI as a tool for exploring ideas—not a substitute for having them.
           </li>
         </ul>
-        <p className="mt-4">
-          Have a project? <Link href="/work-with-me">Work with me</Link>.
-        </p>
 
         <p className="mt-8 mb-2 font-medium text-neutral-800 dark:text-neutral-200">
           community & events:

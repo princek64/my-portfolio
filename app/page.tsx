@@ -71,9 +71,6 @@ export default function Page() {
               </a>
               .
             </p>
-            <p>
-              Looking for help on a project? <Link href="/work-with-me">Work with me</Link>.
-            </p>
           </div>
 
           <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
