@@ -154,26 +154,6 @@ export default function Page() {
         </div>
       </div>
 
-      {wrappedStrip && (
-        <Link
-          href="/wrapped"
-          className="group mb-12 flex items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition-colors duration-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <PixelDot />
-            <span className="font-pixel text-neutral-500 dark:text-neutral-400">new</span>
-            <span className="truncate font-medium text-neutral-900 dark:text-white">
-              My 2026 in London events
-              <span className="max-sm:hidden font-normal text-neutral-500 dark:text-neutral-400"> · told as a Tube journey</span>
-            </span>
-          </span>
-          <span className="flex shrink-0 items-center gap-2 font-medium text-neutral-900 dark:text-white">
-            <span className="max-sm:hidden">See it</span>
-            <PixelArrow kind="right" className="transition-transform duration-200 group-hover:translate-x-0.5" />
-          </span>
-        </Link>
-      )}
-
       {/* ── Selected work ────────────────────────────────────────────── */}
       <section aria-labelledby="selected-work" className="mt-8">
         <SectionLabel id="selected-work">recent work</SectionLabel>
@@ -197,6 +177,24 @@ export default function Page() {
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.
         </p>
+        {wrappedStrip && (
+          <Link
+            href="/wrapped"
+            className="group mb-8 flex items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition-colors duration-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
+          >
+            <span className="flex min-w-0 items-center gap-2.5">
+              <PixelDot />
+              <span className="font-pixel text-neutral-500 dark:text-neutral-400">new</span>
+              <span className="truncate font-medium text-neutral-900 dark:text-white">
+                My 2026 in London events
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2 font-medium text-neutral-900 dark:text-white">
+              <span className="max-sm:hidden">See it</span>
+              <PixelArrow kind="right" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
           {personalProjects.map(({ title, href, preview, description, shows }) => {
             const external = !href.startsWith("/");
