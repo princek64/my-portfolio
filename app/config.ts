@@ -32,7 +32,5 @@ export const socialLinks = {
   email: "mailto:contact@pixelprince.dev",
 };
 
-// "Book a call" opens this. Set NEXT_PUBLIC_BOOKING_URL (your cal.com link) in Vercel.
-// Until it is set, the button opens an email with the subject "Intro call".
-export const bookingLink =
-  process.env.NEXT_PUBLIC_BOOKING_URL || `${socialLinks.email}?subject=Intro%20call`;
+// "Book a call" opens this. It is a public link, so it lives here, not in secrets.
+export const bookingLink = "https://cal.com/prince-kukreja-c1r80q/30min";
