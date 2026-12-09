@@ -3,7 +3,7 @@ import Link from "next/link";
 import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
-import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
+import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
 import { PixelDot, SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
@@ -62,7 +62,16 @@ const testimonials = [
   },
 ];
 
+// The page is rebuilt every hour, so the wrapped strip appears in December and goes away after January.
+export const revalidate = 3600;
+
+function showWrappedStrip(now = new Date()) {
+  const month = now.getUTCMonth();
+  return month === 11 || month === 0;
+}
+
 export default function Page() {
+  const wrappedStrip = showWrappedStrip();
   return (
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
@@ -144,6 +153,26 @@ export default function Page() {
           </div>
         </div>
       </div>
+
+      {wrappedStrip && (
+        <Link
+          href="/wrapped"
+          className="group mb-12 flex items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition-colors duration-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
+        >
+          <span className="flex min-w-0 items-center gap-2.5">
+            <PixelDot />
+            <span className="font-pixel text-neutral-500 dark:text-neutral-400">new</span>
+            <span className="truncate font-medium text-neutral-900 dark:text-white">
+              My 2026 in London events
+              <span className="max-sm:hidden font-normal text-neutral-500 dark:text-neutral-400"> · told as a Tube journey</span>
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-2 font-medium text-neutral-900 dark:text-white">
+            <span className="max-sm:hidden">See it</span>
+            <PixelArrow kind="right" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      )}
 
       {/* ── Selected work ────────────────────────────────────────────── */}
       <section aria-labelledby="selected-work" className="mt-8">

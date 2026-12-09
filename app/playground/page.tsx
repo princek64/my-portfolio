@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { personalProjects } from "../work/work-data";
 import { AdaptiveDemo } from "./adaptive-demo";
@@ -47,6 +48,69 @@ function Experiment({
         ))}
       </ul>
     </section>
+  );
+}
+
+// A playground card: the cover on the left, the words on the right. Stacks on phones.
+function PlayCard({
+  href,
+  external,
+  preview,
+  title,
+  description,
+  shows,
+}: {
+  href: string;
+  external?: boolean;
+  preview: string;
+  title: string;
+  description: string;
+  shows: string;
+}) {
+  const Anchor = ({ className, children }: { className?: string; children: React.ReactNode }) =>
+    external ? (
+      <a href={href} target="_blank" rel="noopener" className={className}>
+        {children}
+      </a>
+    ) : (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  return (
+    <article className="mt-16 grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <Anchor className="group block rounded-[20px]">
+        <Image
+          src={preview}
+          alt=""
+          width={1200}
+          height={630}
+          sizes="(max-width: 680px) 100vw, 400px"
+          className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
+        />
+        <span className="sr-only">
+          {title}
+          {external ? " (opens in a new tab)" : ""}
+        </span>
+      </Anchor>
+      <div>
+        <h3 className="text-lg font-semibold tracking-tight">
+          <Anchor className="hover:underline">
+            {title}{" "}
+            {external ? (
+              <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
+            ) : (
+              <ArrowRight className="ml-1 inline-block align-[-1px]" />
+            )}
+            {external && <span className="sr-only">(opens in a new tab)</span>}
+          </Anchor>
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">{description}</p>
+        <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+          <span className="font-medium">Shows:</span> {shows}
+        </p>
+      </div>
+    </article>
   );
 }
 
@@ -106,39 +170,23 @@ export default function Playground() {
         <AdaptiveDemo />
       </Experiment>
 
+      <PlayCard
+        href="/wrapped"
+        preview="/playground/wrapped.webp"
+        title="My 2026 in London events"
+        description="A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it."
+        shows="Turning a list of events into a story, with a lot of small details in motion."
+      />
+
       {ldg && (
-        <article className="mt-16 grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-          <a
-            href={ldg.href}
-            target="_blank"
-            rel="noopener"
-            className="group block rounded-[20px]"
-          >
-            <Image
-              src={ldg.preview}
-              alt=""
-              width={1200}
-              height={630}
-              sizes="(max-width: 680px) 100vw, 400px"
-              className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
-            />
-            <span className="sr-only">{ldg.title} (opens in a new tab)</span>
-          </a>
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight">
-              <a href={ldg.href} target="_blank" rel="noopener" className="hover:underline">
-                {ldg.title} <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-              {ldg.description}
-            </p>
-            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-              <span className="font-medium">Shows:</span> {ldg.shows}
-            </p>
-          </div>
-        </article>
+        <PlayCard
+          href={ldg.href}
+          external
+          preview={ldg.preview}
+          title={ldg.title}
+          description={ldg.description}
+          shows={ldg.shows}
+        />
       )}
     </section>
   );
