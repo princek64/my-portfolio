@@ -25,6 +25,20 @@ export function ArrowUpRight({ className = "" }: IconProps) {
   );
 }
 
+// Arrows drawn on a 7 by 7 pixel grid, to match the pixel squares and labels.
+const PIXEL_RIGHT = [[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[4,1],[5,2],[6,3],[5,4],[4,5]];
+const PIXEL_UP = [[1,5],[2,4],[3,3],[4,2],[5,1],[2,1],[3,1],[4,1],[5,2],[5,3],[5,4]];
+
+export function PixelArrow({ kind, className = "" }: { kind: "right" | "up"; className?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 7 7" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true" className={className}>
+      {(kind === "right" ? PIXEL_RIGHT : PIXEL_UP).map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
+      ))}
+    </svg>
+  );
+}
+
 export function PillLink({
   href,
   external,

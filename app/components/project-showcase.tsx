@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "./pill-link";
+import { PixelArrow } from "./pill-link";
 
 export type StageImage = {
   src: string;
@@ -120,25 +120,28 @@ export function ProjectShowcase({
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
         <Link
           href={`/work/${slug}`}
-          className="group/cta relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors duration-200"
+          className="group/cta relative inline-flex items-center gap-2 border-b-[1.5px] border-neutral-300 py-1 transition-colors duration-200 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white"
         >
           <span>Read case study</span>
-          <ArrowRight className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+          <PixelArrow kind="right" className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
         </Link>
         {url && (
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener"
-            className="group/ext relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
-          >
-            <span>{linkLabel || "Live site"}</span>
-            <ArrowUpRight className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
-            <span className="sr-only">for {title} (opens in a new tab)</span>
-          </a>
+          <>
+            <i aria-hidden="true" className="inline-block h-[5px] w-[5px] bg-neutral-300 dark:bg-neutral-700" />
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener"
+              className="group/ext relative inline-flex items-center gap-2 border-b-[1.5px] border-neutral-300 py-1 transition-colors duration-200 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white"
+            >
+              <span>{linkLabel || "Live site"}</span>
+              <PixelArrow kind="up" className="transition-transform duration-200 group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5" />
+              <span className="sr-only">for {title} (opens in a new tab)</span>
+            </a>
+          </>
         )}
       </div>
     </article>
