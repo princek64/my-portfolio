@@ -58,6 +58,7 @@ function SocialLinks() {
 export default function Footer() {
   const pathname = usePathname();
   const isAbout = pathname === "/about";
+  const isWorkWithMe = pathname === "/work-with-me"; // the page has its own call to action
 
   const getInTouchSubtext = isAbout
     ? "i'm based in London and open to full-time roles. if you're building something where design and engineering need to speak the same language, let's talk."
@@ -65,80 +66,88 @@ export default function Footer() {
 
   return (
     <footer className="w-full mt-16 md:mt-24 border-t border-neutral-100 dark:border-neutral-800 pt-8">
-      <div className="mb-10">
-        <h2 className="text-base font-medium tracking-tight text-neutral-800 dark:text-neutral-200 mb-2">
-          have a project in mind?
-        </h2>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-5">
-          {getInTouchSubtext}
-        </p>
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-4 flex-wrap">
-            <a
-              href={socialLinks.email}
-              className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
-                bg-neutral-900 text-white dark:bg-white dark:text-neutral-900
-                hover:opacity-85 transition-opacity duration-200"
-              aria-label="Say hello by email"
-            >
-              <TbMailFilled className="text-base" aria-hidden="true" />
-              Say hello
-            </a>
-            <a
-              href="/photos"
-              className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
-            >
-              Photography
-            </a>
-          </div>
-          <div className="flex items-center gap-4 text-xl text-neutral-600 dark:text-neutral-400">
-            <a
-              href={socialLinks.twitter}
-              target="_blank"
-              rel="noopener"
-              aria-label="X"
-              title="X"
-              className="transition-colors duration-200 hover:text-neutral-700 dark:hover:text-neutral-300"
-            >
-              <FaXTwitter aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-            <a
-              href={socialLinks.linkedin}
-              target="_blank"
-              rel="noopener"
-              aria-label="LinkedIn"
-              title="LinkedIn"
-              className="social-linkedin transition-colors duration-200 hover:text-[#0a66c2]"
-            >
-              <FaLinkedinIn aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-            <a
-              href={socialLinks.github}
-              target="_blank"
-              rel="noopener"
-              aria-label="GitHub"
-              title="GitHub"
-              className="social-github transition-colors duration-200 hover:text-neutral-700 dark:hover:text-neutral-300"
-            >
-              <FaGithub aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-            <a
-              href={socialLinks.dribbble}
-              target="_blank"
-              rel="noopener"
-              aria-label="Dribbble"
-              title="Dribbble"
-              className="social-dribbble transition-colors duration-200 hover:text-[#ea4c89]"
-            >
-              <FaDribbble aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+      {!isWorkWithMe && (
+        <div className="mb-10">
+          <h2 className="text-base font-medium tracking-tight text-neutral-800 dark:text-neutral-200 mb-2">
+            have a project in mind?
+          </h2>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-5">
+            {getInTouchSubtext}
+          </p>
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <div className="flex items-center gap-4 flex-wrap">
+              <a
+                href={socialLinks.email}
+                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
+                  bg-neutral-900 text-white dark:bg-white dark:text-neutral-900
+                  hover:opacity-85 transition-opacity duration-200"
+                aria-label="Say hello by email"
+              >
+                <TbMailFilled className="text-base" aria-hidden="true" />
+                Say hello
+              </a>
+              <a
+                href="/work-with-me"
+                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
+              >
+                Work with me
+              </a>
+              <a
+                href="/photos"
+                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
+              >
+                Photography
+              </a>
+            </div>
+            <div className="flex items-center gap-4 text-xl text-neutral-600 dark:text-neutral-400">
+              <a
+                href={socialLinks.twitter}
+                target="_blank"
+                rel="noopener"
+                aria-label="X"
+                title="X"
+                className="transition-colors duration-200 hover:text-neutral-700 dark:hover:text-neutral-300"
+              >
+                <FaXTwitter aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <a
+                href={socialLinks.linkedin}
+                target="_blank"
+                rel="noopener"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                className="social-linkedin transition-colors duration-200 hover:text-[#0a66c2]"
+              >
+                <FaLinkedinIn aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <a
+                href={socialLinks.github}
+                target="_blank"
+                rel="noopener"
+                aria-label="GitHub"
+                title="GitHub"
+                className="social-github transition-colors duration-200 hover:text-neutral-700 dark:hover:text-neutral-300"
+              >
+                <FaGithub aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <a
+                href={socialLinks.dribbble}
+                target="_blank"
+                rel="noopener"
+                aria-label="Dribbble"
+                title="Dribbble"
+                className="social-dribbble transition-colors duration-200 hover:text-[#ea4c89]"
+              >
+                <FaDribbble aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="mt-12 border-t border-neutral-200 pt-8 font-sans text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
         <div className="grid grid-cols-2 gap-8 pb-8 text-sm leading-relaxed">

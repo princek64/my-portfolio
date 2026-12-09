@@ -7,60 +7,11 @@ import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pil
 import { PixelDot, SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
+import { testimonials } from "./components/testimonials-data";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
 import { personalProjects } from "./work/work-data";
 
-const testimonials = [
-  {
-    quote:
-      "Prince took ownership of the project from the initial brief right through to completion, leading the design and development and keeping everything on schedule.",
-    name: "Lorna Collingwood",
-    role: "Client · Community Christmas, Marmalade Trust",
-    photo: "/work/testimonials/lorna.webp",
-  },
-  {
-    quote:
-      "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
-    name: "Peter McCleery",
-    role: "Founder & CEO · GetSociable",
-    photo: "/work/testimonials/peter.webp",
-  },
-  {
-    quote:
-      "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
-    name: "Robert Armbrister",
-    role: "President/CEO · SPARK Business Works",
-    photo: "/work/testimonials/robert.webp",
-  },
-  {
-    quote:
-      "Prince truly stands out as one of the most authentic and motivated individuals I've had the privilege of collaborating with.",
-    name: "Emanuel Pelean",
-    role: "Sr. Staff Technical Product Manager · GE Aerospace",
-    photo: "/work/testimonials/emanuel.webp",
-  },
-  {
-    quote:
-      "Prince is such a fun developer to work with. His positive attitude is contagious and spreads to the entire project team.",
-    name: "Tyler Buell",
-    role: "Senior Software Engineer · Ludus",
-    photo: "/work/testimonials/tyler.webp",
-  },
-  {
-    quote:
-      "Prince is a great developer, and his attitude is the best to have on a team. He was very quick to learn and never backed down from a challenge.",
-    name: "Sepehr Alizadeh",
-    role: "Component Library Engineer · Koyfin",
-    photo: "/work/testimonials/sepehr.webp",
-  },
-  {
-    quote:
-      "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
-    name: "Nikki Perk",
-    role: "Senior colleague",
-    photo: "/work/testimonials/nikki.webp",
-  },
-];
+export const metadata = { alternates: { canonical: "/" } };
 
 // The page is rebuilt every hour, so the wrapped strip appears in December and goes away after January.
 export const revalidate = 3600;
@@ -98,7 +49,7 @@ export default function Page() {
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <PixelDot />
-            <span>open to design engineering roles in London</span>
+            <span>open to design engineering roles and projects in London</span>
           </div>
 
           <HeroHeadline />
@@ -119,6 +70,9 @@ export default function Page() {
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
               .
+            </p>
+            <p>
+              Looking for help on a project? <Link href="/work-with-me">Work with me</Link>.
             </p>
           </div>
 

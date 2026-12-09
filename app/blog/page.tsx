@@ -2,8 +2,10 @@ import Link from "next/link";
 import { formatDate, getBlogPosts } from "app/lib/posts";
 
 export const metadata = {
-  title: "Blog",
-  description: "My Blogs",
+  title: "Writing on frontend and design engineering",
+  description:
+    "Notes by Prince Kukreja, a London design engineer, on frontend development, TypeScript, accessibility and building interfaces.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogPosts() {

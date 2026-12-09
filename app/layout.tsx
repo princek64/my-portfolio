@@ -41,9 +41,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(metaData.baseUrl),
   title: {
     default: metaData.seoTitle,
-    template: `%s | ${metaData.title}`,
+    template: "%s | Prince Kukreja",
   },
   description: metaData.description,
+  keywords: metaData.keywords,
   openGraph: {
     images: ogImageUrl,
     title: metaData.seoTitle,
@@ -109,7 +110,19 @@ export default function RootLayout({
               "@type": "Person",
               name: "Prince Kukreja",
               jobTitle: "Design Engineer",
+              description: metaData.description,
               url: metaData.baseUrl,
+              knowsAbout: [
+                "Design engineering",
+                "Frontend development",
+                "Design systems",
+                "UX research",
+                "Prototyping",
+                "Accessibility",
+                "React",
+                "Next.js",
+                "TypeScript",
+              ],
               image: `${metaData.baseUrl}/profile.png`,
               address: {
                 "@type": "PostalAddress",

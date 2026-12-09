@@ -8,9 +8,10 @@ import { BackLink } from "../components/nav-history";
 import { ArrowRight, ArrowUpRight, PillLink } from "../components/pill-link";
 
 export const metadata: Metadata = {
-  title: "Playground",
+  title: "Playground: design engineering experiments",
   description:
-    "Small working experiments in adaptive interfaces, design tokens and interaction states.",
+    "Small working experiments by a London design engineer: adaptive interfaces, interaction details and a year in London events told as a Tube journey.",
+  alternates: { canonical: "/playground" },
 };
 
 function Experiment({

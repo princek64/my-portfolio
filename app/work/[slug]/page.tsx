@@ -32,6 +32,7 @@ export async function generateMetadata({
     return {
       title: found.study.metadata.title,
       description: found.study.metadata.description,
+      alternates: { canonical: `/work/${params.slug}` },
     };
   }
 }
