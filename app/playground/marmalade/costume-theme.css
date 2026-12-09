@@ -1,0 +1,56 @@
+/* The costumes' paints, from the Community Christmas site's theme.
+   The costume drawings read these as var(--name), so they live on one class. */
+.costume-theme {
+  --costume-antler: #b67b46;
+  --costume-antler-dark: #7c4f2a;
+  --costume-beard-shade: #dbe4ea;
+  --costume-berry-dark: #a50f24;
+  --costume-berry-light: #ff6f78;
+  --costume-carrot: #e2621b;
+  --costume-carrot-light: #ff9a3c;
+  --costume-carrot-line: #b9531a;
+  --costume-cheek: #ff8a8a;
+  --costume-coal: #1d2328;
+  --costume-crumb: #c98b5a;
+  --costume-currant: #26100a;
+  --costume-custard: #f3d99a;
+  --costume-custard-light: #fffaf0;
+  --costume-ear-inner: #e9a7a0;
+  --costume-fruit: #8e3a1c;
+  --costume-fur-dark: #7e5131;
+  --costume-fur-edge: #6e4528;
+  --costume-fur-light: #cf9d6c;
+  --costume-glass-dark: #7d0c1d;
+  --costume-glass-light: #ff7a7f;
+  --costume-gold: #e3b230;
+  --costume-gold-dark: #9c6e0c;
+  --costume-gold-light: #ffe08a;
+  --costume-gold-line: #8a610b;
+  --costume-leaf: #3f9a5e;
+  --costume-leaf-dark: #1f5f39;
+  --costume-leaf-light: #4fb173;
+  --costume-mince: #4a1d0f;
+  --costume-muzzle: #e8c49c;
+  --costume-nose-glow: #ff4b5c;
+  --costume-pastry: #d79a4c;
+  --costume-pastry-cut: #b5762f;
+  --costume-pastry-dark: #c88a3d;
+  --costume-pastry-light: #f6cf8b;
+  --costume-pudding-dark: #3f1d10;
+  --costume-pudding-edge: #3a1a0d;
+  --costume-pudding-light: #83492a;
+  --costume-santa-dark: #a5132a;
+  --costume-santa-light: #ff5a64;
+  --costume-santa-nose: #f39a9a;
+  --costume-slice: #f4bf3a;
+  --costume-snow-edge: #c9d9e5;
+  --costume-snow-line: #b9cbd8;
+  --costume-snow-mid: #eef4f8;
+  --costume-spark: #ffd27a;
+  --costume-thread: #e7edf0;
+  --costume-top-hat: #26343f;
+  --costume-top-hat-brim: #1f2a33;
+  --festive-green: #2f7d4f;
+  --festive-red: #d7263d;
+  --white: #ffffff;
+}
