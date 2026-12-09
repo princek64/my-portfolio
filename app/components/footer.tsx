@@ -82,11 +82,11 @@ export default function Footer() {
             </a>
             .
           </p>
-          <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center justify-between gap-x-4 gap-y-7 sm:gap-y-4 flex-wrap">
             <div className="flex items-center gap-4 flex-wrap">
               <a
                 href={socialLinks.email}
-                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
+                className="max-sm:hidden inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
                   bg-neutral-900 text-white dark:bg-white dark:text-neutral-900
                   hover:opacity-85 transition-opacity duration-200"
                 aria-label="Say hello by email"
