@@ -2,7 +2,7 @@ import "./global.css";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Space_Grotesk, Pixelify_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Navbar } from "./components/nav";
 import { NavHistory } from "./components/nav-history";
 import { Analytics } from "@vercel/analytics/react";
@@ -12,17 +12,24 @@ import { ThemeProvider } from "./components/theme-switch";
 import { PostHog } from "./components/posthog";
 import { metaData, socialLinks } from "./config";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+// Fonts are bundled with the site, not fetched from Google while building.
+const spaceGrotesk = localFont({
+  src: [
+    { path: "./fonts/space-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/space-grotesk-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/space-grotesk-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/space-grotesk-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-space",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const pixelify = Pixelify_Sans({
-  subsets: ["latin"],
+const pixelify = localFont({
+  src: [
+    { path: "./fonts/pixelify-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/pixelify-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-pixelify",
-  weight: ["400", "500"],
   display: "swap",
 });
 
