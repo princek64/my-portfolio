@@ -165,7 +165,7 @@ export function HeroHeadline() {
       >
         <span
           aria-hidden="true"
-          className="hd-thumb absolute bottom-1 left-0 top-1 rounded-lg bg-neutral-900 dark:bg-white"
+          className="hd-thumb absolute bottom-1 left-0 top-1 rounded-lg border border-neutral-200 bg-white shadow-sm dark:border-neutral-500 dark:bg-neutral-600"
           style={{
             width: thumb?.w ?? 0,
             transform: `translateX(${thumb?.x ?? 0}px)`,
@@ -186,7 +186,7 @@ export function HeroHeadline() {
             onKeyDown={(e) => onKey(e, i)}
             className={`hd-tab relative z-10 inline-flex items-center gap-2 rounded-lg px-4 py-2 font-display text-sm font-semibold transition-[color,transform] duration-200 active:scale-[0.96] ${FOCUS} ${
               i === active
-                ? "text-white dark:text-neutral-900"
+                ? "text-neutral-900 dark:text-white"
                 : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
             }`}
           >
