@@ -1,61 +1,65 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { socialLinks } from "./config";
-import { IchieMark } from "./components/ichie-mark";
+import { ProjectShowcase } from "./components/project-showcase";
+import { featured } from "./components/showcase-data";
+import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
+import { PixelDot, SectionLabel } from "./components/pixel-ui";
+import { HeroHeadline } from "./components/hero-headline";
+import { TestimonialCarousel } from "./components/testimonial-carousel";
+import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
+import { personalProjects } from "./work/work-data";
 
-const flagships = [
+const testimonials = [
   {
-    title: "GetSociable",
-    outcome: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
-    role: "Design engineer placement",
-    stack: ["Figma", "AI prototyping"],
-    year: 2026,
-    url: "https://getsociable.app/",
-    linkLabel: "Live app",
-    slug: "getsociable",
-    image: "/work/logos/getsociable.png",
-    imageBackground: "bg-black",
-    imageClassName: "object-contain p-1",
+    quote:
+      "Prince took ownership of the project from the initial brief right through to completion, leading the design and development and keeping everything on schedule.",
+    name: "Lorna Collingwood",
+    role: "Client · Community Christmas, Marmalade Trust",
+    photo: "/work/testimonials/lorna.webp",
   },
   {
-    title: "Ichie",
-    outcome: "Designed and built a personal CRM for remembering the people you meet at events and following up afterwards.",
-    role: "Product design and build",
-    stack: ["React", "Next.js", "Supabase"],
-    year: 2026,
-    url: "https://ichie-web.vercel.app/",
-    linkLabel: "Live app",
-    slug: "ichie",
-    image: "/work/logos/ichie.png",
-    imageBackground: "bg-[#111111]",
-    imageClassName: "object-cover scale-[4]",
+    quote:
+      "Prince took ownership of the redesign end-to-end, reviewing previous user research, conducting new user testing, and translating insights into meaningful improvements.",
+    name: "Peter McCleery",
+    role: "Founder & CEO · GetSociable",
+    photo: "/work/testimonials/peter.webp",
   },
   {
-    title: "Community Christmas Map",
-    outcome: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
-    role: "Design and build",
-    stack: ["Figma", "Next.js", "MapLibre", "Motion"],
-    year: 2026,
-    url: "https://www.communitychristmas.org.uk",
-    linkLabel: "Live site",
-    slug: "community-christmas-map",
-    image: "/work/logos/marmalade.png",
-    imageBackground: "bg-[#193c34]",
-    imageClassName: "object-contain p-1",
+    quote:
+      "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
+    name: "Robert Armbrister",
+    role: "President/CEO · SPARK Business Works",
+    photo: "/work/testimonials/robert.webp",
   },
   {
-    title: "Andy J. Egan Company",
-    outcome: "Built time entry and credentialing tools for field workers, with a focus on reliable everyday use.",
-    role: "Frontend developer",
-    stack: ["Angular"],
-    year: 2023,
-    url: "https://www.andyegan.com/",
-    linkLabel: "Company website",
-    image: "/work/logos/egan.png",
-    imageBackground: "bg-white",
-    imageClassName: "object-contain p-1.5",
-  }
+    quote:
+      "Prince truly stands out as one of the most authentic and motivated individuals I've had the privilege of collaborating with.",
+    name: "Emanuel Pelean",
+    role: "Sr. Staff Technical Product Manager · GE Aerospace",
+    photo: "/work/testimonials/emanuel.webp",
+  },
+  {
+    quote:
+      "Prince is such a fun developer to work with. His positive attitude is contagious and spreads to the entire project team.",
+    name: "Tyler Buell",
+    role: "Senior Software Engineer · Ludus",
+    photo: "/work/testimonials/tyler.webp",
+  },
+  {
+    quote:
+      "Prince is a great developer, and his attitude is the best to have on a team. He was very quick to learn and never backed down from a challenge.",
+    name: "Sepehr Alizadeh",
+    role: "Component Library Engineer · Koyfin",
+    photo: "/work/testimonials/sepehr.webp",
+  },
+  {
+    quote:
+      "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
+    name: "Nikki Perk",
+    role: "Senior colleague",
+    photo: "/work/testimonials/nikki.webp",
+  },
 ];
 
 export default function Page() {
@@ -83,149 +87,138 @@ export default function Page() {
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
-          <div className="flex items-center gap-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
-            <span>open to design engineering and frontend roles in London</span>
+          <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            <PixelDot />
+            <span>open to design engineering roles in London</span>
           </div>
 
-          <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
-            I design it.
-            I build it.
-          </h1>
+          <HeroHeadline />
 
           <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
             <p>
-              design engineer in London with six years of frontend
-              experience. I design interfaces, build interactive prototypes,
-              and ship products with React and Vue.
+              Design engineer in London, with seven years of experience. I design interfaces, build them in code,
+              and take ideas from concept to production.
             </p>
             <p>
-              Currently working as a Design Engineer
-              at{" "}
-              <a href="https://getsociable.app/" target="_blank" rel="noopener">
-                GetSociable
+              Currently building{" "}
+              <a
+                href="https://www.londondesignguide.co.uk/"
+                target="_blank"
+                rel="noopener"
+              >
+                London Design Guide
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
               .
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 mb-12">
+          <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
               href={socialLinks.email}
-              className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
+              className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
             >
               Get in touch
             </a>
-            {[
-              { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
-              { href: socialLinks.twitter, label: "X", Icon: FaXTwitter },
-            ].map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            ))}
+            <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
+              {[
+                { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
+                { href: socialLinks.github, label: "GitHub", Icon: FaGithub },
+                { href: "https://x.com/pixelprincedev", label: "X", Icon: FaXTwitter },
+                { href: socialLinks.dribbble, label: "Dribbble", Icon: FaDribbble },
+              ].map(({ href, label, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={label}
+                    className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:text-neutral-900 dark:hover:text-white"
+                  >
+                    <Icon aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
 
-      {/* ── Flagship projects ────────────────────────────────────────── */}
-      <div>
-        <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
-          featured work
-        </h2>
-        <div className="flex flex-col gap-3">
-          {flagships.map((project) => {
-            const inner = (
-              <>
-                <div
-                  aria-hidden="true"
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-lg flex-shrink-0 relative overflow-hidden border border-neutral-200/50 dark:border-neutral-800/50 ${project.imageBackground}`}
-                >
-                  {project.title === "Ichie" ? (
-                    <IchieMark compact />
-                  ) : (
-                    <Image
-                      src={project.image}
-                      alt=""
-                      fill
-                      sizes="80px"
-                      className={project.imageClassName}
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col justify-center min-w-0">
-                  <span className="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">
-                    {project.title}
-                  </span>
-                  <span className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 line-clamp-2 mt-0.5">
-                    {project.outcome}
-                  </span>
-                  <span className="text-xs text-neutral-600 dark:text-neutral-300 mt-1">
-                    {[project.role, ...project.stack].join(" · ")}
-                  </span>
-                </div>
-              </>
-            );
-
-            return (
-            <div key={project.title} className="featured-card group">
-              {project.slug ? (
-                <Link
-                  href={`/work/${project.slug}`}
-                  className="flex gap-[14px] flex-1 min-w-0"
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener"
-                  className="flex gap-[14px] flex-1 min-w-0"
-                >
-                  {inner}
-                  <span className="sr-only">({project.linkLabel}, opens in a new tab)</span>
-                </a>
-              )}
-              {project.url && (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label={`${project.title} ${project.linkLabel} (opens in a new tab)`}
-                  className="self-center text-neutral-400 dark:text-neutral-500 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
-                  tabIndex={project.slug ? undefined : -1}
-                  aria-hidden={project.slug ? undefined : true}
-                >
-                  <span aria-hidden="true">{"↗︎"}</span>
-                </a>
-              )}
+      {/* ── Selected work ────────────────────────────────────────────── */}
+      <section aria-labelledby="selected-work" className="mt-8">
+        <SectionLabel id="selected-work">recent work</SectionLabel>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
+          {featured.map((project, index) => (
+            <div key={project.slug} className={index === 0 ? "flex sm:col-span-2" : "flex"}>
+              <ProjectShowcase {...project} />
             </div>
+          ))}
+        </div>
+        <div className="mt-10">
+          <PillLink href="/work" variant="primary">
+            View all work
+          </PillLink>
+        </div>
+      </section>
+
+
+      <section aria-labelledby="playground" className="mt-20">
+        <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
+        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+          Things I make out of curiosity.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
+          {personalProjects.map(({ title, href, preview, description, shows }) => {
+            const external = !href.startsWith("/");
+            return (
+              <article key={href}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+                  className="group block rounded-[20px]"
+                >
+                  <Image
+                    src={preview}
+                    alt=""
+                    width={1200}
+                    height={630}
+                    sizes="(max-width: 680px) 100vw, 308px"
+                    className="w-full h-auto rounded-[20px] border border-neutral-200 dark:border-neutral-800 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                  />
+                  <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
+                    {title}{" "}
+                    {external ? <ArrowUpRight className="ml-1 inline-block align-[-1px]" /> : <ArrowRight className="ml-1 inline-block align-[-1px]" />}
+                    {external && <span className="sr-only">(opens in a new tab)</span>}
+                  </h3>
+                </a>
+                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                  {description}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  <span className="font-medium">Shows:</span> {shows}
+                </p>
+              </article>
             );
           })}
         </div>
 
-        <Link
-          href="/work"
-          className="inline-block text-sm font-medium text-neutral-500 dark:text-neutral-400 mt-8 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors duration-200"
-        >
-          view all work →
-        </Link>
-      </div>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <PillLink href="/playground">Try the experiments</PillLink>
+        </div>
+      </section>
+
+
+      <section aria-labelledby="kind-words" className="mt-20">
+        <SectionLabel id="kind-words">what people say</SectionLabel>
+        <TestimonialCarousel items={testimonials} />
+      </section>
 
       {/* ── Human section ─────────────────────────────────────────────── */}
       <div className="mb-4 mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800">
         <div className="prose prose-neutral dark:prose-invert text-[15px] leading-relaxed mb-8">
           <p>
-            When I'm not designing or coding, I'm usually throwing pottery, taking photos, or volunteering at London tech events like Droidcon and React Advanced. I also lead a small volunteer team at{" "}
+            When I'm not designing or coding, I'm usually throwing pottery, taking photos, brewing coffee at home, watching anime or listening to Pink Floyd. I also lead a small volunteer team at{" "}
             <a
               href="https://www.scottishtecharmy.org/"
               target="_blank"

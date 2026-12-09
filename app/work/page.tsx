@@ -2,9 +2,12 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { caseStudyItems, getWorkSlug, otherItems } from "./work-data";
-import { AbstractArt } from "../components/AbstractArt";
-import { IchieMark } from "../components/ichie-mark";
+import { getWorkSlug, otherItems, personalProjects } from "./work-data";
+import { ProjectShowcase } from "../components/project-showcase";
+import { showcases } from "../components/showcase-data";
+import { BackLink } from "../components/nav-history";
+import { SectionLabel } from "../components/pixel-ui";
+import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -20,7 +23,7 @@ function ExternalLink({ href, label, title }: { href: string; label: string; tit
       className="inline-flex items-center gap-1 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
     >
       <span>{label}</span>
-      <span className="text-xs" aria-hidden="true">{"↗︎"}</span>
+      <ArrowUpRight />
       <span className="sr-only">for {title} (opens in a new tab)</span>
     </a>
   );
@@ -29,81 +32,58 @@ function ExternalLink({ href, label, title }: { href: string; label: string; tit
 export default function Work() {
   return (
     <section className="animate-page-enter">
-      <h1 className="mb-8 text-2xl font-medium tracking-tight gradient-text">work.</h1>
+      <BackLink fallbackHref="/" fallbackLabel="Home" />
+      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">work.</h1>
 
-      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mb-6 tracking-tight">
-        case studies
-      </h2>
+      <SectionLabel>case studies</SectionLabel>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10">
-        {caseStudyItems.map((project, index) => {
-          const slug = getWorkSlug(project);
-          const isLead = index === 0;
-
-          return (
-            <article key={slug} className={`flex flex-col ${isLead ? "md:col-span-2" : ""}`}>
-              <Link
-                href={`/work/${slug}`}
-                aria-hidden="true"
-                tabIndex={-1}
-                className={`relative block w-full overflow-hidden rounded-2xl border border-neutral-200/50 dark:border-neutral-800/50 group/image mb-4 ${isLead ? "h-48 sm:h-56" : "h-44"} ${project.logo ? project.logo.background : "bg-neutral-50 dark:bg-[#151515]"}`}
-              >
-                {project.slug === "ichie" ? (
-                  <IchieMark />
-                ) : project.logo ? (
-                  <Image
-                    src={project.logo.src}
-                    alt=""
-                    fill
-                    sizes={isLead ? "(max-width: 768px) 100vw, 640px" : "(max-width: 768px) 100vw, 320px"}
-                    className={`${project.logo.className} transition-transform duration-500 group-hover/image:scale-[1.03]`}
-                  />
-                ) : (
-                  <AbstractArt index={index} />
-                )}
-              </Link>
-
-              <div className="flex justify-between items-start gap-3 mb-2">
-                <Link
-                  href={`/work/${slug}`}
-                  className="text-black dark:text-white font-semibold tracking-tight text-lg leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
-                >
-                  {project.title}
-                </Link>
-                <span className="text-neutral-600 dark:text-neutral-300 tabular-nums text-xs font-mono bg-neutral-200/50 dark:bg-neutral-800/50 px-2 py-1 rounded-md shrink-0">
-                  {project.year}
-                </span>
-              </div>
-
-              <p className="text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-                {project.description}
-              </p>
-
-              <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-2">
-                {[project.role, ...project.capabilities].filter(Boolean).join(" · ")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm">
-                <Link
-                  href={`/work/${slug}`}
-                  className="font-medium text-neutral-900 dark:text-neutral-100 hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors"
-                >
-                  Read case study →
-                </Link>
-                {project.url && (
-                  <ExternalLink href={project.url} label={project.linkLabel || "Live site"} title={project.title} />
-                )}
-              </div>
-            </article>
-          );
-        })}
+      <div className="flex flex-col gap-14">
+        {showcases.map(({ wide, ...project }, index) => (
+          <ProjectShowcase key={project.slug} {...project} {...wide} priority={index === 0} />
+        ))}
       </div>
 
       <hr className="section-divider mt-14" />
 
-      <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200 mt-10 mb-2 tracking-tight">
-        other experience
-      </h2>
+      <section aria-labelledby="playground" className="mt-10">
+        <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
+        <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
+          Things I make out of curiosity.{" "}
+          <Link href="/playground" className="underline underline-offset-2 hover:text-neutral-900 dark:hover:text-neutral-100">
+            Try the experiments
+          </Link>
+          .
+        </p>
+        <div className="space-y-10">
+          {personalProjects.map(({ title, href, preview, description, shows }) => (
+            <article key={href}>
+              <a href={href} className="group block rounded-2xl">
+                <Image
+                  src={preview}
+                  alt=""
+                  width={1200}
+                  height={630}
+                  sizes="(max-width: 680px) 100vw, 640px"
+                  className="w-full h-auto rounded-[20px] border border-neutral-200 dark:border-neutral-800"
+                />
+                <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
+                  {title} {href.startsWith("/") ? <ArrowRight className="ml-1 inline-block align-[-1px]" /> : <ArrowUpRight className="ml-1 inline-block align-[-1px]" />}
+                </h3>
+              </a>
+              <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                {description}
+              </p>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                <span className="font-medium">Shows:</span> {shows}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <hr className="section-divider mt-14" />
+
+      <SectionLabel className="mb-2 mt-10">other experience</SectionLabel>
       <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-6">
         Frontend and full stack work for clients and companies, 2020 to 2026.
       </p>

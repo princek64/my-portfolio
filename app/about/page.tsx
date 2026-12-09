@@ -9,13 +9,13 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <section className="animate-page-enter">
-      <h1 className="mb-6 text-xl font-medium tracking-tight gradient-text">
+      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
         i build it and i design it.
       </h1>
 
       <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
         <p>
-          i've spent six years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
+          i've spent seven years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
         </p>
         <p>
           that's what led me to design engineering: working somewhere between the two, where a Figma frame can become a real interface, and where writing the code can expose problems the mockup didn't.
@@ -62,7 +62,10 @@ export default function About() {
             → Droidcon London
           </li>
           <li className="pl-4">
-            → Devoxx UK
+            → DDX London
+          </li>
+          <li className="pl-4">
+            → AI + Design Brighton Summit
           </li>
         </ul>
 

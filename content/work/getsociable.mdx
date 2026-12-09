@@ -1,28 +1,36 @@
 ---
 title: GetSociable
 year: 2026
-description: Auditing a social events app, designing onboarding and discovery changes, and building an AI-assisted prototyping playground for iteration and developer handoff.
-role: Design Engineer
+description: Redesigned onboarding, discovery and planning for a social events app, and built an interactive design console that records every decision.
+role: Design Engineer (Contract)
+duration: Jul–Oct 2026
 tags: [UX Research, Design Systems, AI Prototyping, Figma]
 ---
 
-GetSociable helps people discover social events and meet others nearby. As a Design Engineer I reviewed the existing app, redesigned parts of onboarding, discovery and search, and built an AI-assisted prototyping playground to explore and compare design directions.
+{/*
+  TODO (Prince):
+  - Old-app screenshots: add to public/work/getsociable/, wire up a <Comparison>
+    in "The new screens", then rename it "Before and after".
+  - Confirm the testing findings below came from the seven interviews.
+  - Confirm the Listings vs Plans reasoning is yours, not only the log's.
+  - Browser audit still reports 2 tap-target findings on the notifications
+    Allow button. Don't claim every check passes.
+  - Client sign-off for the decision details (Peter OK'd the console shot).
+*/}
 
-I worked closely with the founder and engineering team, using earlier user research and team feedback to refine the designs and document decisions for developer handoff.
+GetSociable helps people find social events and make plans with friends. I redesigned onboarding, home, discovery and planning, and built a design console so the team could try the interactive prototype and see what each screen looks like and does.
 
-## Scope and research
+**What I did:** the redesign, the seven user interviews and the design console.
 
-I reviewed onboarding, the home feed, discovery, maps, itinerary planning and social features. I compared the live app with the design documentation and findings from two rounds of user testing completed before I joined.
+**Who else:** the founder, the marketing team and the engineering team, who I worked with throughout.
 
-The review identified three areas to address:
+- **7** user interviews
+- **50** logged design decisions
 
-- **Onboarding:** people had to provide personal details and choose multiple interests before they could explore events.
-- **Content hierarchy:** similar types of content were presented differently across sections.
-- **Location:** the interface did not clearly distinguish a person's home city from a city they wanted to browse.
+<CaseTabs>
+<CaseTab label="Design" icon="design">
 
-The design system audit also identified consistency gaps in the existing Figma components.
-
-## Screens from the app
+## The new screens
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <PhoneFrame src="/work/getsociable/home.png" alt="GetSociable home feed with event listings and category tabs" caption="Home feed" />
@@ -30,42 +38,70 @@ The design system audit also identified consistency gaps in the existing Figma c
   <PhoneFrame src="/work/getsociable/search-categories.png" alt="Search screen showing popular event categories" caption="Search categories" />
 </div>
 
-## Design changes
+## Where I started
 
-### Onboarding: separate the setup decisions
+I reviewed the live app and the findings from two earlier rounds of testing. Three things stood out:
 
-The existing flow asked for a city, gender, date of birth and preferences before showing events. Selecting multiple interests was required to continue.
+- Onboarding asked for personal details and several interests before you could see any events.
+- Similar content looked different from one section to the next.
+- It wasn't clear whether you were browsing your home city or another one.
 
-The audit and earlier testing highlighted people leaving before understanding why the app needed this information. This raised two separate questions: how to present each step, and what to ask before someone could explore.
+The filters had problems too. Fifteen filled pills scrolled sideways, and once you'd scrolled you couldn't tell which was selected.
 
-I restructured the flow around one question per screen to give each decision a clear focus. That addressed the presentation of the questions; it did not, by itself, reduce the amount of information required. I also reviewed when to request location and notification permissions and explored Google, Apple and email sign-in options.
+## Three decisions
 
-For location, I made the distinction between home city and browsing city explicit. Someone planning a trip should be able to look for events at their destination without mistaking that choice for a change to where they live.
+**Listings and Plans are different things.** Listings are what the app shows you. A plan is something you make. Finding something for tonight takes a few taps. Planning a night out takes dates and a group. So I split them with a Listings / Plans toggle, named for what each holds. Plans isn't in the row of listing types, because a new user would land on an empty screen.
 
-### Discovery: revise the layout after team feedback
+**One question per screen in onboarding.** Each question now gets its own screen. That fixed how the questions are asked. It didn't reduce how much we ask. I also made home city and browsing city separate, so planning a trip doesn't feel like moving house.
 
-My first proposal used the same layout across discovery sections to address inconsistencies in the feed. The product team pointed out that some sections used carousels deliberately and that the proposed layout made their content harder to scan.
+**I changed my discovery layout after feedback.** My first idea was one layout for every section. The product team pointed out that some carousels were deliberate and my layout made them harder to scan. I kept those carousels and used a stricter layout only where people compare items.
 
-I revised the designs to retain those carousels and used a more structured layout in sections where comparing items was the priority. The feedback helped me distinguish which differences needed fixing and which supported the content.
+## The design console
 
-### Search: balance detail and comparison
+I built the prototype and the reason behind every choice into one HTML file. Each decision lists the options, why one won and what it was based on. That's what I handed to the developers.
 
-I compared search layouts around one question: how much information does someone need to distinguish one event from another? The tradeoff was between showing more detail for each event and keeping the results easy to scan together.
+<CaseStudyImage src="/work/getsociable/console.webp" alt="The design console showing the home screen on a phone, with the Listing types decision, why it was chosen and the evidence" caption="One decision in the console: the options, why, and the evidence" width={1600} height={923} />
 
-## Building a prototyping playground
+## What testing changed
 
-I built a playground using AI-assisted prototyping to shorten the process of turning a design idea into something I could interact with. I used it to try multiple iterations, test how the interactions behaved and compare alternatives before choosing a direction.
+In October 2026 I ran seven interviews on the prototype.
 
-The playground supported my own design checks: I could work through a prototype, revise it and try the interaction again. The earlier user-testing findings and product team feedback informed what I explored.
+- People didn't read the icon-only toggle as List and Map. I added labels.
+- Two + buttons on a plan page confused people. I removed the floating one.
+- A red clash warning read as "the booking failed". It's now amber with text. Red is only for delete.
+- Plans started from a festival event picked up the wrong date. They now use the festival's own dates.
 
-## Documenting decisions for handoff
+## Client feedback
 
-I paired the prototypes with a developer handoff covering the design decisions and their rationale. The aim was to explain the intended behaviour as well as the screens.
+<Finding from="Peter McCleery · Founder & CEO, GetSociable">
+From day one, he demonstrated a rare combination of design thinking, technical ability, and attention to detail, ultimately producing a high-quality interactive prototype that significantly elevated our product vision.
+</Finding>
 
-The distinction between home city and browsing city, for example, matters beyond the wording of a field: browsing another destination should not imply changing where someone lives. Similarly, the discovery revisions needed to preserve the carousels chosen for particular sections. These were the kinds of decisions the handoff needed to carry through into implementation.
+</CaseTab>
+<CaseTab label="Code" icon="code">
 
-## What I took from the work
+## What I built
 
-My first discovery proposal treated a shared layout as the answer to inconsistent presentation. Team feedback showed why that was too broad: the sections held different content and did not all benefit from the same treatment. I revised the recommendation to account for how each section was used.
+- A working prototype in a single HTML file, with no build step and no dependencies. A founder can open it in any browser, and a developer can read all of it.
+- A design console around it: every decision with its options, the reasons and the evidence, next to the screen it affects.
 
-That decision also shaped the handoff. Recording why a pattern should stay was as useful as explaining what should change.
+## Keeping it consistent
+
+- Every colour, size, radius, shadow and spacing step is a token. A script generates the token file and the style guide from the prototype, and a check fails if they drift apart.
+- A static check blocks new rule breaks, like raw colour values or loose spacing. Older exceptions are listed, and only new ones fail.
+- The console exports the tokens as W3C JSON, CSS, Tailwind, SwiftUI and Android XML.
+- A short rules file that developers and AI coding tools read first. It holds the five rules that caused most of the rework, plus ready-made instructions for jobs like adding a component.
+
+## Accessibility
+
+- Aimed at WCAG 2.2 AA. A browser audit renders every screen and state in light and dark, and measures tap targets, clipped text, contrast and font size.
+- Icons sit on a fixed size scale, and tap targets are meant to be 44 by 44 pixels.
+- The audit currently has one open finding, on the notifications prompt's Allow button.
+
+## Tests
+
+- Small scripts check the rules that break easily, like festival navigation and the map's link and tile rules.
+- The static check, the token sync and those scripts run with one command.
+
+</CaseTab>
+</CaseTabs>

@@ -14,6 +14,8 @@ export const socialLinks = {
   github: "https://github.com/princek64",
   instagram: "https://www.instagram.com/",
   linkedin: "https://www.linkedin.com/in/princekukreja/",
+  linkedinRecommendations:
+    "https://www.linkedin.com/in/princekukreja/details/recommendations/",
   devTo: "https://dev.to/princekukreja",
   dribbble: "https://dribbble.com/princek",
   email: "mailto:contact@pixelprince.dev",

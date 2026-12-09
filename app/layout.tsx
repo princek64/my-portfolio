@@ -2,8 +2,9 @@ import "./global.css";
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { DM_Sans } from "next/font/google";
+import { Space_Grotesk, Pixelify_Sans } from "next/font/google";
 import { Navbar } from "./components/nav";
+import { NavHistory } from "./components/nav-history";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "./components/footer";
@@ -11,10 +12,17 @@ import { ThemeProvider } from "./components/theme-switch";
 import { PostHog } from "./components/posthog";
 import { metaData, socialLinks } from "./config";
 
-const dmSans = DM_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-  weight: ["400", "500", "700"],
+  variable: "--font-space",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const pixelify = Pixelify_Sans({
+  subsets: ["latin"],
+  variable: "--font-pixelify",
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -66,7 +74,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cx(GeistSans.variable, GeistMono.variable, dmSans.variable)}>
+    <html lang="en" className={cx(GeistSans.variable, GeistMono.variable, spaceGrotesk.variable, pixelify.variable)}>
       <head>
         <link
           rel="alternate"
@@ -121,6 +129,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <main id="main-content" className="flex-auto min-w-0 mt-2 md:mt-6 flex flex-col px-6 sm:px-4 md:px-0 max-w-[640px] w-full">
+            <NavHistory />
             <Navbar />
             {children}
             <Footer />

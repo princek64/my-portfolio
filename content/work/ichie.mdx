@@ -8,17 +8,22 @@ status: Live
 url: https://ichie-web.vercel.app
 ---
 
-Ichie is a personal CRM for remembering the people you meet at events. I designed it and built it, from the first idea to the live app I use myself.
+Ichie is a personal CRM for the people you meet at events. I designed it, built it, and use it myself.
 
-The name comes from *ichigo ichie 一期一会*, a Japanese idea that means "one time, one meeting". Every encounter happens once and won't happen the same way again.
+**What I did:** the design and the build, start to finish.
+
+The name comes from *ichigo ichie*, a Japanese idea that means "one time, one meeting".
+
+<CaseTabs>
+<CaseTab label="Design" icon="design">
 
 ## The problem
 
-I kept leaving events with a few names in my notes and no real way to follow up. My notes app was a mess. I had nowhere to log who I met, what we talked about, and when I might want to get in touch again.
+I kept leaving events with a few names in my notes app and no way to follow up. I wanted one place for who I met, what we talked about and when to get back in touch.
 
 ## How it works
 
-You log the people you meet, attach them to the event where you met, and add notes each time you're in touch.
+You log the people you meet, attach them to the event, and add a note each time you talk.
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
 <PhoneFrame src="/work/ichie/moments.png" alt="Ichie's moments feed showing a logged event" caption="Moments feed" />
@@ -28,22 +33,43 @@ You log the people you meet, attach them to the event where you met, and add not
 <PhoneFrame src="/work/ichie/event-detail.png" alt="Ichie event detail page showing date, venue, and people met" caption="Event detail and people-met" />
 </div>
 
-Ichie connects to Luma and pulls in the attendee list, so you don't have to add people by hand when you already saw them on the guest list.
+It pulls the guest list from Luma, so you don't type in people you already saw. It also suggests who to get back in touch with, based on how long it's been and what you have in common. Those suggestions run on Groq.
 
-The app also suggests who to reconnect with. The suggestions are based on how long it's been since you were last in touch and what you have in common. They run on Groq.
+## One choice
 
-## Designing it
+I wanted it to feel like a notebook, not a dashboard. A CRM usually shows numbers and pipelines. Ichie shows people and what you remember about them, in plain type with lots of white space and one muted colour.
 
-I wanted it to feel like a notebook, not a dashboard. Clean type, lots of white space and a restrained colour palette.
+## Now
 
-The design system covers person cards, event entries, timeline views and the interaction log.
+Live. I use it after events, which keeps me honest about what's broken. Next: a richer timeline for each person and simpler onboarding.
 
-## Building it
+</CaseTab>
+<CaseTab label="Code" icon="code">
 
-I built the first version at the Zero to Agent London hackathon in May 2026.
+## How it's built
 
-It's a Next.js app using the App Router. Supabase handles the database, sign-in and row-level security, and it's deployed on Vercel.
+- Next.js 16 (App Router) and Tailwind 4, with Supabase for Google sign-in, the Postgres database and row-level security. It's deployed on Vercel. I made the first version at the Zero to Agent London hackathon in May 2026.
+- Guest mode lets someone try it first, with their data kept on the device, then moves it into an account when they sign up.
+- The AI features run through small server routes. Follow-up suggestions use Groq.
 
-## Where it is now
+## Security
 
-Live, and I use it after events myself, which keeps me honest about what needs fixing. Next on the list: a richer timeline for each person, better follow-up suggestions, and a simpler onboarding flow.
+- Row-level security is on every core table, so each person's records stay private.
+- Every server route checks who's signed in, and the app never uses a service-role key, so those rules always apply.
+- A security pass fixed a server request flaw and added security headers.
+
+## Design system and accessibility
+
+- Every text size comes from one type scale. A lint rule rejects raw sizes, hard-coded colours and low-contrast text tricks, and it runs with the normal lint.
+- Automated accessibility checks (axe) run in the browser tests.
+
+## Tests
+
+- Over 200 tests (Playwright) cover the app's logic, like importing from Luma, moving guest data into an account and connection changes, plus browser tests for sign-in and accessibility.
+
+## A lesson
+
+A report that tab switching felt sluggish took five rounds to fix, because the early fixes treated symptoms. The real cause was the bottom navigation being copied into every page instead of living in one shared layout, so every tab switch remounted the whole page.
+
+</CaseTab>
+</CaseTabs>

@@ -16,15 +16,32 @@ export interface WorkItem {
   };
 }
 
+export const personalProjects = [
+  {
+    title: "The Lanyard Archive",
+    href: "/lanyard-archive",
+    preview: "/work/lanyard-archive/exhibition.jpg",
+    description: "The passes I kept from events around London. Pick one up, turn it over, or try the buttons on the Solana badge.",
+    shows: "Creative engineering and small interaction details.",
+  },
+  {
+    title: "London Design Guide",
+    href: "https://www.londondesignguide.co.uk/",
+    preview: "/work/london-design-guide/home.webp",
+    description: "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
+    shows: "Spotting a problem and building the answer myself.",
+  },
+];
+
 export const workItems: WorkItem[] = [
   {
     title: "GetSociable",
     year: 2026,
-    description: "Reviewed a live social events app, redesigned onboarding and discovery, and built interactive prototypes for developer handoff.",
+    description: "Redesigned onboarding, discovery and planning for a social events app, and built an interactive prototype the team could try before building.",
     summary: "UX audit for a live consumer mobile app.",
     url: "https://getsociable.app/",
     slug: "getsociable",
-    role: "Design engineer placement",
+    role: "Design engineer (contract)",
     capabilities: ["UX Research", "Design Systems", "AI Prototyping"],
     linkLabel: "Live app",
     caseStudy: true,
@@ -49,7 +66,7 @@ export const workItems: WorkItem[] = [
   {
     title: "Community Christmas Map",
     year: 2026,
-    description: "A website that helps people find a local Christmas Day event, made with Marmalade Trust and Scottish Tech Army.",
+    description: "A site, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.",
     summary: "Event finder, host form and staff portal. Leading design and build.",
     url: "https://www.communitychristmas.org.uk",
     slug: "community-christmas-map",
@@ -62,6 +79,16 @@ export const workItems: WorkItem[] = [
       background: "bg-[#193c34]",
       className: "object-contain p-6",
     },
+  },
+  {
+    title: "Flight search, three ways",
+    year: 2026,
+    description: "My MA research: three flight search apps on the same data, tested with nine people, to see who should decide what you see, the designer or an AI.",
+    summary: "MA research project. A dashboard, a chat and a generative UI, tested with nine people.",
+    slug: "flight-search-three-ways",
+    role: "MA research project, Birkbeck",
+    capabilities: ["Research", "React", "Groq"],
+    caseStudy: true,
   },
   {
     title: "CC Power Connect",

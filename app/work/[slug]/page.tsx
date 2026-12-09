@@ -2,6 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { BackLink } from "app/components/nav-history";
+import { ArrowUpRight } from "app/components/pill-link";
 import { CustomMDX } from "app/components/mdx";
 import { CaseStudyImage } from "app/components/case-study-image";
 import { getWorkCaseStudies } from "app/lib/case-studies";
@@ -64,15 +66,7 @@ export default function WorkDetail({
 
   return (
     <section className="animate-page-enter">
-      <Link
-        href="/work"
-        className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors mb-10 group"
-      >
-        <span className="inline-block transition-transform group-hover:-translate-x-0.5 duration-150">
-          ←
-        </span>
-        Work
-      </Link>
+      <BackLink fallbackHref="/work" fallbackLabel="Work" />
 
       {(metadata as any).cover && (
         <CaseStudyImage
@@ -84,7 +78,7 @@ export default function WorkDetail({
 
       <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 mb-10">
         <div className="flex items-start justify-between gap-4 mb-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 leading-snug">
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
             {metadata.title}
           </h1>
           <span className="text-neutral-500 dark:text-neutral-400 tabular-nums text-sm shrink-0 mt-0.5">
@@ -135,7 +129,7 @@ export default function WorkDetail({
               className="inline-flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
             >
               <span>{fallback.linkLabel || "Live site"}</span>
-              <span className="text-xs" aria-hidden="true">{"↗︎"}</span>
+              <ArrowUpRight />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           </div>

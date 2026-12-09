@@ -12,6 +12,7 @@ import { Comparison } from "./comparison";
 import { PhoneFrame } from "./phone-frame";
 import { LiveSite } from "./live-site";
 import { Finding } from "./finding";
+import { CaseTabs, CaseTab } from "./case-tabs";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
@@ -125,6 +126,8 @@ let components = {
   PhoneFrame,
   LiveSite,
   Finding,
+  CaseTabs,
+  CaseTab,
   a: CustomLink,
   StaticTweet: TweetComponent,
   Caption: CaptionComponent,

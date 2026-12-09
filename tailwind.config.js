@@ -5,8 +5,10 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-dm-sans)"],
+        sans: ["var(--font-space)"],
         mono: ["var(--font-geist-mono)"],
+        display: ["var(--font-space)"],
+        pixel: ["var(--font-pixelify)", "var(--font-geist-mono)"],
       },
       typography: {
         quoteless: {

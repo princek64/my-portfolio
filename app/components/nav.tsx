@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSwitch } from "./theme-switch";
+import { PixelWordmark } from "./pixel-wordmark";
 
 const navItems = {
   "/work": { name: "Work" },
+  "/playground": { name: "Playground" },
   "/about": { name: "About" },
   "/blog": { name: "Writing" },
 };
@@ -38,25 +40,7 @@ export function Navbar() {
         {/* Top row: name and mobile menu */}
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2" onClick={() => setMenuOpen(false)} aria-label="Prince Kukreja, Home">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 320 90"
-              role="img"
-              aria-label="Prince"
-              className="h-10 w-auto text-[#111111] dark:text-neutral-100"
-            >
-              <title>Prince</title>
-              <text
-                x="12"
-                y="66"
-                className="font-sans tracking-tight"
-                fontWeight="700"
-                fontSize="64"
-                fill="currentColor"
-              >
-                Prince
-              </text>
-            </svg>
+            <PixelWordmark />
           </Link>
 
           {/* Hamburger button — mobile only */}
