@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { personalProjects } from "../work/work-data";
 import { AdaptiveDemo } from "./adaptive-demo";
+import MarmaladeLogo from "./marmalade/MarmaladeLogo";
 import { BackLink } from "../components/nav-history";
 import { ArrowRight, ArrowUpRight, PillLink } from "../components/pill-link";
 
@@ -169,6 +170,21 @@ export default function Playground() {
         ]}
       >
         <AdaptiveDemo />
+      </Experiment>
+
+      <Experiment
+        id="marmalade"
+        title="A logo that dresses up"
+        intro="From the Community Christmas site I built for Marmalade Trust. The orange slice in their logo flips over like a coin and puts on a costume. Hover it, or tap it on a phone."
+        decisions={[
+          "The slice is a thick disc, like a real orange slice, so you can see its rind as it turns.",
+          "There are seven costumes: Santa, Rudolph, a snowman, a bauble, a Christmas pudding, a mince pie and a wreath. Each time brings the next one.",
+          "Only the round slice reacts. Move onto the words and the costume comes off. It works with the keyboard too.",
+          "On the live site it only dresses up from 1 December to Twelfth Night, and wears one costume all day on Christmas Eve and Christmas Day. Here it is always on.",
+          "It is decoration only, so nothing it does changes what the site says, and it respects reduced motion settings.",
+        ]}
+      >
+        <MarmaladeLogo />
       </Experiment>
 
       <PlayCard
