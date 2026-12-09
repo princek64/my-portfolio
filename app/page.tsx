@@ -27,13 +27,6 @@ const testimonials = [
   },
   {
     quote:
-      "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
-    name: "Nikki Perk",
-    role: "Senior colleague",
-    photo: "/work/testimonials/nikki.webp",
-  },
-  {
-    quote:
       "His approach to front end development seamlessly blended technical expertise with user-centered design principles.",
     name: "Robert Armbrister",
     role: "President/CEO · SPARK Business Works",
@@ -59,6 +52,13 @@ const testimonials = [
     name: "Sepehr Alizadeh",
     role: "Component Library Engineer · Koyfin",
     photo: "/work/testimonials/sepehr.webp",
+  },
+  {
+    quote:
+      "He consistently combined strong frontend and UI/UX skills with excellent communication and a genuine ability to understand client needs and translate them into effective technical solutions.",
+    name: "Nikki Perk",
+    role: "Senior colleague",
+    photo: "/work/testimonials/nikki.webp",
   },
 ];
 
