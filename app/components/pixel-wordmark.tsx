@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // On hover or focus the wordmark turns into a fine dot matrix with a wave that
 // moves left to right, holds for a moment, then wave back to the real text.
@@ -16,6 +16,13 @@ const HOLD_MS = 700;
 const BACK_MS = 800;
 const BAND = 0.35; // width of the wave edge, as a share of the width
 const DOT_CSS = 1.33; // dot pitch in css px
+
+// The artboard has some room above the word, for the Santa hat.
+const VB_Y = -14;
+const VB_H = 104;
+const HAT_RED = "#d8322f";
+// The pixel hat: 10 columns by 6 rows. R is red, W is white.
+const PIXEL_HAT = ["...RRR....", "..RRRRRR..", ".RRRRRRRWW", ".RRRRRRRWW", "WWWWWWWWW.", "WWWWWWWWW."];
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -35,8 +42,19 @@ export function PixelWordmark() {
   const svgRef = useRef<SVGSVGElement>(null);
   const textRef = useRef<SVGTextElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hatRef = useRef<SVGSVGElement>(null);
+  const hatOnRef = useRef(false);
+  const [hatOn, setHatOn] = useState(false);
   const runningRef = useRef(false);
   const playRef = useRef<() => void>(() => {});
+
+  // Santa hat from 1 December to 6 January.
+  useEffect(() => {
+    const d = new Date();
+    const festive = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+    hatOnRef.current = festive;
+    setHatOn(festive);
+  }, []);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -76,7 +94,7 @@ export function PixelWordmark() {
       canvas.style.height = `${H / dpr}px`;
 
       const color = getComputedStyle(svg).color;
-      const scale = H / 90; // device px per SVG unit
+      const scale = H / VB_H; // device px per SVG unit
 
       // The word, drawn once off screen the way the SVG draws it.
       const off = document.createElement("canvas");
@@ -90,7 +108,7 @@ export function PixelWordmark() {
       if ("letterSpacing" in octx) {
         (octx as unknown as { letterSpacing: string }).letterSpacing = `${-0.025 * 64 * scale}px`;
       }
-      const baseline = Math.round(66 * scale);
+      const baseline = Math.round((66 - VB_Y) * scale);
       const left = Math.round(12 * scale);
       octx.fillText("Prince", left, baseline);
       const px = octx.getImageData(0, 0, W, H).data;
@@ -127,6 +145,41 @@ export function PixelWordmark() {
         }
       }
       const dot = cell * 0.78;
+
+      // The pixel hat, sitting on the P. Cells are whole device pixels.
+      let pTop = H;
+      for (let y = 0; y < H && pTop === H; y++) {
+        for (let x = minX; x < minX + Math.max(2, stem); x++) {
+          if (solid(x, y)) {
+            pTop = y;
+            break;
+          }
+        }
+      }
+      const hs = Math.max(2, Math.round(3.6 * scale));
+      const hatX = minX - Math.round(hs * 0.6);
+      const hatY = pTop + Math.round(hs * 0.6) - PIXEL_HAT.length * hs;
+      const hatXn = (hatX + (PIXEL_HAT[0].length * hs) / 2) / W;
+      const darkTheme = document.documentElement.classList.contains("dark");
+      const drawPixelHat = (alpha: number) => {
+        ctx.globalAlpha = alpha;
+        PIXEL_HAT.forEach((row, r) => {
+          for (let c = 0; c < row.length; c++) {
+            const ch = row[c];
+            if (ch === ".") continue;
+            const x = hatX + c * hs;
+            const y = hatY + r * hs;
+            ctx.fillStyle = ch === "R" ? HAT_RED : "#ffffff";
+            ctx.fillRect(x, y, hs, hs);
+            if (ch === "W" && !darkTheme) {
+              ctx.strokeStyle = "rgba(0,0,0,0.22)";
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x + 0.5, y + 0.5, hs - 1, hs - 1);
+            }
+          }
+        });
+        ctx.globalAlpha = 1;
+      };
 
       type Cell = { x: number; y: number; w: number; h: number; fx: number; fy: number; xn: number; on: boolean; wy: number };
       const cells: Cell[] = [];
@@ -195,6 +248,13 @@ export function PixelWordmark() {
         }
         ctx.globalAlpha = 1;
 
+        // The Santa hat: the classic one fades out as the wave reaches it, the pixel one in.
+        if (hatOnRef.current) {
+          const sh = state(hatXn, p);
+          if (hatRef.current) hatRef.current.style.opacity = String(1 - sh);
+          if (sh > 0) drawPixelHat(sh);
+        }
+
         // Real text only where no cell is in the wave. One hard edge, on a
         // cell boundary.
         const forward = p <= 1;
@@ -229,6 +289,7 @@ export function PixelWordmark() {
         canvas.style.opacity = "0";
         ctx.clearRect(0, 0, W, H);
         setMask(null);
+        if (hatRef.current) hatRef.current.style.opacity = hatOnRef.current ? "1" : "0";
         runningRef.current = false;
       };
 
@@ -254,6 +315,7 @@ export function PixelWordmark() {
       cancelAnimationFrame(raf);
       setMask(null);
       canvas.style.opacity = "0";
+      if (hatRef.current) hatRef.current.style.opacity = hatOnRef.current ? "1" : "0";
       runningRef.current = false;
     };
   }, []);
@@ -267,10 +329,10 @@ export function PixelWordmark() {
       <svg
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 320 90"
+        viewBox={`0 ${VB_Y} 320 ${VB_H}`}
         role="img"
         aria-label="Prince"
-        className="block h-10 w-auto text-[#111111] dark:text-neutral-100"
+        className="-mt-[6.2px] block h-[46.2px] w-auto text-[#111111] dark:text-neutral-100"
       >
         <title>Prince</title>
         <text
@@ -285,10 +347,24 @@ export function PixelWordmark() {
           Prince
         </text>
       </svg>
+      <svg
+        ref={hatRef}
+        aria-hidden="true"
+        viewBox={`0 ${VB_Y} 320 ${VB_H}`}
+        className={`pointer-events-none absolute -top-[6.2px] left-0 block h-[46.2px] w-auto ${hatOn ? "hat-in" : ""}`}
+        style={{ opacity: hatOn ? 1 : 0 }}
+      >
+        <g transform="translate(33 20.5) rotate(-12) scale(0.95)">
+          <path d="M-17 0 C-15 -16 -4 -26 13 -24 C10 -18 13 -8 19 0 Z" fill={HAT_RED} />
+          <path d="M-17 0 C-15 -9 -10 -16 -4 -20 C-9 -12 -8 -5 -6 0 Z" fill="#a82320" opacity="0.55" />
+          <circle cx="14" cy="-24" r="5.2" fill="#fff" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+          <rect x="-20" y="-4" width="42" height="8" rx="4" fill="#fff" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+        </g>
+      </svg>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-0 top-0 opacity-0"
+        className="pointer-events-none absolute -top-[6.2px] left-0 opacity-0"
       />
     </span>
   );
