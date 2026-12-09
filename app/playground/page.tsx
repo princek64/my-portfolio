@@ -107,7 +107,7 @@ export default function Playground() {
       </Experiment>
 
       {ldg && (
-        <article className="mt-16 max-w-[calc(50%-0.75rem)] min-w-[16rem]">
+        <article className="mt-16 grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <a
             href={ldg.href}
             target="_blank"
@@ -119,20 +119,25 @@ export default function Playground() {
               alt=""
               width={1200}
               height={630}
-              sizes="(max-width: 680px) 100vw, 308px"
+              sizes="(max-width: 680px) 100vw, 400px"
               className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
             />
-            <h3 className="mt-4 text-lg font-semibold tracking-tight group-hover:underline">
-              {ldg.title} <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
-              <span className="sr-only">(opens in a new tab)</span>
-            </h3>
+            <span className="sr-only">{ldg.title} (opens in a new tab)</span>
           </a>
-          <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
-            {ldg.description}
-          </p>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            <span className="font-medium">Shows:</span> {ldg.shows}
-          </p>
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight">
+              <a href={ldg.href} target="_blank" rel="noopener" className="hover:underline">
+                {ldg.title} <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+              {ldg.description}
+            </p>
+            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+              <span className="font-medium">Shows:</span> {ldg.shows}
+            </p>
+          </div>
         </article>
       )}
     </section>

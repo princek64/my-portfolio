@@ -35,9 +35,10 @@ type Intent = {
 
 type Patch = Partial<Intent>;
 
+// The first one is what the demo opens on.
 const starters = [
-  "cheapest weekend to Paris in the next 3 months",
   "where can I go for £60?",
+  "cheapest weekend to Paris in the next 3 months",
   "compare direct vs one stop to Rome",
 ];
 
