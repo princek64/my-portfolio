@@ -4,7 +4,7 @@ import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight } from "./components/pill-link";
-import { PixelDot, PixelRule, SectionLabel } from "./components/pixel-ui";
+import { PixelDot, SectionLabel } from "./components/pixel-ui";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
 import { personalProjects } from "./work/work-data";
@@ -149,7 +149,6 @@ export default function Page() {
         </div>
       </div>
 
-      <PixelRule className="mb-10 mt-2" />
 
       {/* ── Selected work ────────────────────────────────────────────── */}
       <section aria-labelledby="selected-work">
@@ -168,7 +167,6 @@ export default function Page() {
         </div>
       </section>
 
-      <PixelRule className="my-14" />
 
       <section aria-labelledby="playground">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
@@ -215,7 +213,6 @@ export default function Page() {
         </div>
       </section>
 
-      <PixelRule className="my-14" />
 
       <section aria-labelledby="kind-words">
         <SectionLabel id="kind-words">what people say</SectionLabel>

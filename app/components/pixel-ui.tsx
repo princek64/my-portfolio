@@ -14,8 +14,3 @@ export function SectionLabel({ id, children, className = "mb-6" }: { id?: string
     </h2>
   );
 }
-
-/** A row of small squares instead of a plain line. */
-export function PixelRule({ className = "my-14" }: { className?: string }) {
-  return <div aria-hidden="true" className={`pixel-rule ${className}`} />;
-}

@@ -466,14 +466,3 @@ table {
   color: #a3a3a3;
 }
 
-/* ─── Pixel rule ─────────────────────────────────────────────────────────── */
-.pixel-rule {
-  height: 4px;
-  color: rgba(0, 0, 0, 0.16);
-  background-image: linear-gradient(90deg, currentColor 0 4px, transparent 4px 10px);
-  background-size: 10px 4px;
-  background-repeat: repeat-x;
-}
-.dark .pixel-rule {
-  color: rgba(255, 255, 255, 0.18);
-}
