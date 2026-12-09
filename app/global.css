@@ -510,3 +510,8 @@ table {
   .hd-sq { animation: hd-pop 0.2s ease-out 1.7s backwards; }
   .hd-tag { animation: hd-fade 0.25s ease-out 1.55s backwards; }
 }
+
+/* Hint under the toggle appears after the landing animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .hd-hint { animation: hd-fade 0.4s ease-out 2.2s backwards; }
+}
