@@ -89,7 +89,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex justify-end gap-2">
         <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label="Previous recommendation" className={`${arrow} ${FOCUS}`}>
           <ArrowRight className="rotate-180" />
         </button>

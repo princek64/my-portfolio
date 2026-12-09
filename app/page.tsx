@@ -145,9 +145,8 @@ export default function Page() {
         </div>
       </div>
 
-
       {/* ── Selected work ────────────────────────────────────────────── */}
-      <section aria-labelledby="selected-work">
+      <section aria-labelledby="selected-work" className="mt-8">
         <SectionLabel id="selected-work">recent work</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {featured.map((project, index) => (
@@ -164,7 +163,7 @@ export default function Page() {
       </section>
 
 
-      <section aria-labelledby="playground">
+      <section aria-labelledby="playground" className="mt-20">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.
@@ -210,7 +209,7 @@ export default function Page() {
       </section>
 
 
-      <section aria-labelledby="kind-words">
+      <section aria-labelledby="kind-words" className="mt-20">
         <SectionLabel id="kind-words">what people say</SectionLabel>
         <TestimonialCarousel items={testimonials} />
       </section>
