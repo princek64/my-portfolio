@@ -218,7 +218,7 @@ export default function Page() {
       <div className="mb-4 mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800">
         <div className="prose prose-neutral dark:prose-invert text-[15px] leading-relaxed mb-8">
           <p>
-            When I'm not designing or coding, I'm usually throwing pottery, taking photos, tinkering with AI, watching anime or listening to Pink Floyd. I also lead a small volunteer team at{" "}
+            When I'm not designing or coding, I'm usually throwing pottery, taking photos, brewing coffee at home, watching anime or listening to Pink Floyd. I also lead a small volunteer team at{" "}
             <a
               href="https://www.scottishtecharmy.org/"
               target="_blank"
