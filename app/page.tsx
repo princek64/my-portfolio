@@ -57,12 +57,30 @@ export default function Page() {
 
         {/* The bio and buttons run the full width under the photo, so no space is left empty. */}
         <div className="sm:col-span-2 sm:row-start-2">
-          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
+          <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-[15px] leading-relaxed">
             <p>
-              I take a feature from the first user interview to shipped code: the research and usability tests, the
-              design system, and the frontend in React, Next.js and Vue, with accessibility built in from the start.
-              Seven years in frontend, plus an MA in Digital Media Design.
+              I take a feature from the first user interview to shipped code. Seven years in frontend, plus an MA in
+              Digital Media Design.
             </p>
+          </div>
+
+          {/* What I bring, in three short columns. */}
+          <ul className="mb-6 grid gap-x-6 gap-y-4 sm:grid-cols-3">
+            {[
+              { title: "User research", text: "Interviews and usability tests that shape what gets built." },
+              { title: "Design systems", text: "Tokens and components a team can reuse." },
+              { title: "Frontend", text: "React, Next.js and Vue, accessible from the start." },
+            ].map(({ title, text }) => (
+              <li key={title} className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                <span className="block font-display text-sm font-semibold tracking-[-0.01em] text-neutral-900 dark:text-white">
+                  {title}
+                </span>
+                <span className="mt-1 block text-sm leading-snug text-neutral-600 dark:text-neutral-400">{text}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
             <p>
               Looking for a product team in London that wants one person across all three. Currently building{" "}
               <a
