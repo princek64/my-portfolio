@@ -76,7 +76,6 @@ export const ThemeSwitch: React.FC = () => {
 
   return (
     <button
-      id="theme-toggle"
       type="button"
       aria-label={`Switch to ${currentTheme === "light" ? "dark" : "light"} mode`}
       onClick={toggleTheme}
