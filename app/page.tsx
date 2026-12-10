@@ -49,7 +49,7 @@ export default function Page() {
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <PixelDot />
-            <span>design engineer · open to roles and projects</span>
+            <span>Design engineer in London · Open to roles and projects</span>
           </div>
 
           <HeroHeadline />
@@ -59,8 +59,9 @@ export default function Page() {
         <div className="sm:col-span-2 sm:row-start-2">
           <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-[15px] leading-relaxed">
             <p>
-              I&apos;ve spent seven years building for the web, from tools teams use at work to apps people use every
-              day. I prototype in the browser early, so we can try ideas before deciding what to ship.
+              I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
+              behind the screens I was building. That&apos;s what drew me to product design. Now I get involved earlier: I
+              talk to users, find where they get stuck, and design and build a simpler way to do the task.
             </p>
           </div>
 
