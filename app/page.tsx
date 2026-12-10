@@ -97,12 +97,12 @@ export default function Page() {
           </div>
 
           <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a
-              href={socialLinks.email}
+            <Link
+              href="/work-with-me"
               className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
             >
               Get in touch
-            </a>
+            </Link>
             <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
               {[
                 { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
