@@ -26,7 +26,7 @@ export default function Page() {
   return (
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start sm:gap-8">
+      <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start sm:gap-x-8 sm:gap-y-0">
         <a
           href={socialLinks.linkedin}
           target="_blank"
@@ -53,8 +53,11 @@ export default function Page() {
           </div>
 
           <HeroHeadline />
+        </div>
 
-          <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
+        {/* The bio and buttons run the full width under the photo, so no space is left empty. */}
+        <div className="sm:col-span-2 sm:row-start-2">
+          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
             <p>
               I take a feature from the first user interview to shipped code: the research and usability tests, the
               design system, and the frontend in React, Next.js and Vue, with accessibility built in from the start.
