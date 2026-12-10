@@ -82,7 +82,7 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
             <p>
-              Currently building{" "}
+              I&apos;m building{" "}
               <a
                 href="https://www.londondesignguide.co.uk/"
                 target="_blank"
@@ -90,8 +90,8 @@ export default function Page() {
               >
                 London Design Guide
                 <span className="sr-only">(opens in a new tab)</span>
-              </a>
-              .
+              </a>{" "}
+              to help designers find events, communities and jobs across the city.
             </p>
           </div>
 
