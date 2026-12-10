@@ -9,9 +9,9 @@ import { featured } from "../components/showcase-data";
 import { bookingLink, metaData, socialLinks } from "../config";
 import { goodFit, services, steps, tools } from "./services";
 
-const title = "Freelance Design Engineer in London";
+const title = "Design Engineer in London";
 const description =
-  "Freelance design engineer in London. I design interfaces and build them in code: frontend development, design systems, prototyping, UX research and accessibility for startups and product teams.";
+  "Design engineer in London. I design interfaces and build them in code: frontend development, design systems, prototyping, UX research and accessibility for startups and product teams.";
 
 export const metadata: Metadata = {
   title: { absolute: `${title} | Prince Kukreja` },
@@ -66,7 +66,7 @@ function Actions() {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
-  name: "Prince Kukreja, freelance design engineer",
+  name: "Prince Kukreja, design engineer",
   url: `${metaData.baseUrl}/work-with-me`,
   image: `${metaData.baseUrl}/profile.png`,
   description,
@@ -100,10 +100,10 @@ export default function WorkWithMe() {
       {/* ── Top ─────────────────────────────────────────────────────── */}
       <div className="mt-2 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
         <PixelDot />
-        <span>open to new projects</span>
+        <span>open to roles and projects</span>
       </div>
       <h1 className="mb-6 mt-5 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
-        Freelance design engineer in London.
+        Design engineer in London.
       </h1>
       <div className="prose prose-neutral mb-8 text-[15px] leading-relaxed dark:prose-invert">
         <p>

@@ -6,10 +6,10 @@ export const metaData = {
   name: "princekukreja",
   ogImage: "/og",
   description:
-    "Design engineer in London. I design interfaces and build them in code: frontend, design systems, prototyping and UX research. Open to freelance projects and roles.",
+    "Design engineer in London. I design interfaces and build them in code: frontend, design systems, prototyping and UX research. Open to roles and projects.",
   keywords: [
     "design engineer London",
-    "freelance design engineer",
+    "design engineer for hire",
     "frontend developer London",
     "design systems",
     "UX research",

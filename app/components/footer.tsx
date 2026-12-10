@@ -62,7 +62,7 @@ export default function Footer() {
 
   const getInTouchSubtext = isAbout
     ? "i'm based in London and open to full-time roles. if you're building something where design and engineering need to speak the same language, let's talk."
-    : "open to full-time roles, freelance projects, and interesting problems. the best way to reach me is by email.";
+    : "open to full-time roles, projects, and interesting problems. the best way to reach me is by email.";
 
   return (
     <footer className="w-full mt-16 md:mt-24 border-t border-neutral-100 dark:border-neutral-800 pt-8">
