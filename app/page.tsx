@@ -59,17 +59,17 @@ export default function Page() {
         <div className="sm:col-span-2 sm:row-start-2">
           <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-[15px] leading-relaxed">
             <p>
-              I take a feature from the first user interview to shipped code. Seven years in frontend, plus an MA in
-              Digital Media Design.
+              I&apos;ve spent seven years building for the web, from tools teams use at work to apps people use every
+              day. I prototype in the browser early, so we can try ideas before deciding what to ship.
             </p>
           </div>
 
           {/* What I bring, in three short columns. */}
           <ul className="mb-6 grid gap-x-6 gap-y-4 sm:grid-cols-3">
             {[
-              { title: "User research", text: "Interviews and usability tests that shape what gets built." },
-              { title: "Design systems", text: "Tokens and components a team can reuse." },
-              { title: "Frontend", text: "React, Next.js and Vue, accessible from the start." },
+              { title: "Product design", text: "User interviews, prototypes and usability testing." },
+              { title: "Design systems", text: "Reusable components that work in Figma and in code." },
+              { title: "Frontend", text: "Accessible interfaces built with React, Next.js and Vue." },
             ].map(({ title, text }) => (
               <li key={title} className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
                 <span className="block font-display text-sm font-semibold tracking-[-0.01em] text-neutral-900 dark:text-white">
@@ -82,7 +82,7 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
             <p>
-              Looking for a product team in London that wants one person across all three. Currently building{" "}
+              Currently building{" "}
               <a
                 href="https://www.londondesignguide.co.uk/"
                 target="_blank"
