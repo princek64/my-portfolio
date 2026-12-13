@@ -43,13 +43,13 @@ body::after {
 :root {
   --sh-class: #2d5e9d;
   --sh-identifier: #354150;
-  --sh-sign: #8996a3;
+  --sh-sign: #66727e;
   --sh-string: #007f7a;
-  --sh-keyword: #e02518;
-  --sh-comment: #a19595;
+  --sh-keyword: #c41f13;
+  --sh-comment: #7a6e6e;
   --sh-jsxliterals: #6266d1;
-  --sh-property: #e25a1c;
-  --sh-entity: #e25a1c;
+  --sh-property: #b5440f;
+  --sh-entity: #b5440f;
 }
 
 /* Dark theme colors */
@@ -61,7 +61,7 @@ body::after {
   --sh-string: #0fa295;
   --sh-keyword: #f47067;
   --sh-comment: #a19595;
-  --sh-jsxliterals: #6266d1;
+  --sh-jsxliterals: #9a9df0;
   --sh-property: #e25a1c;
   --sh-entity: #e25a1c;
 }
@@ -218,6 +218,16 @@ html {
 
 .prose pre {
   @apply bg-[#F7F7F7] dark:bg-[#181818] rounded-lg overflow-x-auto;
+}
+.prose pre:focus-visible {
+  outline: 2px solid #47a3f3;
+  outline-offset: 2px;
+}
+
+/* Anything scrolled into view by keyboard focus or a #link stops below the
+   sticky nav instead of underneath it. */
+html {
+  scroll-padding-top: 6rem;
 }
 
 .prose code {

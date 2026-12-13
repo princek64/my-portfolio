@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSwitch } from "./theme-switch";
@@ -16,6 +16,8 @@ const navItems = {
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
   // The bar sticks to the top, but gets out of the way while you read: it
   // slides up when you scroll down and comes straight back when you scroll up.
   const [hidden, setHidden] = useState(false);
@@ -50,6 +52,36 @@ export function Navbar() {
     };
   }, []);
 
+  // While the phone menu is open, keep keyboard focus inside it (the menu
+  // button plus the menu's own links) instead of letting Tab wander onto the
+  // page hidden underneath, and let Escape close it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = [
+        menuButton.current,
+        ...Array.from(menuPanel.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []),
+      ].filter(Boolean) as HTMLElement[];
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && at <= 0) {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      } else if (!e.shiftKey && (at === -1 || at === items.length - 1)) {
+        e.preventDefault();
+        items[0].focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   // Prevent body scroll when menu is open
   useEffect(() => {
     if (menuOpen) {
@@ -64,6 +96,8 @@ export function Navbar() {
 
   return (
     <nav
+      // Keyboard focus landing in the bar brings it back if it had slid away.
+      onFocusCapture={() => setHidden(false)}
       className={`sticky top-0 z-40 lg:mb-16 mb-12 py-5 -mx-6 px-6 sm:-mx-4 sm:px-4 md:mx-0 md:px-0 transition-[transform,background-color] duration-300 motion-reduce:transition-none ${
         hidden && !menuOpen ? "-translate-y-[calc(100%+1px)]" : "translate-y-0"
       } ${
@@ -81,6 +115,7 @@ export function Navbar() {
 
           {/* Hamburger button — mobile only */}
           <button
+            ref={menuButton}
             className="hamburger-btn md:hidden"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -125,6 +160,7 @@ export function Navbar() {
 
       {/* Mobile overlay menu */}
       <div
+        ref={menuPanel}
         className={`mobile-menu-overlay md:hidden ${menuOpen ? "open" : ""}`}
         aria-hidden={!menuOpen}
       >

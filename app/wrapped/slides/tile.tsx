@@ -13,6 +13,8 @@ type FrameProps = SlideProps & {
   line: LineTag;
   seed: number;
   children: ReactNode;
+  /** The slide holds links: present it as a labelled group, not an image, so they can be reached. */
+  interactive?: boolean;
 };
 
 const GROUT = "#B9AE95";
@@ -33,12 +35,13 @@ const grid = (colour: string) =>
   `linear-gradient(90deg, ${colour} 2px, transparent 2px), linear-gradient(${colour} 2px, transparent 2px)`;
 
 /** Every slide: a tiled platform wall, a line-coloured name band, and the platform edge below. */
-export function TileFrame({ label, band, line, seed, owner, page, pages, children }: FrameProps) {
+export function TileFrame({ label, band, line, seed, owner, page, pages, children, interactive = false }: FrameProps) {
   const tiles = useMemo(() => wallTiles(seed), [seed]);
   const filter = `wrap-glaze-${page}`;
   return (
     <div
-      role="img"
+      role={interactive ? "group" : "img"}
+      aria-roledescription={interactive ? "slide" : undefined}
       aria-label={label}
       className="wrap-slide"
       style={{

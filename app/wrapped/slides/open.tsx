@@ -34,15 +34,18 @@ export function Cover({ data, ...frame }: P) {
         showing up.
       </h1>
       <p className="wrap-set" style={note({ top: 412, fontSize: 20, animationDelay: "350ms" })}>{`${data.total} events across London, counted.`}</p>
-      <button
-        type="button"
+      {/* Looks like a button for mouse and touch (the viewer catches the click
+          through data-wrap-next). Keyboard and screen reader users get the
+          viewer's own Next slide button, so this stays out of their way. */}
+      <span
         data-wrap-next=""
+        aria-hidden="true"
         className="wrap-set"
         style={{ cursor: "pointer", border: 0, font: "inherit", position: "absolute", left: 36, top: 468, display: "inline-flex", alignItems: "center", gap: 14, background: T.navy, color: T.cream, borderRadius: 5, padding: "11px 18px 9px", boxShadow: "inset 0 0 0 3px #1E3A8A, inset 0 0 0 4.5px #F8F6F0, 0 3px 0 rgba(0,0,0,0.25)", fontWeight: 700, fontSize: 18, letterSpacing: "0.06em", textTransform: "uppercase", animationDelay: "500ms" }}
       >
         Touch in to start
         <Arrow />
-      </button>
+      </span>
     </TileFrame>
   );
 }

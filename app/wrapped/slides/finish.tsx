@@ -72,7 +72,7 @@ export function Built({ data, ...frame }: P) {
   const span = Math.max(0, names.length - 1) * row;
   const linkStyle: React.CSSProperties = { color: "inherit", textDecoration: "underline", textDecorationThickness: 2, textUnderlineOffset: 4 };
   return (
-    <TileFrame {...frame} label={`What it all built: ${names.join(", ")}.`} band={{ text: "BUILT", colour: LINE.bakerloo, grout: "#6F3E03" }} line={{ name: "BAKERLOO", colour: LINE.bakerloo }} seed={29}>
+    <TileFrame {...frame} label={`What it all built: ${names.join(", ")}.`} band={{ text: "BUILT", colour: LINE.bakerloo, grout: "#6F3E03" }} line={{ name: "BAKERLOO", colour: LINE.bakerloo }} seed={29} interactive>
       <Plate className="" style={{ left: 36, right: 36, top: 150, overflow: "hidden", color: "#1a1a1a" }}>
         <div style={{ background: LINE.bakerloo, color: "#ffffff", margin: "7.5px 7.5px 0", padding: "9px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontFamily: F.hammer, fontSize: 18, letterSpacing: "0.02em" }}>What it all built.</span>
@@ -119,7 +119,7 @@ const ALL_LINES = [LINE.central, LINE.overground, LINE.victoria, LINE.elizabeth,
 
 export function End({ data: _data, ...frame }: P) {
   return (
-    <TileFrame {...frame} label="End of the line. Thanks for riding along. See you in 2027. Find your next event at londondesignguide.co.uk." band={{ text: "TERMINUS", stripe: ALL_LINES }} line={{ name: "ALL LINES", colour: T.black }} seed={31}>
+    <TileFrame {...frame} label="End of the line. Thanks for riding along. See you in 2027. Find your next event at londondesignguide.co.uk." band={{ text: "TERMINUS", stripe: ALL_LINES }} line={{ name: "ALL LINES", colour: T.black }} seed={31} interactive>
       <div aria-hidden="true" className="wrap-board-on" style={{ position: "absolute", left: 30, right: 30, top: 150, background: "#050505", border: "2px solid #2c2c2c", borderRadius: 10, boxShadow: "inset 0 0 0 6px #0b0b0b, 0 3px 0 rgba(0,0,0,0.25), 0 14px 24px -14px rgba(0,0,0,0.6)", padding: "14px 18px", display: "flex", flexDirection: "column", gap: 9, fontFamily: F.dots, fontWeight: 900, color: "#FFB31A", textShadow: "0 0 9px rgba(255,179,26,0.5)" }}>
         <div style={{ fontSize: 22, lineHeight: 1 }}>THIS TRAIN TERMINATES AT 2027</div>
         <div className="wrap-blink" style={{ fontSize: 22, lineHeight: 1 }}>ALL CHANGE · ALL CHANGE</div>

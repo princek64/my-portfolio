@@ -48,6 +48,11 @@ function Code({ children, ...props }) {
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
 }
 
+// A code block can scroll sideways, so keyboard users need to be able to reach it.
+function Pre(props) {
+  return <pre tabIndex={0} {...props} />;
+}
+
 function Table({ data }) {
   let headers = data.headers.map((header, index) => (
     <th key={index}>{header}</th>
@@ -93,9 +98,19 @@ function slugify(str) {
     .replace(/\-\-+/g, "-");
 }
 
+// The plain text of a heading, even when it holds code or formatting, so the
+// id and #link come from its words (they used to become "object-object").
+function textOf(node) {
+  if (node == null || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (node.props) return textOf(node.props.children);
+  return "";
+}
+
 function createHeading(level) {
   const Heading = ({ children }) => {
-    let slug = slugify(children);
+    let slug = slugify(textOf(children));
     return React.createElement(
       `h${level}`,
       { id: slug },
@@ -135,6 +150,7 @@ let components = {
   Caption: CaptionComponent,
   YouTube: YouTubeComponent,
   code: Code,
+  pre: Pre,
   Table,
   del: Strikethrough,
   Callout,

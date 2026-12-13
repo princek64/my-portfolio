@@ -144,7 +144,7 @@ export function Viewer({ slides, name, fonts }: Props) {
 
       {/* Every slide at rest, off screen, for the downloads. */}
       <StaticContext.Provider value={true}>
-        <div aria-hidden="true" className="wrap-static" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
+        <div aria-hidden="true" ref={(el) => el?.setAttribute("inert", "")} className="wrap-static" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
           {slides.map((s, i) => (
             <div key={`${s.id}-export`} ref={(el) => {
                 exportRefs.current[i] = el;

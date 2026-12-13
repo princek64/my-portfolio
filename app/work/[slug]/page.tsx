@@ -115,18 +115,21 @@ export default function WorkDetail({
               )}
             </div>
 
-            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-neutral-200 pt-5 text-sm dark:border-neutral-800 sm:mt-0 sm:grid-cols-1 sm:gap-y-3.5 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
+            <div className="mt-6 border-t border-neutral-200 pt-5 text-sm dark:border-neutral-800 sm:mt-0 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-1 sm:gap-y-3.5">
               {facts.map(({ label, value }) => (
                 <div key={label}>
-                  <dt className="font-mono text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-500">
+                  <dt className="font-mono text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                     {label}
                   </dt>
                   <dd className="mt-0.5 text-neutral-800 dark:text-neutral-200">{value}</dd>
                 </div>
               ))}
 
+            </dl>
+
               {metadata.url && (
-                <div className="col-span-2 sm:col-span-1">
+                <div className="mt-4 sm:mt-3.5">
                   <a
                     href={metadata.url}
                     target="_blank"
@@ -139,7 +142,7 @@ export default function WorkDetail({
                   </a>
                 </div>
               )}
-            </dl>
+            </div>
           </div>
         );
       })()}
