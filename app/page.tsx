@@ -31,17 +31,30 @@ export default function Page() {
           href={socialLinks.linkedin}
           target="_blank"
           rel="noopener"
-          className="mb-10 block sm:col-start-2 sm:row-start-1 sm:mb-0"
+          className="group/photo mb-10 block rounded-full sm:col-start-2 sm:row-start-1 sm:mb-0 [&:focus-visible_img+img]:opacity-100"
         >
-          <Image
-            src="/profile.png"
-            alt="Profile photo"
-            className="mx-auto block rounded-full bg-gray-100 transition-opacity duration-200 hover:opacity-90"
-            unoptimized
-            width={160}
-            height={160}
-            priority
-          />
+          {/* Hover (or keyboard focus) and the photo becomes my cat: same circle, same
+              dark backdrop, same black and white, so it reads as one portrait swapping. */}
+          <span className="group relative mx-auto block size-40">
+            <Image
+              src="/profile.png"
+              alt="Prince Kukreja"
+              className="block rounded-full bg-gray-100"
+              unoptimized
+              width={160}
+              height={160}
+              priority
+            />
+            <Image
+              src="/profile-cat.jpg"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 block rounded-full opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:transition-none"
+              unoptimized
+              width={160}
+              height={160}
+            />
+          </span>
           <span className="sr-only">(opens in a new tab)</span>
         </a>
 
