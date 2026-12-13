@@ -23,33 +23,46 @@ Community Christmas helps people who'd otherwise spend Christmas Day alone find 
 
 Churches, councils, cafés and community groups all put on Christmas Day events, but they're scattered across noticeboards, newsletters and Facebook groups. Marmalade Trust wanted one place for all of them, run by a small team that already kept events in a Google Sheet.
 
-## What I made
+The brief was a map and a submission form. Working through it with the team showed the real job was wider: the charity also answers a phone line, and the people most likely to be alone at Christmas are the least likely to be comfortable online.
+
+## One product, three audiences
 
 - **Visitors** type a postcode or town and get nearby events as a list, with a map one tap away.
 - **Hosts** fill in a short form. No account, and a private link to change the event later.
 - **Staff** get a portal. Nothing goes live until they approve it, and it opens on what needs doing.
 
-<CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview on Christmas Day, showing how many events are on now, still to come and finished, with the events listed" caption="On Christmas Day the staff portal shows what's on now (sample events)" width={2880} height={1800} plain />
+## The thing that wasn't in the brief
 
-## Designing for older eyes
+Marmalade Trust's phone line is how a lot of people actually find an event. Someone rings, a staff member looks something up and reads it out. That was happening in a spreadsheet.
 
-The person reading might be 80, on an old phone, without their glasses.
-
-- The facts that decide whether someone goes (when, where, cost, step-free access) are large, bold and dark. Grey is only for things you can skip.
-
-## Beyond the brief
-
-The brief was a map and a form. Talking to the team showed the work was bigger:
-
-- **A way forward when nothing's nearby.** When a search finds nothing, the page leads with the charity's phone number and a "Let us know" button, then a game. "Let us know" records the area only, nothing about the person.
-- **A caller search for the phone line.** Staff type where a caller lives, tick the events to read out and copy a ready-written text with times, cost and access.
-- **Knowing where hosts are needed.** Those "Let us know" taps become an Areas list, so staff can see where people are looking and where events now exist.
+So I built a caller search. Staff type where the caller lives, tick the events worth reading out, and copy a ready-written message with times, cost, booking and step-free access already in it. It's the same data as the public site, laid out for someone talking on the phone rather than someone browsing.
 
 <CaseStudyImage src="/work/community-christmas-map/web-caller-search.png" alt="The caller search page: events near a postcode with their time, cost, booking and access, and a ready-written text for the caller" caption="Staff on a call pick the events to read out, then copy a text to send (sample events)" width={2880} height={1800} plain />
 
+<CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview on Christmas Day, showing how many events are on now, still to come and finished, with the events listed" caption="On Christmas Day the staff portal opens on what's on now (sample events)" width={2880} height={1800} plain />
+
+## Clarity over density
+
+Passing WCAG AA wasn't the bar. The site is used on a phone, often in poor light, often by someone who isn't confident online. That set the visual system, and it's written down as rules the code enforces rather than taste anyone can drift from.
+
+- **Hierarchy follows the decision.** The facts that decide whether someone goes (when, where, cost, booking, step-free access) are navy and semibold at 12.6:1 contrast. Secondary text is a single grey at 5.3:1. A fact reads as a quiet label and a strong answer, "Time" then **12 noon to 2 pm**, never the other way round.
+- **No small grey text.** Body copy is 16px, the smallest text is 14px, and 12px only ever appears in bold navy or white. A lint rule fails the build if grey and the smallest size are used together.
+- **Every control has a visible edge** of at least 3:1 against its background, so a card or a button still reads as tappable on a dim screen. Pale borders are for dividers only.
+- **Touch targets are 44px minimum**, 48px for primary actions, with 16px labels. That includes the map's zoom and close buttons, which libraries ship far smaller.
+- **One filled button per screen.** A design review found navy was doing too many jobs at once, so navy filled now means "this is the action". Everything else is outlined.
+- **Nothing is hidden behind hover**, because a lot of visitors never hover.
+- **Sizing is in rem, not pixels**, so the whole layout grows when someone has turned their device text size up.
+- The pale green brand accent sits at 2.7:1, so it is never used for text. It earns its place as borders, focus rings and selected states.
+
+## When there's nothing nearby
+
+The hardest screen isn't the results page, it's the empty one. A search that finds nothing is the moment someone is most likely to give up.
+
+It leads with the charity's phone number, then a "Let us know" button that records the area only and nothing about the person. Those taps become an Areas list in the staff portal, so the charity can see where people are looking and go and recruit hosts there. A failed search turns into the charity's own demand data.
+
 ## A bit of Christmas
 
-The site is for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box. When nothing's nearby there's a Christmas game, with a new one each week.
+The site exists for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box. The empty state carries a small Christmas game, swapped each week, so the page that has nothing to offer still gives something.
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
@@ -57,14 +70,14 @@ The site is for one day of the year, so it should feel like it. On Christmas Eve
   <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game" width={802} height={1626} plain />
 </div>
 
-## Since launch
+## What happened
 
-So far 50+ events are live. Hundreds of people visit each week. Two things changed after launch:
+50+ events are live and hundreds of people visit each week. The charity now runs submissions, approvals and the phone line from one place instead of three, and it can see which parts of the country are asking for events that don't exist yet.
 
-- Many visitors were on computers, where a "Call" button does nothing, so phone numbers can now be copied as well as called.
-- On a weak signal, part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles.
+Two things changed after launch, both from watching real use:
 
-The next step is moving the events from the Google Sheet into the charity's HubSpot, so staff can run everything from one place.
+- Many visitors were on computers, where a "Call" button does nothing. Phone numbers can now be copied as well as called.
+- On a weak signal part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles.
 
 ## Client feedback
 
@@ -75,27 +88,43 @@ The finished website is far better than we originally envisaged.
 </CaseTab>
 <CaseTab label="Code" icon="code">
 
-## How it's built
+## One app, three audiences
 
-- One Next.js app (App Router, React 19, strict TypeScript) for three audiences: visitors, hosts and staff.
-- Events live in a Google Sheet that Marmalade Trust owns, read through a small Apps Script API.
-- Forms use server actions and Zod.
+Next.js App Router, React 19, strict TypeScript. Visitors, hosts and staff are pages in the same app, sharing one data shape and one component kit.
 
-## Structure
+## The spreadsheet is the database
 
-- Colours, radii and breakpoints are tokens in one stylesheet, with no hard-coded colours in components. A test fails if the share image colours drift from them.
-- The code is documented for the next developer: how the app works end to end, a file map, the rules that mustn't break, and a UI guide.
+Marmalade Trust already kept events in a Google Sheet, and their team knows spreadsheets. Moving that into a database would have taken the data out of their hands and made me the only person who could touch it.
 
-## Accessibility
+So the sheet stays, and an Apps Script inside it becomes a small JSON API: read approved public rows, write behind a token. The charity keeps editing the way it always has, and the site reads from it.
 
-- Large readable text, one obvious action, and nothing hidden behind hover.
-- Colours are checked for contrast. The pale green accent is never used for text.
-- Automated WCAG 2.2 AA scans (axe) run on every main page.
+The cost is that the Apps Script can take several seconds. So visitors never wait for it. They get a cached copy immediately while a fresh one loads behind them.
+
+It also means the app has to run without it. A local JSON file seeded with 52 sample events backs the whole thing, so development, previews and the entire test suite need no Google account.
+
+## It works without signal
+
+This is a site someone might open standing in the street on Christmas Day. So it keeps working when the network doesn't.
+
+A service worker saves the pages already opened, the events list, place lookups and the map pieces already seen. With no signal, a typed town is still matched against saved events. The saved copy is also used when a page takes more than four seconds, not just when the network fails outright.
+
+The map has two implementations: a vector map, and a lighter backup that can stand in. The home page fetches the backup's code ahead of time so it is ready, and only preloads the heavier vector map once the page is idle, and never on a slow or data-saving connection.
+
+Map tiles are never fetched ahead of use, per OpenStreetMap's rules.
+
+## Privacy by construction
+
+Nothing private can reach the browser by accident, because it's filtered twice. The Apps Script sends only approved rows and public columns. The server normalises and filters again. Contact names, internal notes, capacity and token hashes never cross either boundary, and tests assert it at both.
+
+## The design system is enforced, not documented
+
+The rules in the design tab are code, not a PDF. Colours, radii and breakpoints are tokens in one stylesheet with no hard-coded values left in components. ESLint blocks grey small text, bare browser checkboxes and hand-built close buttons. A unit test fails if the share image's colours drift from the tokens. The end-to-end suite checks that icons sit level with their labels on every button and link, and fails if a map library's own controls ever appear.
 
 ## Tests
 
-- 690 unit tests (Vitest) cover sheet parsing, privacy, forms, approvals and filters.
+- 690 unit tests (Vitest) cover sheet parsing, privacy filtering, forms, approvals and search.
 - About 200 browser tests (Playwright) walk every journey for visitors, hosts and staff, including a lost connection.
+- Automated WCAG 2.2 AA scans (axe) run on every main page.
 - Everything runs on every pull request, and nothing merges while it's red.
 
 </CaseTab>
