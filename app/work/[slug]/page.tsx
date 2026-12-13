@@ -89,7 +89,7 @@ export default function WorkDetail({
         ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
         return (
-          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 mb-10 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(140px,auto)] sm:gap-x-10">
+          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-5 sm:p-6 mb-10 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(140px,auto)] sm:gap-x-10">
             <div className="min-w-0">
               <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
                 {metadata.title}
@@ -115,17 +115,21 @@ export default function WorkDetail({
               )}
             </div>
 
-            <div className="mt-6 border-t border-neutral-200 pt-5 text-sm dark:border-neutral-800 sm:mt-0 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-1 sm:gap-y-3.5">
+            <div className="mt-5 text-sm sm:mt-0 sm:border-l sm:border-neutral-200 sm:pl-10 sm:dark:border-neutral-800">
+            {/* Phones: one row per fact, label left and value right, with hairlines
+                between. From sm up: label above value in the side column. */}
+            <dl className="border-t border-neutral-200 dark:border-neutral-800 sm:grid sm:gap-y-3.5 sm:border-t-0">
               {facts.map(({ label, value }) => (
-                <div key={label}>
-                  <dt className="font-mono text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                <div
+                  key={label}
+                  className="flex items-baseline justify-between gap-4 border-b border-neutral-200 py-2.5 dark:border-neutral-800 sm:block sm:border-b-0 sm:py-0"
+                >
+                  <dt className="shrink-0 font-mono text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                     {label}
                   </dt>
-                  <dd className="mt-0.5 text-neutral-800 dark:text-neutral-200">{value}</dd>
+                  <dd className="min-w-0 text-right text-neutral-800 dark:text-neutral-200 sm:mt-0.5 sm:text-left">{value}</dd>
                 </div>
               ))}
-
             </dl>
 
               {metadata.url && (
