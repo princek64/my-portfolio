@@ -518,3 +518,60 @@ table {
   .hd-flash { animation: hd-flash 1s ease-out; border-radius: 2px; }
   .hd-tag { animation: hd-fade 0.25s ease-out 1.55s backwards; }
 }
+
+/* ─── Profile photo: a cat spreads in from where the pointer entered ────────
+   The circle itself is animated from profile-photo.tsx (it has to start at the
+   pointer, which a CSS transition can't do). Here: the cat zooms gently into
+   place as it's revealed, and my photo dims and softens underneath. Leaving
+   runs in reverse, faster. */
+.pp {
+  --pp-in: cubic-bezier(0.5, 0, 0.15, 1);
+  --pp-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --pp-out: cubic-bezier(0.33, 1, 0.68, 1);
+  position: relative;
+  display: block;
+  width: 10rem;
+  height: 10rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #050505;
+  isolation: isolate;
+}
+.pp img { display: block; width: 100%; height: 100%; }
+/* My photo grows a touch as it dims, so its edge never shows inside the circle. */
+.pp-me {
+  transition: transform 650ms var(--pp-out), filter 650ms var(--pp-out);
+}
+.pp[data-on="true"] .pp-me {
+  transform: scale(1.06);
+  filter: brightness(0.4) blur(1.5px);
+  transition: transform 1000ms var(--pp-settle), filter 900ms var(--pp-in);
+}
+.pp-cat {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(0% at 50% 50%);
+}
+.pp-cat img {
+  transform: scale(1.18);
+  transition: transform 650ms var(--pp-out);
+}
+.pp[data-on="true"] .pp-cat img {
+  transform: scale(1);
+  transition: transform 1200ms var(--pp-settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-me, .pp[data-on="true"] .pp-me { transform: none; filter: none; transition: none; }
+  .pp-cat { clip-path: none; opacity: 0; transition: opacity 160ms ease; }
+  .pp[data-on="true"] .pp-cat { opacity: 1; }
+  .pp-cat img, .pp[data-on="true"] .pp-cat img { transform: none; transition: none; }
+}
+
+/* ─── Theme switch: the new theme spreads out from the button ───────────────
+   Uses the View Transitions API; browsers without it just switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

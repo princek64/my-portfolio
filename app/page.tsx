@@ -6,6 +6,7 @@ import { featured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
 import { PixelDot, SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
+import { ProfilePhoto } from "./components/profile-photo";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { testimonials } from "./components/testimonials-data";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
@@ -27,36 +28,11 @@ export default function Page() {
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start sm:gap-x-8 sm:gap-y-0">
-        <a
+        {/* Hover and one of my cats spreads in from where the pointer entered. */}
+        <ProfilePhoto
           href={socialLinks.linkedin}
-          target="_blank"
-          rel="noopener"
-          className="group/photo mb-10 block rounded-full sm:col-start-2 sm:row-start-1 sm:mb-0 [&:focus-visible_img+img]:opacity-100"
-        >
-          {/* Hover (or keyboard focus) and the photo becomes my cat: same circle, same
-              dark backdrop, same black and white, so it reads as one portrait swapping. */}
-          <span className="group relative mx-auto block size-40">
-            <Image
-              src="/profile.png"
-              alt="Prince Kukreja"
-              className="block rounded-full bg-gray-100"
-              unoptimized
-              width={160}
-              height={160}
-              priority
-            />
-            <Image
-              src="/profile-cat.jpg"
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 block rounded-full opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 motion-reduce:transition-none"
-              unoptimized
-              width={160}
-              height={160}
-            />
-          </span>
-          <span className="sr-only">(opens in a new tab)</span>
-        </a>
+          className="mb-10 sm:col-start-2 sm:row-start-1 sm:mb-0"
+        />
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
@@ -97,7 +73,7 @@ export default function Page() {
 
           <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
             <p>
-              I&apos;m building{" "}
+              Currently building{" "}
               <a
                 href="https://www.londondesignguide.co.uk/"
                 target="_blank"
