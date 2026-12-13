@@ -43,16 +43,14 @@ So I built a caller search. Staff type where the caller lives, tick the events w
 
 ## Clarity over density
 
-Passing WCAG AA wasn't the bar. The site is used on a phone, often in poor light, often by someone who isn't confident online. That set the visual system, and it's written down as rules the code enforces rather than taste anyone can drift from.
+Passing WCAG AA wasn't the bar. People read this on a phone, outdoors, in December, working out whether to go somewhere on their own. Legibility had to beat density on every screen.
 
-- **Hierarchy follows the decision.** The facts that decide whether someone goes (when, where, cost, booking, step-free access) are navy and semibold at 12.6:1 contrast. Secondary text is a single grey at 5.3:1. A fact reads as a quiet label and a strong answer, "Time" then **12 noon to 2 pm**, never the other way round.
-- **No small grey text.** Body copy is 16px, the smallest text is 14px, and 12px only ever appears in bold navy or white. A lint rule fails the build if grey and the smallest size are used together.
-- **Every control has a visible edge** of at least 3:1 against its background, so a card or a button still reads as tappable on a dim screen. Pale borders are for dividers only.
-- **Touch targets are 44px minimum**, 48px for primary actions, with 16px labels. That includes the map's zoom and close buttons, which libraries ship far smaller.
-- **One filled button per screen.** A design review found navy was doing too many jobs at once, so navy filled now means "this is the action". Everything else is outlined.
-- **Nothing is hidden behind hover**, because a lot of visitors never hover.
-- **Sizing is in rem, not pixels**, so the whole layout grows when someone has turned their device text size up.
-- The pale green brand accent sits at 2.7:1, so it is never used for text. It earns its place as borders, focus rings and selected states.
+- **Hierarchy follows the decision.** The facts that decide whether someone goes (when, where, cost, step-free access) are the boldest, darkest thing on the card. Grey is only ever for what you can skip.
+- **Touch targets are 44px minimum.** Including the map's zoom and close buttons, which every map library ships far smaller.
+- **One filled button per screen**, so "press this" means something.
+- **Nothing is hidden behind hover.**
+
+None of that is a style guide anyone has to remember. The rules are tokens, lint rules and tests, and the build fails when a screen breaks one. More on that in the code tab.
 
 ## When there's nothing nearby
 
@@ -60,9 +58,15 @@ The hardest screen isn't the results page, it's the empty one. A search that fin
 
 It leads with the charity's phone number, then a "Let us know" button that records the area only and nothing about the person. Those taps become an Areas list in the staff portal, so the charity can see where people are looking and go and recruit hosts there. A failed search turns into the charity's own demand data.
 
+Under all that sits a small Christmas game, a new one each week, so the page with nothing to offer still gives something back.
+
 ## A bit of Christmas
 
-The site exists for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box. The empty state carries a small Christmas game, swapped each week, so the page that has nothing to offer still gives something.
+The site exists for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box.
+
+The Marmalade Trust logo joins in. Hover the orange slice and it puts on a costume, a different one each time. Try it:
+
+<MarmaladeLogo />
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
@@ -73,11 +77,6 @@ The site exists for one day of the year, so it should feel like it. On Christmas
 ## What happened
 
 50+ events are live and hundreds of people visit each week. The charity now runs submissions, approvals and the phone line from one place instead of three, and it can see which parts of the country are asking for events that don't exist yet.
-
-Two things changed after launch, both from watching real use:
-
-- Many visitors were on computers, where a "Call" button does nothing. Phone numbers can now be copied as well as called.
-- On a weak signal part of the map could fail and take the pins with it. I rebuilt it so the pins always show, and nearby pins join into numbered bubbles.
 
 ## Client feedback
 

@@ -9,52 +9,101 @@ interface LiveSiteProps {
   caption?: string;
 }
 
-/** A real iPhone's screen (iPhone 15 / 16), in CSS pixels. */
-const SCREEN = { width: 393, height: 852 };
-/** The phone's widest, and its bezel. Screen fits inside: 360 - 2 × 8. */
-const PHONE_MAX = 360;
-const BEZEL = 8;
-const DEFAULT_SCALE = (PHONE_MAX - 2 * BEZEL) / SCREEN.width;
+/**
+ * The frame matches the reader's own device: a phone on a phone, a tablet on a
+ * tablet, a browser window on a computer. The site runs at that device's real
+ * size and the whole thing is scaled down to fit the column, so it lays out
+ * exactly as it would there.
+ */
+const DEVICES = {
+  phone: { width: 393, height: 852, max: 360, bezel: 8, outer: "3rem", inner: "2.5rem" },
+  tablet: { width: 834, height: 1112, max: 520, bezel: 14, outer: "2.25rem", inner: "1.25rem" },
+  desktop: { width: 1024, height: 720, max: 880, bezel: 0, outer: "0.9rem", inner: "0" },
+} as const;
+
+type DeviceName = keyof typeof DEVICES;
+
+function deviceForWidth(width: number): DeviceName {
+  if (width >= 1024) return "desktop";
+  if (width >= 640) return "tablet";
+  return "phone";
+}
 
 /**
- * A working copy of a live site inside a phone, so readers can try it in the
- * case study. The site runs at a real iPhone's size and the whole screen is
- * scaled down to fit, so it lays out exactly as on a phone. The site must
- * allow this one to frame it (CSP frame-ancestors).
+ * A working copy of a live site, so readers can try it in the case study.
+ * The site must allow this one to frame it (CSP frame-ancestors).
  * Props are plain strings: MDX here drops {expressions}.
  */
 export function LiveSite({ src, title, caption }: LiveSiteProps) {
   const screen = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(DEFAULT_SCALE);
+  const [name, setName] = useState<DeviceName | null>(null);
+  const [scale, setScale] = useState(1);
 
+  // Pick the frame from the reader's own viewport, and follow a resize.
+  useEffect(() => {
+    const pick = () => setName(deviceForWidth(window.innerWidth));
+    pick();
+    window.addEventListener("resize", pick);
+    return () => window.removeEventListener("resize", pick);
+  }, []);
+
+  // Scale the screen to whatever width the frame ended up with.
   useEffect(() => {
     const element = screen.current;
-    if (!element) return;
-    const fit = () => setScale(element.clientWidth / SCREEN.width);
+    if (!element || !name) return;
+    const fit = () => setScale(element.clientWidth / DEVICES[name].width);
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [name]);
+
+  const device = name ? DEVICES[name] : DEVICES.phone;
+  const isDesktop = name === "desktop";
 
   return (
     <figure className="my-8 flex flex-col items-center">
       <div
-        className="w-full rounded-[3rem] bg-[#1b1d20] shadow-[inset_0_0_0_2px_#3a3d42]"
-        style={{ maxWidth: PHONE_MAX, padding: BEZEL }}
+        className={
+          isDesktop
+            ? "w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:border-neutral-700 dark:bg-neutral-800"
+            : "w-full bg-[#1b1d20] shadow-[inset_0_0_0_2px_#3a3d42]"
+        }
+        style={{
+          maxWidth: device.max,
+          padding: isDesktop ? 0 : device.bezel,
+          borderRadius: device.outer,
+          // Hidden until the device is known, so no frame flashes the wrong shape.
+          visibility: name ? "visible" : "hidden",
+        }}
       >
+        {isDesktop && (
+          <div className="flex items-center gap-2 px-3 py-2.5">
+            <span className="flex gap-1.5" aria-hidden="true">
+              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+            </span>
+            <span className="mx-auto max-w-[60%] truncate rounded-md bg-white px-3 py-1 font-mono text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+              {src.replace(/^https?:\/\//, "")}
+            </span>
+          </div>
+        )}
         <div
           ref={screen}
-          className="relative w-full overflow-hidden rounded-[2.5rem] bg-white"
-          style={{ aspectRatio: `${SCREEN.width} / ${SCREEN.height}` }}
+          className="relative w-full overflow-hidden bg-white"
+          style={{
+            aspectRatio: `${device.width} / ${device.height}`,
+            borderRadius: device.inner,
+          }}
         >
           <iframe
             src={src}
             title={title}
             className="absolute left-0 top-0 block border-0"
             style={{
-              width: SCREEN.width,
-              height: SCREEN.height,
+              width: device.width,
+              height: device.height,
               transform: `scale(${scale})`,
               transformOrigin: "top left",
             }}

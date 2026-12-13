@@ -13,6 +13,7 @@ import { PhoneFrame } from "./phone-frame";
 import { LiveSite } from "./live-site";
 import { Finding } from "./finding";
 import { CaseTabs, CaseTab } from "./case-tabs";
+import MarmaladeLogo from "../playground/marmalade/MarmaladeLogo";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import "katex/dist/katex.min.css";
@@ -128,6 +129,7 @@ let components = {
   Finding,
   CaseTabs,
   CaseTab,
+  MarmaladeLogo,
   a: CustomLink,
   StaticTweet: TweetComponent,
   Caption: CaptionComponent,
