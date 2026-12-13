@@ -77,78 +77,72 @@ export default function WorkDetail({
         />
       )}
 
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 mb-10">
-        <div className="flex items-start justify-between gap-4 mb-2">
-          <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
-            {metadata.title}
-          </h1>
-          <span className="text-neutral-500 dark:text-neutral-400 tabular-nums text-sm shrink-0 mt-0.5">
-            {metadata.year}
-          </span>
-        </div>
+      {(() => {
+        // The facts go in a column on the right, so the card uses its full width.
+        const facts: { label: string; value: React.ReactNode }[] = [
+          metadata.role && { label: "Role", value: metadata.role },
+          (metadata as any).company && { label: "Client", value: (metadata as any).company },
+          (metadata as any).team && { label: "Team", value: (metadata as any).team },
+          (metadata as any).duration && { label: "When", value: (metadata as any).duration },
+          metadata.year && { label: "Year", value: metadata.year },
+          metadata.status && { label: "Status", value: metadata.status },
+        ].filter(Boolean) as { label: string; value: React.ReactNode }[];
 
-        {(() => {
-          const metaParts = [
-            metadata.role,
-            (metadata as any).company,
-            (metadata as any).duration,
-            (metadata as any).team,
-          ].filter(Boolean);
+        return (
+          <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-6 mb-10 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(140px,auto)] sm:gap-x-10">
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
+                {metadata.title}
+              </h1>
 
-          if (metaParts.length === 0 && !metadata.status) return null;
-
-          return (
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-              {metaParts.map((part, i) => (
-                <React.Fragment key={i}>
-                  {i > 0 && (
-                    <span className="mx-2 text-neutral-300 dark:text-neutral-700">·</span>
-                  )}
-                  {part}
-                </React.Fragment>
-              ))}
-              {metadata.status && (
-                <>
-                  {metaParts.length > 0 && (
-                    <span className="mx-2 text-neutral-300 dark:text-neutral-700">·</span>
-                  )}
-                  <span className="text-neutral-600 dark:text-neutral-300">
-                    {metadata.status}
-                  </span>
-                </>
+              {metadata.description && (
+                <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  {metadata.description}
+                </p>
               )}
-            </p>
-          );
-        })()}
 
-        {metadata.url && (
-          <div className="mb-4">
-            <a
-              href={metadata.url}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
-            >
-              <span>{fallback.linkLabel || "Live site"}</span>
-              <ArrowUpRight />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </div>
-        )}
+              {allTags.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {allTags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
 
-        {allTags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {allTags.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
-              >
-                {tag}
-              </span>
-            ))}
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-neutral-200 pt-5 text-sm dark:border-neutral-800 sm:mt-0 sm:grid-cols-1 sm:gap-y-3.5 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0">
+              {facts.map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="font-mono text-[11px] uppercase tracking-wide text-neutral-500 dark:text-neutral-500">
+                    {label}
+                  </dt>
+                  <dd className="mt-0.5 text-neutral-800 dark:text-neutral-200">{value}</dd>
+                </div>
+              ))}
+
+              {metadata.url && (
+                <div className="col-span-2 sm:col-span-1">
+                  <a
+                    href={metadata.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center gap-1 font-medium text-neutral-900 underline underline-offset-4 transition-colors hover:text-neutral-600 dark:text-neutral-100 dark:hover:text-neutral-400"
+                  >
+                    <span>{fallback.linkLabel || "Live site"}</span>
+                    <ArrowUpRight />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </div>
+              )}
+            </dl>
           </div>
-        )}
-      </div>
+        );
+      })()}
 
       <article className="prose prose-quoteless prose-neutral dark:prose-invert">
         <CustomMDX source={content} />

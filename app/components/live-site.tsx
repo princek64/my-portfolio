@@ -61,57 +61,67 @@ export function LiveSite({ src, title, caption }: LiveSiteProps) {
   const device = name ? DEVICES[name] : DEVICES.phone;
   const isDesktop = name === "desktop";
 
+  const screenBox = (
+    <div
+      ref={screen}
+      className="relative w-full overflow-hidden bg-white"
+      style={{ aspectRatio: `${device.width} / ${device.height}`, borderRadius: device.inner }}
+    >
+      <iframe
+        src={src}
+        title={title}
+        className="absolute left-0 top-0 block border-0"
+        style={{
+          width: device.width,
+          height: device.height,
+          transform: `scale(${scale})`,
+          transformOrigin: "top left",
+        }}
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        allow="clipboard-write"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  );
+
   return (
     <figure className="my-8 flex flex-col items-center">
-      <div
-        className={
-          isDesktop
-            ? "w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:border-neutral-700 dark:bg-neutral-800"
-            : "w-full bg-[#1b1d20] shadow-[inset_0_0_0_2px_#3a3d42]"
-        }
-        style={{
-          maxWidth: device.max,
-          padding: isDesktop ? 0 : device.bezel,
-          borderRadius: device.outer,
-          // Hidden until the device is known, so no frame flashes the wrong shape.
-          visibility: name ? "visible" : "hidden",
-        }}
-      >
-        {isDesktop && (
-          <div className="flex items-center gap-2 px-3 py-2.5">
-            <span className="flex gap-1.5" aria-hidden="true">
-              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-              <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-            </span>
-            <span className="mx-auto max-w-[60%] truncate rounded-md bg-white px-3 py-1 font-mono text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
-              {src.replace(/^https?:\/\//, "")}
-            </span>
+      {/* Hidden until the device is known, so no frame flashes the wrong shape. */}
+      <div className="w-full" style={{ maxWidth: device.max, visibility: name ? "visible" : "hidden" }}>
+        {isDesktop ? (
+          <>
+            {/* The lid: same dark body as the phone, squarer, with browser chrome inside. */}
+            <div
+              className="bg-[#1b1d20] p-2.5 shadow-[inset_0_0_0_2px_#3a3d42]"
+              style={{ borderRadius: device.outer }}
+            >
+              <div className="overflow-hidden rounded-[0.3rem] bg-white dark:bg-neutral-900">
+                <div className="flex items-center gap-2 bg-neutral-100 px-3 py-2 dark:bg-neutral-800">
+                  <span className="flex gap-1.5" aria-hidden="true">
+                    <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+                    <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+                    <span className="block size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+                  </span>
+                  <span className="mx-auto max-w-[60%] truncate rounded-md bg-white px-3 py-1 font-mono text-[11px] text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
+                    {src.replace(/^https?:\/\//, "")}
+                  </span>
+                </div>
+                {screenBox}
+              </div>
+            </div>
+            {/* The base, a little wider than the lid, with the thumb notch. */}
+            <div className="relative -ml-[4%] h-2.5 w-[108%] rounded-b-md bg-[#c6cace] dark:bg-[#4a4d52]" aria-hidden="true">
+              <span className="absolute left-1/2 top-0 h-1 w-14 -translate-x-1/2 rounded-b-full bg-[#a3a9ae] dark:bg-[#5e6166]" />
+            </div>
+          </>
+        ) : (
+          <div
+            className="w-full bg-[#1b1d20] shadow-[inset_0_0_0_2px_#3a3d42]"
+            style={{ padding: device.bezel, borderRadius: device.outer }}
+          >
+            {screenBox}
           </div>
         )}
-        <div
-          ref={screen}
-          className="relative w-full overflow-hidden bg-white"
-          style={{
-            aspectRatio: `${device.width} / ${device.height}`,
-            borderRadius: device.inner,
-          }}
-        >
-          <iframe
-            src={src}
-            title={title}
-            className="absolute left-0 top-0 block border-0"
-            style={{
-              width: device.width,
-              height: device.height,
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
-            }}
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-            allow="clipboard-write"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        </div>
       </div>
       <figcaption className="mt-3 text-center font-mono text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
         {caption ? `${caption} · ` : ""}
