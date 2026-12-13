@@ -16,11 +16,39 @@ const navItems = {
 export function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  // The bar sticks to the top, but gets out of the way while you read: it
+  // slides up when you scroll down and comes straight back when you scroll up.
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   // Close menu on route change
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        setScrolled(y > 8);
+        const delta = y - lastY;
+        if (Math.abs(delta) > 6) {
+          setHidden(delta > 0 && y > 160);
+          lastY = y;
+        }
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   // Prevent body scroll when menu is open
   useEffect(() => {
@@ -35,7 +63,15 @@ export function Navbar() {
   }, [menuOpen]);
 
   return (
-    <nav className="lg:mb-16 mb-12 py-5">
+    <nav
+      className={`sticky top-0 z-40 lg:mb-16 mb-12 py-5 -mx-6 px-6 sm:-mx-4 sm:px-4 md:mx-0 md:px-0 transition-[transform,background-color] duration-300 motion-reduce:transition-none ${
+        hidden && !menuOpen ? "-translate-y-[calc(100%+1px)]" : "translate-y-0"
+      } ${
+        scrolled && !menuOpen
+          ? "bg-white/85 backdrop-blur-md dark:bg-[#121212]/85"
+          : "bg-transparent"
+      }`}
+    >
       <div className="flex flex-col md:flex-row md:items-center justify-between">
         {/* Top row: name and mobile menu */}
         <div className="flex items-center justify-between">

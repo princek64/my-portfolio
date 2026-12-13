@@ -254,7 +254,7 @@ export function HeroHeadline() {
   }
 
   return (
-    <div className="mb-5">
+    <div className="mb-5 sm:mb-1">
       <div className="mb-4 flex justify-end sm:justify-start">
       <div
         ref={trackRef}
