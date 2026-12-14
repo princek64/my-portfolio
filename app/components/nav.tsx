@@ -97,13 +97,16 @@ export function Navbar() {
       // Keyboard focus landing in the bar brings it back if it had slid away.
       onFocusCapture={() => setHidden(false)}
       data-scrolled={scrolled}
+      // The bar only sticks (and slides away on scroll) from md up, where the
+      // desktop links are. On a phone it scrolls with the page, as the stuck bar
+      // never behaved well behind iPhone's status bar.
       // The bar's backing (a frosted, nearly solid layer) is a pseudo element
       // that reaches 6rem above the bar. On a phone the page is drawn behind the
       // status bar, and without that reach it showed through above the header.
       // The blur lives on the backing, not the bar: a blur or transform on the
       // bar itself would make the full screen menu inside it size itself to the bar.
-      className={`sticky top-0 z-40 lg:mb-16 mb-12 py-5 -mx-6 px-6 sm:-mx-4 sm:px-4 md:mx-0 md:px-0 transition-transform duration-300 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:bottom-0 before:-z-10 before:border-b before:border-neutral-200 before:bg-white/[0.97] before:opacity-0 before:backdrop-blur-xl before:transition-opacity before:duration-300 before:content-[''] data-[scrolled=true]:before:opacity-100 dark:before:border-neutral-800 dark:before:bg-[#121212]/[0.97] ${
-        hidden && !menuOpen ? "-translate-y-[calc(100%+1px)]" : ""
+      className={`lg:mb-16 mb-12 py-5 md:sticky md:top-0 md:z-40 md:transition-transform md:duration-300 motion-reduce:transition-none max-md:before:hidden before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:bottom-0 before:-z-10 before:border-b before:border-neutral-200 before:bg-white/[0.97] before:opacity-0 before:backdrop-blur-xl before:transition-opacity before:duration-300 before:content-[''] data-[scrolled=true]:before:opacity-100 dark:before:border-neutral-800 dark:before:bg-[#121212]/[0.97] ${
+        hidden && !menuOpen ? "md:-translate-y-[calc(100%+1px)]" : ""
       }`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between">

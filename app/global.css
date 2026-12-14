@@ -226,8 +226,10 @@ html {
 
 /* Anything scrolled into view by keyboard focus or a #link stops below the
    sticky nav instead of underneath it. */
-html {
-  scroll-padding-top: 6rem;
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 6rem;
+  }
 }
 
 .prose code {
