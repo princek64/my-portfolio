@@ -96,16 +96,14 @@ export function Navbar() {
     <nav
       // Keyboard focus landing in the bar brings it back if it had slid away.
       onFocusCapture={() => setHidden(false)}
-      // The full screen menu is a fixed child of this bar, and any transform or
-      // backdrop filter on the bar would make that menu size itself to the bar.
-      // So the bar has neither at rest or while the menu is open: the transform
-      // exists only while it is sliding away, the blur only while it is closed.
-      className={`sticky top-0 z-40 lg:mb-16 mb-12 py-5 -mx-6 px-6 sm:-mx-4 sm:px-4 md:mx-0 md:px-0 transition-[transform,background-color] duration-300 motion-reduce:transition-none ${
+      data-scrolled={scrolled}
+      // The bar's backing (a frosted, nearly solid layer) is a pseudo element
+      // that reaches 6rem above the bar. On a phone the page is drawn behind the
+      // status bar, and without that reach it showed through above the header.
+      // The blur lives on the backing, not the bar: a blur or transform on the
+      // bar itself would make the full screen menu inside it size itself to the bar.
+      className={`sticky top-0 z-40 lg:mb-16 mb-12 py-5 -mx-6 px-6 sm:-mx-4 sm:px-4 md:mx-0 md:px-0 transition-transform duration-300 motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:bottom-0 before:-z-10 before:border-b before:border-neutral-200 before:bg-white/[0.97] before:opacity-0 before:backdrop-blur-xl before:transition-opacity before:duration-300 before:content-[''] data-[scrolled=true]:before:opacity-100 dark:before:border-neutral-800 dark:before:bg-[#121212]/[0.97] ${
         hidden && !menuOpen ? "-translate-y-[calc(100%+1px)]" : ""
-      } ${
-        scrolled && !menuOpen
-          ? "bg-white/85 backdrop-blur-md dark:bg-[#121212]/85"
-          : "bg-transparent"
       }`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between">
