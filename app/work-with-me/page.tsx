@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description,
     url: `${metaData.baseUrl}/work-with-me`,
     type: "website",
-    images: `${metaData.ogImage}?title=${encodeURIComponent(title)}&v=2`,
+    images: `${metaData.ogImage}?title=${encodeURIComponent(title)}&v=3`,
   },
 };
 

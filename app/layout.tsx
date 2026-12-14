@@ -35,7 +35,7 @@ const pixelify = localFont({
 
 const ogImageUrl = `${metaData.ogImage}?title=${encodeURIComponent(
   metaData.seoTitle
-)}&v=2`;
+)}&v=3`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(metaData.baseUrl),
