@@ -84,13 +84,11 @@ export function Navbar() {
 
   // Prevent body scroll when menu is open
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    document.documentElement.classList.toggle("menu-open", menuOpen);
     return () => {
       document.body.style.overflow = "";
+      document.documentElement.classList.remove("menu-open");
     };
   }, [menuOpen]);
 

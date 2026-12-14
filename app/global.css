@@ -365,7 +365,11 @@ table {
 /* ─── Mobile overlay menu ────────────────────────────────────────────── */
 .mobile-menu-overlay {
   position: fixed;
-  inset: 0;
+  /* Safari on iPhone stops fixed elements above its bottom toolbar, leaving a
+     strip of page showing. Run well past the bottom edge, and pad it back so
+     the links stay centred on the visible screen. */
+  inset: 0 0 -10rem 0;
+  padding-bottom: 10rem;
   z-index: 50;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px);
@@ -377,6 +381,15 @@ table {
   pointer-events: none;
   visibility: hidden;
   transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.3s;
+}
+
+/* While the phone menu is open the page behind it is hidden, not just covered,
+   so nothing can show through wherever the overlay stops. It also takes the page
+   out of the tab order. It hides after the menu has faded in, and shows again
+   at once on close so the menu fades out over the page. */
+html.menu-open main > :not(nav) {
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
 }
 
 .dark .mobile-menu-overlay {
