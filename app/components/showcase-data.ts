@@ -171,7 +171,8 @@ export const londonDesignGuide: Showcase = {
   background: stage,
   aspect: "aspect-[640/340]",
   images: [
-    { src: "/work/london-design-guide/home.webp", width: 1200, height: 630, left: 15, top: 8, size: 70, sizes: "(max-width: 640px) 70vw, 448px", screen: true, layer: "front" },
+    { src: "/work/london-design-guide/desktop.webp", width: 2880, height: 1800, left: 3.5, top: 6, size: 66, sizes: "(max-width: 640px) 66vw, 424px", screen: true },
+    { src: "/work/london-design-guide/mobile.png", width: 802, height: 1626, left: 72, top: 1.7, size: 24.5, sizes: "(max-width: 640px) 25vw, 157px" },
   ],
 };
 
