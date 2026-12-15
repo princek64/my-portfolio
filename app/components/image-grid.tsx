@@ -1,5 +1,5 @@
 import React from "react";
-import Image from "next/image";
+import { GridImage } from "./grid-image";
 
 interface ImageGridProps {
   images: {
@@ -32,24 +32,10 @@ export const ImageGrid: React.FC<ImageGridProps> = ({
                 href={image.href}
                 className="block w-full h-full"
               >
-                <Image
-                  alt={image.alt}
-                  src={image.src}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 33vw"
-                  priority
-                  className="rounded-lg object-cover"
-                />
+                <GridImage alt={image.alt} src={image.src} sizes="(max-width: 768px) 50vw, 33vw" />
               </a>
             ) : (
-              <Image
-                alt={image.alt}
-                src={image.src}
-                fill
-                sizes="(max-width: 768px) 50vw, 33vw"
-                priority
-                className="rounded-lg object-cover"
-              />
+              <GridImage alt={image.alt} src={image.src} sizes="(max-width: 768px) 50vw, 33vw" />
             )}
           </div>
         ))}
