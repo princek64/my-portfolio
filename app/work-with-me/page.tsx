@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "../components/nav-history";
 import { SectionLabel } from "../components/pixel-ui";
-import { StatusCat } from "../components/status-cat";
 import { PixelArrow } from "../components/pill-link";
 import { TestimonialCarousel } from "../components/testimonial-carousel";
 import { testimonials } from "../components/testimonials-data";
@@ -99,10 +98,7 @@ export default function WorkWithMe() {
       <BackLink fallbackHref="/" fallbackLabel="Home" />
 
       {/* ── Top ─────────────────────────────────────────────────────── */}
-      <div className="mt-2 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-        <StatusCat className="-my-1" />
-        <span>Looking for my next role or project.</span>
-      </div>
+      <p className="mt-2 text-sm font-medium text-neutral-600 dark:text-neutral-400">Looking for my next role or project.</p>
       <h1 className="mb-6 mt-5 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
         Design engineer in London.
       </h1>

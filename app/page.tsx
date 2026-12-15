@@ -5,7 +5,6 @@ import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
 import { SectionLabel } from "./components/pixel-ui";
-import { StatusCat } from "./components/status-cat";
 import { HeroHeadline } from "./components/hero-headline";
 import { ProfilePhoto } from "./components/profile-photo";
 import { LdgMark } from "./components/ldg-mark";
@@ -29,10 +28,7 @@ export default function Page() {
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
-          <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <StatusCat className="-my-1" />
-            <span>Design Engineer based in London</span>
-          </div>
+          <p className="mb-5 text-sm font-medium text-neutral-600 dark:text-neutral-400">Design Engineer based in London</p>
 
           <HeroHeadline />
         </div>
