@@ -328,30 +328,35 @@ table {
   justify-content: center;
   align-items: center;
   width: 22px;
-  height: 16px;
+  height: 14px;
   position: relative;
 }
 
+/* Three bars, each exactly 2px, sitting on whole pixel rows (0, 6 and 12). The
+   old bars were 1.5px tall at 0, 50% and bottom, so on some screens the middle
+   one landed on half a pixel and drew thinner than the others. Nothing here is
+   fractional, and the X is built from the same whole pixel positions. */
 .hamburger-icon span {
   display: block;
   width: 100%;
-  height: 1.5px;
+  height: 2px;
   background: currentColor;
   border-radius: 1px;
   position: absolute;
   left: 0;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+  transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
               opacity 0.2s ease;
 }
 
 .hamburger-icon span:nth-child(1) { top: 0; }
-.hamburger-icon span:nth-child(2) { top: 50%; transform: translateY(-50%); }
-.hamburger-icon span:nth-child(3) { bottom: 0; }
+.hamburger-icon span:nth-child(2) { top: 6px; }
+.hamburger-icon span:nth-child(3) { top: 12px; }
 
-/* X state */
+/* X state: the outer bars slide to the middle row and cross there */
 .hamburger-icon.open span:nth-child(1) {
-  top: 50%;
-  transform: translateY(-50%) rotate(45deg);
+  top: 6px;
+  transform: rotate(45deg);
 }
 
 .hamburger-icon.open span:nth-child(2) {
@@ -359,9 +364,8 @@ table {
 }
 
 .hamburger-icon.open span:nth-child(3) {
-  bottom: auto;
-  top: 50%;
-  transform: translateY(-50%) rotate(-45deg);
+  top: 6px;
+  transform: rotate(-45deg);
 }
 
 /* ─── Mobile overlay menu ────────────────────────────────────────────── */
