@@ -634,32 +634,3 @@ html.menu-open main > :not(nav) * {
   animation: none;
   mix-blend-mode: normal;
 }
-
-/* ─── Status cat: the tail swishes, the eyes blink, the head tilts now and then, and it hops on hover ── */
-@keyframes ic-swish {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-14deg); }
-}
-@keyframes ic-tilt {
-  0%, 80%, 100% { transform: rotate(0deg); }
-  85% { transform: rotate(-8deg); }
-  92% { transform: rotate(6deg); }
-  96% { transform: rotate(-2deg); }
-}
-@keyframes ic-blink {
-  0%, 91%, 100% { transform: scaleY(1); }
-  94.5% { transform: scaleY(0.08); }
-}
-@keyframes ic-hop {
-  0% { transform: translateY(0) rotate(0deg); }
-  35% { transform: translateY(-4px) rotate(-7deg); }
-  65% { transform: translateY(0) rotate(5deg); }
-  100% { transform: translateY(0) rotate(0deg); }
-}
-.ic-tail { transform-origin: 23px 28px; animation: ic-swish 3.4s ease-in-out infinite; }
-.ic-head { transform-origin: 16px 21px; animation: ic-tilt 8s ease-in-out 1.5s infinite; }
-.ic-eyes { transform-box: fill-box; transform-origin: center; animation: ic-blink 5.6s ease-in-out infinite; }
-.status-cat:hover .ic { animation: ic-hop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
-@media (prefers-reduced-motion: reduce) {
-  .ic-tail, .ic-head, .ic-eyes, .status-cat:hover .ic { animation: none; }
-}
