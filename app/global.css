@@ -377,9 +377,9 @@ table {
   inset: 0 0 -10rem 0;
   padding-bottom: 10rem;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  /* Solid, not frosted: the page behind is hidden anyway, and a see-through menu
+     let ghosts of the photo and headline show, most when switching theme. */
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -392,14 +392,18 @@ table {
 /* While the phone menu is open the page behind it is hidden, not just covered,
    so nothing can show through wherever the overlay stops. It also takes the page
    out of the tab order. It hides after the menu has faded in, and shows again
-   at once on close so the menu fades out over the page. */
-html.menu-open main > :not(nav) {
-  visibility: hidden;
-  transition: visibility 0s linear 0.3s;
+   at once on close so the menu fades out over the page.
+   It reaches every descendant, with !important, because a child that sets its
+   own visibility (the hero headline does, to switch between Design and Code)
+   would otherwise stay painted behind the menu. */
+html.menu-open main > :not(nav),
+html.menu-open main > :not(nav) * {
+  visibility: hidden !important;
+  transition: visibility 0s linear 0.3s !important;
 }
 
 .dark .mobile-menu-overlay {
-  background: rgba(18, 18, 18, 0.94);
+  background: #121212;
 }
 
 .mobile-menu-overlay.open {

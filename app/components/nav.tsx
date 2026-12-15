@@ -112,7 +112,8 @@ export function Navbar() {
       <div className="flex flex-col md:flex-row md:items-center justify-between">
         {/* Top row: name and mobile menu */}
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2" onClick={() => setMenuOpen(false)} aria-label="Prince Kukreja, Home">
+          {/* Above the menu, like the button, so the logo stays crisp on the solid overlay. */}
+          <Link href="/" className="relative z-[60] flex items-center gap-2" onClick={() => setMenuOpen(false)} aria-label="Prince Kukreja, Home">
             <PixelWordmark />
           </Link>
 
