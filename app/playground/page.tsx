@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { personalProjects } from "../work/work-data";
 import { AdaptiveDemo } from "./adaptive-demo";
 import MarmaladeLogo from "./marmalade/MarmaladeLogo";
 import { BackLink } from "../components/nav-history";
@@ -117,7 +116,6 @@ function PlayCard({
 }
 
 export default function Playground() {
-  const ldg = personalProjects.find((p) => p.href.startsWith("http"));
   return (
     <section className="animate-page-enter">
       <BackLink fallbackHref="/" fallbackLabel="Home" />
@@ -194,17 +192,6 @@ export default function Playground() {
         description="A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it."
         shows="Turning a list of events into a story, with a lot of small details in motion."
       />
-
-      {ldg && (
-        <PlayCard
-          href={ldg.href}
-          external
-          preview={ldg.preview}
-          title={ldg.title}
-          description={ldg.description}
-          shows={ldg.shows}
-        />
-      )}
     </section>
   );
 }

@@ -25,11 +25,11 @@ export const personalProjects = [
     shows: "Creative engineering and small interaction details.",
   },
   {
-    title: "London Design Guide",
-    href: "https://www.londondesignguide.co.uk/",
-    preview: "/work/london-design-guide/home.webp",
-    description: "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
-    shows: "Spotting a problem and building the answer myself.",
+    title: "My 2026 in London events",
+    href: "/wrapped",
+    preview: "/playground/wrapped.webp",
+    description: "A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it.",
+    shows: "Turning a list of events into a story, with a lot of small details in motion.",
   },
 ];
 
