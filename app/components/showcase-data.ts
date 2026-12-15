@@ -54,7 +54,7 @@ export const showcases: ShowcaseEntry[] = [
     },
   },
   {
-    title: "Who decides what you see?",
+    title: "Generative UI for flight search",
     year: 2026,
     description:
       "My MA research: three flight search apps on the same data, tested with nine people, to see who should decide what you see, the designer or an AI.",
