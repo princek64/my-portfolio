@@ -2,11 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
-import { featured } from "./components/showcase-data";
+import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
-import { PixelCat, PixelDot, SectionLabel } from "./components/pixel-ui";
+import { PixelCat, SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
 import { ProfilePhoto } from "./components/profile-photo";
+import { LdgMark } from "./components/ldg-mark";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { testimonials } from "./components/testimonials-data";
 import { FaXTwitter, FaGithub, FaLinkedinIn, FaDribbble } from "react-icons/fa6";
@@ -14,16 +15,7 @@ import { personalProjects } from "./work/work-data";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-// The page is rebuilt every hour, so the wrapped strip appears in December and goes away after January.
-export const revalidate = 3600;
-
-function showWrappedStrip(now = new Date()) {
-  const month = now.getUTCMonth();
-  return month === 11 || month === 0;
-}
-
 export default function Page() {
-  const wrappedStrip = showWrappedStrip();
   return (
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
@@ -78,7 +70,9 @@ export default function Page() {
                 href="https://www.londondesignguide.co.uk/"
                 target="_blank"
                 rel="noopener"
+                className="!font-semibold !text-neutral-900 dark:!text-white"
               >
+                <LdgMark className="mr-1.5 inline-block size-[1.05em] align-[-0.16em]" />
                 London Design Guide
                 <span className="sr-only">(opens in a new tab)</span>
               </a>{" "}
@@ -122,8 +116,8 @@ export default function Page() {
       <section aria-labelledby="selected-work" className="mt-8">
         <SectionLabel id="selected-work">recent work</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
-          {featured.map((project, index) => (
-            <div key={project.slug} className={index === 0 ? "flex sm:col-span-2" : "flex"}>
+          {homeFeatured.map((project, index) => (
+            <div key={project.slug ?? project.title} className={index < 2 ? "flex sm:col-span-2" : "flex"}>
               <ProjectShowcase {...project} />
             </div>
           ))}
@@ -141,24 +135,6 @@ export default function Page() {
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.
         </p>
-        {wrappedStrip && (
-          <Link
-            href="/wrapped"
-            className="group mb-8 flex items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3 text-sm transition-colors duration-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <PixelDot />
-              <span className="font-pixel text-neutral-500 dark:text-neutral-400">new</span>
-              <span className="truncate font-medium text-neutral-900 dark:text-white">
-                My 2026 in London events
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center gap-2 font-medium text-neutral-900 dark:text-white">
-              <span className="max-sm:hidden">See it</span>
-              <PixelArrow kind="right" className="transition-transform duration-200 group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
           {personalProjects.map(({ title, href, preview, description, shows }) => {
             const external = !href.startsWith("/");

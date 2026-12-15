@@ -157,3 +157,23 @@ export const showcases: ShowcaseEntry[] = [
 
 const featuredSlugs = ["community-christmas-map", "getsociable", "flight-search-three-ways"];
 export const featured = featuredSlugs.map((slug) => showcases.find((x) => x.slug === slug)!);
+
+// London Design Guide has a live site and no case study (yet), so it is not in
+// the case study lists above. The home page shows it second, full width.
+export const londonDesignGuide: Showcase = {
+  title: "London Design Guide",
+  year: 2026,
+  description:
+    "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
+  tags: ["Product design", "Development"],
+  url: "https://www.londondesignguide.co.uk/",
+  linkLabel: "Live site",
+  background: stage,
+  aspect: "aspect-[640/340]",
+  images: [
+    { src: "/work/london-design-guide/home.webp", width: 1200, height: 630, left: 15, top: 8, size: 70, sizes: "(max-width: 640px) 70vw, 448px", screen: true, layer: "front" },
+  ],
+};
+
+/** The home page's Recent work: the big one, London Design Guide full width under it, then the two case studies. */
+export const homeFeatured: Showcase[] = [featured[0], londonDesignGuide, ...featured.slice(1)];

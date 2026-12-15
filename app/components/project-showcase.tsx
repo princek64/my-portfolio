@@ -1,3 +1,4 @@
+import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PixelArrow } from "./pill-link";
@@ -21,7 +22,8 @@ export type Showcase = {
   description: string;
   tags: string[];
   outcome?: string;
-  slug: string;
+  /** The case study at /work/<slug>. Leave out for a project that only has a live site: the card then links to that. */
+  slug?: string;
   url?: string;
   linkLabel?: string;
   background: string;
@@ -44,10 +46,23 @@ export function ProjectShowcase({
   images,
   priority,
 }: Showcase) {
+  // With a case study, the picture and title go there. With only a live site,
+  // they go to the site in a new tab.
+  const href = slug ? `/work/${slug}` : (url as string);
+  const external = !slug;
+  const Anchor = ({ className, style, children, ...rest }: React.ComponentProps<"a">) =>
+    external ? (
+      <a href={href} target="_blank" rel="noopener" className={className} style={style} {...rest}>
+        {children}
+      </a>
+    ) : (
+      <Link href={href} className={className} style={style} {...(rest as object)}>
+        {children}
+      </Link>
+    );
   return (
     <article className="group flex w-full flex-col">
-      <Link
-        href={`/work/${slug}`}
+      <Anchor
         aria-hidden="true"
         tabIndex={-1}
         className={`relative block w-full overflow-hidden rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
@@ -85,15 +100,15 @@ export function ProjectShowcase({
             }}
           />
         ))}
-      </Link>
+      </Anchor>
 
       <div className="flex justify-between items-start gap-3 mt-4">
-        <Link
-          href={`/work/${slug}`}
+        <Anchor
           className="text-black dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
         >
           {title}
-        </Link>
+          {external && <span className="sr-only"> (opens in a new tab)</span>}
+        </Anchor>
         <span className="text-neutral-500 dark:text-neutral-400 font-pixel text-sm shrink-0 pt-1">
           {year}
         </span>
@@ -121,16 +136,18 @@ export function ProjectShowcase({
       </ul>
 
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
-        <Link
-          href={`/work/${slug}`}
-          className="group/cta relative inline-flex items-center gap-2 border-b-[1.5px] border-neutral-300 py-1 transition-colors duration-200 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white"
-        >
-          <span>Read case study</span>
-          <PixelArrow kind="right" className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
-        </Link>
+        {slug && (
+          <Link
+            href={`/work/${slug}`}
+            className="group/cta relative inline-flex items-center gap-2 border-b-[1.5px] border-neutral-300 py-1 transition-colors duration-200 before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] hover:border-neutral-900 dark:border-neutral-700 dark:hover:border-white"
+          >
+            <span>Read case study</span>
+            <PixelArrow kind="right" className="transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+          </Link>
+        )}
         {url && (
           <>
-            <i aria-hidden="true" className="inline-block h-[5px] w-[5px] bg-neutral-300 dark:bg-neutral-700" />
+            {slug && <i aria-hidden="true" className="inline-block h-[5px] w-[5px] bg-neutral-300 dark:bg-neutral-700" />}
             <a
               href={url}
               target="_blank"
