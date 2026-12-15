@@ -30,11 +30,8 @@ export default function Page() {
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <StatusCat className="-my-0.5 self-start" />
-            <span className="flex flex-col">
-              <span className="text-neutral-900 dark:text-white">Design engineer in London.</span>
-              <span>Looking for my next role or project.</span>
-            </span>
+            <StatusCat className="-my-1" />
+            <span>Design Engineer based in London</span>
           </div>
 
           <HeroHeadline />

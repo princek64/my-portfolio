@@ -100,7 +100,7 @@ export default function WorkWithMe() {
 
       {/* ── Top ─────────────────────────────────────────────────────── */}
       <div className="mt-2 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-        <StatusCat className="-my-0.5 self-start" />
+        <StatusCat className="-my-1" />
         <span>Looking for my next role or project.</span>
       </div>
       <h1 className="mb-6 mt-5 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
