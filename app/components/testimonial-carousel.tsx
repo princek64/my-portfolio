@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight } from "./pill-link";
+import { ArrowRight, ArrowUpRight } from "./pill-link";
+import { socialLinks } from "../config";
 
 export type Testimonial = {
   quote: string;
@@ -70,7 +71,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
               key={name}
               className="flex shrink-0 basis-[84%] snap-start sm:basis-[calc((100%-12px)/2)]"
             >
-              <figure className="flex w-full flex-col rounded-2xl border border-neutral-200 p-5 dark:border-neutral-800">
+              <figure className="relative flex w-full flex-col rounded-2xl border border-neutral-200 p-5 transition-colors duration-200 hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600 [&:has(a:focus-visible)]:outline [&:has(a:focus-visible)]:outline-2 [&:has(a:focus-visible)]:outline-offset-2 [&:has(a:focus-visible)]:outline-[#47a3f3]">
                 <figcaption className="flex items-start gap-3">
                   {photo ? (
                     <Image
@@ -92,9 +93,18 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
                     </span>
                   )}
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium leading-tight">
+                    {/* The name is the link, stretched over the whole card, so a click
+                        anywhere on it opens my LinkedIn recommendations. */}
+                    <a
+                      href={socialLinks.linkedinRecommendations}
+                      target="_blank"
+                      rel="noopener"
+                      className="block text-sm font-medium leading-tight outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                    >
                       {name}
-                    </span>
+                      <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
+                      <span className="sr-only">, recommendation on LinkedIn (opens in a new tab)</span>
+                    </a>
                     <span className="mt-0.5 block text-xs leading-snug text-neutral-600 dark:text-neutral-400">
                       {role}
                     </span>
