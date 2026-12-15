@@ -20,9 +20,35 @@ const CATS = Array.from({ length: 10 }, (_, i) => `/cats/cat-${String(i + 1).pad
 
 const SPREAD = { duration: 900, easing: "cubic-bezier(0.5, 0, 0.15, 1)" };
 const SHRINK = { duration: 650, easing: "cubic-bezier(0.33, 1, 0.68, 1)" };
+// The head moves in earlier and takes a little longer, so it stays small enough to read as a cat.
+const HEAD_SPREAD = { duration: 1000, easing: "cubic-bezier(0.33, 0, 0.2, 1)" };
 
 type Point = { x: number; y: number; r: number };
 const CENTRE: Point = { x: 50, y: 50, r: 52 };
+
+// The reveal grows as a cat's head (the mask in global.css), not a plain circle.
+// HEAD says where the middle of its face sits, and how far that face reaches
+// from the middle to its nearest edge, as fractions of the shape's size. That
+// is enough to put the face exactly on the pointer and size it to cover the photo.
+const HEAD = { x: 0.5, y: 0.63, cover: 0.345 };
+
+type Frame = { size: number; x: number; y: number };
+
+// A head of this size, with the middle of its face on the point (in % of the photo).
+function headAt(size: number, p: Point, w: number, h: number): Frame {
+  return { size, x: (p.x / 100) * w - size * HEAD.x, y: (p.y / 100) * h - size * HEAD.y };
+}
+
+const maskFrame = ({ size, x, y }: Frame) => ({
+  maskSize: `${size}px ${size}px`,
+  maskPosition: `${x}px ${y}px`,
+  webkitMaskSize: `${size}px ${size}px`,
+  webkitMaskPosition: `${x}px ${y}px`,
+});
+
+function canMask() {
+  return typeof CSS !== "undefined" && (CSS.supports("mask-size", "0px 0px") || CSS.supports("-webkit-mask-size", "0px 0px"));
+}
 
 function shuffled(n: number) {
   const order = Array.from({ length: n }, (_, i) => i);
@@ -51,12 +77,18 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
   const [order, setOrder] = useState<number[]>(() => CATS.map((_, i) => i));
   const [step, setStep] = useState(0);
   const [on, setOn] = useState(false);
+  const [shape, setShape] = useState<"circle" | "cat">("circle");
 
   // Shuffle once in the browser, and fetch the first cat so it's ready.
   useEffect(() => {
     const o = shuffled(CATS.length);
     setOrder(o);
     preload(CATS[o[0]]);
+  }, []);
+
+  // A browser that can't mask just keeps the plain circle.
+  useEffect(() => {
+    if (canMask()) setShape("cat");
   }, []);
 
   const src = CATS[order[step % order.length]];
@@ -89,10 +121,32 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
     return /circle\(0(px|%)?\s/.test(now) ? fallback : now;
   }
 
+  // The same, for the head: where it is right now (size and position in px).
+  function currentHead(fallback: Frame): Frame {
+    const el = cat.current;
+    if (!el || !anim.current) return fallback;
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.getPropertyValue("mask-size") || cs.getPropertyValue("-webkit-mask-size"));
+    const [x, y] = (cs.getPropertyValue("mask-position") || cs.getPropertyValue("-webkit-mask-position")).split(" ").map(parseFloat);
+    anim.current.cancel();
+    anim.current = null;
+    return size > 0.5 && Number.isFinite(x) && Number.isFinite(y) ? { size, x, y } : fallback;
+  }
+
   function show(p: Point) {
     setOn(true);
     const el = cat.current;
     if (!el || reducedMotion()) return;
+    if (shape === "cat") {
+      const { width: w, height: h } = el.getBoundingClientRect();
+      const from = currentHead(headAt(0, p, w, h));
+      // It grows from the entry point and settles on the middle of the photo, at the
+      // size where its face just covers the round photo. Moving in as it grows keeps
+      // it small enough to read as a cat's head for most of the way.
+      const to = headAt(((CENTRE.r / 100) * w) / HEAD.cover, CENTRE, w, h);
+      anim.current = el.animate([maskFrame(from), maskFrame(to)], { ...HEAD_SPREAD, fill: "forwards" });
+      return;
+    }
     const from = current(circle(0, p));
     anim.current = el.animate({ clipPath: [from, circle(p.r, p)] }, { ...SPREAD, fill: "forwards" });
   }
@@ -101,8 +155,15 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
     setOn(false);
     const el = cat.current;
     if (!el || reducedMotion()) return;
-    const from = current(circle(0, p));
-    const a = el.animate({ clipPath: [from, circle(0, p)] }, { ...SHRINK, fill: "forwards" });
+    let a: Animation;
+    if (shape === "cat") {
+      const { width: w, height: h } = el.getBoundingClientRect();
+      const from = currentHead(headAt(0, p, w, h));
+      a = el.animate([maskFrame(from), maskFrame(headAt(0, p, w, h))], { ...SHRINK, fill: "forwards" });
+    } else {
+      const from = current(circle(0, p));
+      a = el.animate({ clipPath: [from, circle(0, p)] }, { ...SHRINK, fill: "forwards" });
+    }
     anim.current = a;
     a.onfinish = () => {
       if (anim.current === a) nextCat();
@@ -132,6 +193,7 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
         ref={box}
         className="pp"
         data-on={on}
+        data-shape={shape}
         // Touch has no hover, and a tap opens LinkedIn, so only a mouse or pen plays.
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") show(pointFrom(e));
@@ -149,8 +211,11 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
           height={160}
           priority
         />
-        <span ref={cat} className="pp-cat" aria-hidden="true" onTransitionEnd={onTransitionEnd}>
-          <Image src={src} alt="" unoptimized width={160} height={160} />
+        {/* The wrapper carries the light outline, so it follows the head's shape. */}
+        <span className="pp-catwrap">
+          <span ref={cat} className="pp-cat" aria-hidden="true" onTransitionEnd={onTransitionEnd}>
+            <Image src={src} alt="" unoptimized width={160} height={160} />
+          </span>
         </span>
       </span>
       <span className="sr-only">(opens in a new tab)</span>

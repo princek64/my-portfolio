@@ -4,7 +4,8 @@ import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
-import { PixelCat, SectionLabel } from "./components/pixel-ui";
+import { SectionLabel } from "./components/pixel-ui";
+import { StatusCat } from "./components/status-cat";
 import { HeroHeadline } from "./components/hero-headline";
 import { ProfilePhoto } from "./components/profile-photo";
 import { LdgMark } from "./components/ldg-mark";
@@ -29,8 +30,11 @@ export default function Page() {
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <PixelCat className="self-start mt-0.5" />
-            <span>Design engineer in London · Open to roles and projects</span>
+            <StatusCat className="-my-0.5 self-start" />
+            <span className="flex flex-col">
+              <span className="text-neutral-900 dark:text-white">Design engineer in London.</span>
+              <span>Looking for my next role or project.</span>
+            </span>
           </div>
 
           <HeroHeadline />

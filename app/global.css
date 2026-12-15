@@ -581,10 +581,35 @@ html.menu-open main > :not(nav) * {
   filter: brightness(0.4) blur(1.5px);
   transition: transform 1000ms var(--pp-settle), filter 900ms var(--pp-in);
 }
+.pp-catwrap {
+  position: absolute;
+  inset: 0;
+}
 .pp-cat {
   position: absolute;
   inset: 0;
   clip-path: circle(0% at 50% 50%);
+}
+/* Where the browser can mask, the reveal is a cat's head instead (profile-photo.tsx
+   sets data-shape and animates the mask's size and position). Starts at size 0. */
+.pp {
+  --pp-head: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23000' stroke='%23000' stroke-width='5' stroke-linejoin='round'%3E%3Cellipse cx='50' cy='63' rx='40' ry='32'/%3E%3Cpath d='M13 52L25 5L48 30Z'/%3E%3Cpath d='M87 52L75 5L52 30Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Both photos are dark, so the head's edge would be hard to see. A thin light outline,
+   on the wrapper so it follows the masked shape, keeps it readable on the way in. */
+.pp[data-shape="cat"] .pp-catwrap {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.3));
+}
+.pp[data-shape="cat"] .pp-cat {
+  clip-path: none;
+  -webkit-mask-image: var(--pp-head);
+  mask-image: var(--pp-head);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 0 0;
+  mask-size: 0 0;
+  -webkit-mask-position: 50% 50%;
+  mask-position: 50% 50%;
 }
 .pp-cat img {
   transform: scale(1.18);
@@ -596,7 +621,8 @@ html.menu-open main > :not(nav) * {
 }
 @media (prefers-reduced-motion: reduce) {
   .pp-me, .pp[data-on="true"] .pp-me { transform: none; filter: none; transition: none; }
-  .pp-cat { clip-path: none; opacity: 0; transition: opacity 160ms ease; }
+  .pp[data-shape="cat"] .pp-catwrap { filter: none; }
+  .pp-cat, .pp[data-shape="cat"] .pp-cat { clip-path: none; -webkit-mask: none; mask: none; opacity: 0; transition: opacity 160ms ease; }
   .pp[data-on="true"] .pp-cat { opacity: 1; }
   .pp-cat img, .pp[data-on="true"] .pp-cat img { transform: none; transition: none; }
 }
@@ -609,12 +635,20 @@ html.menu-open main > :not(nav) * {
   mix-blend-mode: normal;
 }
 
-/* ─── Status cat: the eyes close for a moment every few seconds ───────────── */
-@keyframes px-blink {
-  0%, 93%, 100% { opacity: 0; }
-  94%, 97% { opacity: 1; }
+/* ─── Status cat: tilts its head every few seconds, pops to the next cat on hover ── */
+@keyframes sc-tilt {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  89% { transform: rotate(-16deg); }
+  93% { transform: rotate(11deg); }
+  97% { transform: rotate(-4deg); }
 }
-.px-cat-blink { opacity: 0; animation: px-blink 5.5s steps(1, end) infinite; }
+@keyframes sc-pop {
+  0% { transform: scale(0.6) rotate(-14deg); }
+  55% { transform: scale(1.16) rotate(7deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.status-cat { animation: sc-tilt 7s ease-in-out 2s infinite; }
+.status-cat-pop { animation: sc-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @media (prefers-reduced-motion: reduce) {
-  .px-cat-blink { animation: none; }
+  .status-cat, .status-cat-pop { animation: none; }
 }
