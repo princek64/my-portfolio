@@ -4,7 +4,7 @@ import { socialLinks } from "./config";
 import { ProjectShowcase } from "./components/project-showcase";
 import { featured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
-import { PixelDot, SectionLabel } from "./components/pixel-ui";
+import { PixelCat, PixelDot, SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
 import { ProfilePhoto } from "./components/profile-photo";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
@@ -37,7 +37,7 @@ export default function Page() {
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
           <div className="mb-5 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <PixelDot />
+            <PixelCat className="self-start mt-0.5" />
             <span>Design engineer in London · Open to roles and projects</span>
           </div>
 

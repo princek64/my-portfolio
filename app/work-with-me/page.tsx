@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "../components/nav-history";
-import { PixelDot, SectionLabel } from "../components/pixel-ui";
+import { PixelCat, SectionLabel } from "../components/pixel-ui";
 import { PixelArrow } from "../components/pill-link";
 import { TestimonialCarousel } from "../components/testimonial-carousel";
 import { testimonials } from "../components/testimonials-data";
@@ -99,7 +99,7 @@ export default function WorkWithMe() {
 
       {/* ── Top ─────────────────────────────────────────────────────── */}
       <div className="mt-2 flex items-center gap-2.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-        <PixelDot />
+        <PixelCat className="self-start mt-0.5" />
         <span>open to roles and projects</span>
       </div>
       <h1 className="mb-6 mt-5 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">

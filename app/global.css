@@ -604,3 +604,13 @@ html.menu-open main > :not(nav) {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* ─── Status cat: the eyes close for a moment every few seconds ───────────── */
+@keyframes px-blink {
+  0%, 93%, 100% { opacity: 0; }
+  94%, 97% { opacity: 1; }
+}
+.px-cat-blink { opacity: 0; animation: px-blink 5.5s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .px-cat-blink { animation: none; }
+}
