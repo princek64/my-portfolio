@@ -81,7 +81,7 @@ export const workItems: WorkItem[] = [
     },
   },
   {
-    title: "Flight search, three ways",
+    title: "Who decides what you see?",
     year: 2026,
     description: "My MA research: three flight search apps on the same data, tested with nine people, to see who should decide what you see, the designer or an AI.",
     summary: "MA research project. A dashboard, a chat and a generative UI, tested with nine people.",
