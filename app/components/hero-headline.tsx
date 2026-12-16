@@ -223,7 +223,7 @@ export function HeroHeadline() {
       text = Math.max(text, range.getBoundingClientRect().width);
     });
     const hug = Math.ceil(text + 16);
-    const fill = Math.max(hug, Math.round(head.parentElement.clientWidth + 16));
+    const fill = Math.max(hug, Math.round(head.parentElement.clientWidth));
     return { hug, fill, now: head.getBoundingClientRect().width };
   }
 
@@ -320,7 +320,7 @@ export function HeroHeadline() {
             ref={headRef}
             data-drag={drag ? "true" : "false"}
             style={width === null ? undefined : { width }}
-            className="hd-head relative -mx-2 block whitespace-nowrap px-2 py-1 font-display font-semibold tracking-[-0.035em] sm:inline-block"
+            className="hd-head relative block whitespace-nowrap px-2 py-1 font-display font-semibold tracking-[-0.035em] sm:inline-block"
           >
             <span className="hd-line hd-l1 block">I design it.</span>
             <span className="hd-line hd-l2 block">
