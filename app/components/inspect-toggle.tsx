@@ -31,9 +31,20 @@ export function InspectToggle() {
     };
   }, [on]);
 
+  // Phones get the layout grid instead (see grid-toggle.tsx). If the window shrinks to a phone, let go.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const check = () => {
+      if (mq.matches) setOn(false);
+    };
+    mq.addEventListener("change", check);
+    return () => mq.removeEventListener("change", check);
+  }, []);
+
   // Once a session, the box gives two soft pulses so people notice it. Not at all with reduced motion.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(max-width: 639px)").matches) return;
     try {
       if (sessionStorage.getItem(HINT_KEY)) return;
     } catch {}
@@ -62,7 +73,7 @@ export function InspectToggle() {
           setHint(false);
           setOn((v) => !v);
         }}
-        className={`group relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#47a3f3] ${hint ? "insp-hint" : ""} ${on ? "text-[#47a3f3]" : "text-neutral-900 dark:text-white"}`}
+        className={`group relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none max-sm:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#47a3f3] ${hint ? "insp-hint" : ""} ${on ? "text-[#47a3f3]" : "text-neutral-900 dark:text-white"}`}
       >
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none">
           <rect x="4.5" y="4.5" width="11" height="11" stroke="currentColor" strokeWidth="1.4" fill={on ? "rgba(71,163,243,0.16)" : "none"} />
