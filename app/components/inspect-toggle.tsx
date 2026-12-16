@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
+import { LuInspect } from "react-icons/lu";
 
 // Only loaded when someone turns Inspect on.
 const InspectOverlay = dynamic(() => import("./inspect-overlay").then((m) => m.InspectOverlay), { ssr: false });
@@ -73,14 +74,9 @@ export function InspectToggle() {
           setHint(false);
           setOn((v) => !v);
         }}
-        className={`group relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none max-sm:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#47a3f3] ${hint ? "insp-hint" : ""} ${on ? "text-[#47a3f3]" : "text-neutral-900 dark:text-white"}`}
+        className={`group relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none max-sm:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#47a3f3] ${hint ? "insp-hint" : ""} ${on ? "bg-[#47a3f3]/[0.14] text-[#47a3f3]" : "text-neutral-900 dark:text-white"}`}
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none">
-          <rect x="4.5" y="4.5" width="11" height="11" stroke="currentColor" strokeWidth="1.4" fill={on ? "rgba(71,163,243,0.16)" : "none"} />
-          {[[4.5, 4.5], [15.5, 4.5], [4.5, 15.5], [15.5, 15.5]].map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x - 2} y={y - 2} width="4" height="4" stroke="currentColor" strokeWidth="1.2" className="fill-white dark:fill-neutral-900" />
-          ))}
-        </svg>
+        <LuInspect size={20} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none" />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-1 font-mono text-[11px] font-medium leading-none text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-white dark:text-neutral-900"

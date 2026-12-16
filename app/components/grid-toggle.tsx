@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
+import { LuColumns } from "react-icons/lu";
 
 // Only loaded when someone turns the grid on.
 const LayoutGrid = dynamic(() => import("./layout-grid").then((m) => m.LayoutGrid), { ssr: false });
@@ -67,12 +68,9 @@ export function GridToggle() {
           setOn((v) => !v);
         }}
         // The after: box makes the tap target about 44px without changing the layout.
-        className={`relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none after:absolute after:-inset-2 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F24822] sm:hidden ${hint ? "grid-hint" : ""} ${on ? "text-[#F24822]" : "text-neutral-900 dark:text-white"}`}
+        className={`relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md outline-none after:absolute after:-inset-2 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#F24822] sm:hidden ${hint ? "grid-hint" : ""} ${on ? "bg-[#F24822]/[0.12] text-[#F24822]" : "text-neutral-900 dark:text-white"}`}
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="13" height="13" rx="2" stroke="currentColor" strokeWidth="1.4" fill={on ? "rgba(242,72,34,0.14)" : "none"} />
-          <path d="M6.75 3.5v13M10 3.5v13M13.25 3.5v13" stroke="currentColor" strokeWidth="1" />
-        </svg>
+        <LuColumns size={20} aria-hidden="true" />
       </button>
       <span className="sr-only" role="status">
         {on
