@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { ThemeSwitch } from "./theme-switch";
 import { PixelWordmark } from "./pixel-wordmark";
 
+// The CV lives in Google Drive, so there is one copy to keep up to date.
+const RESUME_URL = "https://drive.google.com/file/d/1QEwz7bUCWFSGm8zxo9FZ14FUf7A3FqHv/view?usp=sharing";
+
 const navItems = {
   "/work": { name: "Work" },
   "/playground": { name: "Playground" },
@@ -152,11 +155,13 @@ export function Navbar() {
             );
           })}
           <a
-            href="/cv.pdf"
-            download
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="nav-link transition-colors duration-200 inline-flex h-8 items-center relative text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
           >
-            Download CV
+            Resume
+            <span className="sr-only">(opens in a new tab)</span>
           </a>
           <ThemeSwitch />
         </div>
@@ -185,12 +190,14 @@ export function Navbar() {
             );
           })}
           <a
-            href="/cv.pdf"
-            download
+            href={RESUME_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => setMenuOpen(false)}
             className="mobile-menu-link"
           >
-            Download CV
+            Resume
+            <span className="sr-only">(opens in a new tab)</span>
           </a>
           <div className="mt-8 pt-6 border-t border-neutral-200/50 dark:border-neutral-800/50">
             <ThemeSwitch />
