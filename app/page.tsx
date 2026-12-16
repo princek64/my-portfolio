@@ -7,6 +7,7 @@ import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pil
 import { SectionLabel } from "./components/pixel-ui";
 import { HeroHeadline } from "./components/hero-headline";
 import { ProfilePhoto } from "./components/profile-photo";
+import { LondonWord } from "./components/london-word";
 import { LdgMark } from "./components/ldg-mark";
 import { TestimonialCarousel } from "./components/testimonial-carousel";
 import { testimonials } from "./components/testimonials-data";
@@ -28,7 +29,9 @@ export default function Page() {
 
         <div className="sm:col-start-1 sm:row-start-1">
           {/* Status indicator */}
-          <p className="mb-5 text-sm font-medium text-neutral-600 dark:text-neutral-400">Design Engineer based in London</p>
+          <p className="mb-5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            <span className="text-neutral-900 dark:text-white">Design Engineer</span> based in <LondonWord />
+          </p>
 
           <HeroHeadline />
         </div>
