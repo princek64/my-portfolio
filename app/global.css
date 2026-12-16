@@ -634,12 +634,3 @@ html.menu-open main > :not(nav) * {
   animation: none;
   mix-blend-mode: normal;
 }
-
-/* ─── Weather beside "London": fades in once the lookup has answered ──────── */
-@keyframes wx-in {
-  from { opacity: 0; transform: translateY(2px); }
-}
-.wx-chip { animation: wx-in 0.4s ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  .wx-chip { animation: none; }
-}

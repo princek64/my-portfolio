@@ -168,19 +168,6 @@ export default function Footer() {
           <div className="text-right">
             <p>London, UK</p>
             <p>© {YEAR}</p>
-            {pathname === "/" && (
-              <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-                <a
-                  href="https://open-meteo.com/"
-                  target="_blank"
-                  rel="noopener"
-                  className="underline decoration-neutral-300 underline-offset-2 transition-colors hover:text-neutral-700 dark:decoration-neutral-600 dark:hover:text-neutral-300"
-                >
-                  Weather by Open-Meteo
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            )}
           </div>
         </div>
       </div>
