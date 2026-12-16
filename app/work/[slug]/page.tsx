@@ -96,7 +96,7 @@ export default function WorkDetail({
               </h1>
 
               {metadata.description && (
-                <p className="mt-3 text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
+                <p className="mt-3 text-base leading-[26px] text-neutral-600 dark:text-neutral-400">
                   {metadata.description}
                 </p>
               )}
