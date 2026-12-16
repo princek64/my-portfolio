@@ -104,7 +104,7 @@ export function ProjectShowcase({
 
       <div className="flex justify-between items-start gap-3 mt-4">
         <Anchor
-          className="text-black dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
+          className="text-neutral-900 dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
         >
           {title}
           {external && <span className="sr-only"> (opens in a new tab)</span>}
@@ -114,12 +114,12 @@ export function ProjectShowcase({
         </span>
       </div>
 
-      <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+      <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
         {description}
       </p>
 
       {outcome && (
-        <p className="mt-3 border-l-2 border-neutral-300 pl-3 text-sm leading-snug text-neutral-900 dark:border-neutral-600 dark:text-neutral-100">
+        <p className="mt-3 border-l-2 border-neutral-300 pl-3 text-sm leading-5 text-neutral-900 dark:border-neutral-600 dark:text-neutral-100">
           <span className="mr-1 font-semibold text-neutral-900 dark:text-white">Result:</span> {outcome}
         </p>
       )}

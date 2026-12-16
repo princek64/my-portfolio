@@ -91,12 +91,12 @@ export default function WorkDetail({
         return (
           <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-5 sm:p-6 mb-10 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(140px,auto)] sm:gap-x-10">
             <div className="min-w-0">
-              <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-tight">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-neutral-100 leading-9">
                 {metadata.title}
               </h1>
 
               {metadata.description && (
-                <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                <p className="mt-3 text-[15px] leading-6 text-neutral-600 dark:text-neutral-400">
                   {metadata.description}
                 </p>
               )}

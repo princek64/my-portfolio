@@ -183,7 +183,7 @@ html {
 }
 
 .prose {
-  @apply text-[#333333] dark:text-[#D4D4D4];
+  @apply text-neutral-800 dark:text-neutral-300;
 }
 
 .prose .anchor {
@@ -200,7 +200,7 @@ html {
 }
 
 .prose a {
-  @apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em] font-normal text-[#333333] dark:text-[#D4D4D4];
+  @apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em] font-normal text-neutral-800 dark:text-neutral-300;
 }
 
 .prose a:hover {
@@ -265,8 +265,8 @@ h6 {
 
 .prose > :first-child {
   /* Override removing top margin, causing layout shift */
-  margin-top: 1.25em !important;
-  margin-bottom: 1.25em !important;
+  margin-top: 20px !important;
+  margin-bottom: 20px !important;
 }
 
 pre::-webkit-scrollbar {
@@ -513,10 +513,30 @@ html.menu-open main > :not(nav) * {
 }
 
 /* Sizes follow the width on phones (column = viewport minus 48px), fixed from sm up. */
-.hd-head { font-size: clamp(32px, calc((100vw - 48px) / 7.5), 48px); }
-.hd-code { font-size: calc((100vw - 48px) / 20.6); }
+/* Whole pixels only, so a design tool's inspect panel shows clean numbers. round() is the
+   refinement; browsers without it keep the plain line above it. */
+.hd-head {
+  font-size: clamp(32px, calc((100vw - 48px) / 7.5), 48px);
+  font-size: clamp(32px, round(down, calc((100vw - 48px) / 7.5), 1px), 48px);
+  line-height: 1.02;
+  line-height: round(nearest, 1.02em, 1px);
+}
+.hd-sq {
+  margin-left: 0.1em;
+  width: 0.36em;
+  height: 0.36em;
+  margin-left: round(nearest, 0.1em, 2px);
+  width: round(nearest, 0.36em, 1px);
+  height: round(nearest, 0.36em, 1px);
+}
+.hd-code {
+  font-size: calc((100vw - 48px) / 20.6);
+  font-size: round(down, calc((100vw - 48px) / 20.6), 1px);
+  line-height: 1.55;
+  line-height: round(nearest, 1.55em, 1px);
+}
 @media (min-width: 640px) {
-  .hd-code { font-size: 20px; }
+  .hd-code { font-size: 20px; line-height: 28px; }
 }
 
 /* Switching views: the old one fades out fast, the new one fades in as its own motion starts. */
@@ -637,7 +657,8 @@ html.menu-open main > :not(nav) * {
 
 /* ─── Inspect mode ─────────────────────────────────────────────────────────── */
 html[data-inspect="on"] body * { cursor: crosshair !important; }
-html[data-inspect="on"] [data-inspect-ui], html[data-inspect="on"] [data-inspect-ui] * { cursor: pointer !important; }
+html[data-inspect="on"] [data-inspect-ui], html[data-inspect="on"] [data-inspect-ui] *,
+html[data-inspect="on"] [data-inspect-live], html[data-inspect="on"] [data-inspect-live] * { cursor: pointer !important; }
 @keyframes insp-ring {
   from { box-shadow: 0 0 0 0 rgba(71, 163, 243, 0.65); }
   to { box-shadow: 0 0 0 10px rgba(71, 163, 243, 0); }

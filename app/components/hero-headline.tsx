@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { Icon } from "./case-tabs";
+import { clearView, publishView } from "app/lib/view";
 
 // The hero headline with a Design / Code switch, the same switch the case studies use.
 // Both views sit in one grid cell, so the page never jumps when it flips.
@@ -59,9 +60,9 @@ const lineEndsOf = (lines: Line[]) => {
 };
 
 const PART_CLASS = {
-  kw: "text-neutral-400 dark:text-neutral-500",
-  ty: "text-neutral-500 dark:text-neutral-400",
-  at: "text-neutral-800 dark:text-neutral-200",
+  kw: "text-neutral-500 dark:text-neutral-400",
+  ty: "text-neutral-600 dark:text-neutral-300",
+  at: "text-neutral-900 dark:text-neutral-100",
 } as const;
 
 function Cursor({ blink }: { blink: boolean }) {
@@ -140,6 +141,12 @@ export function HeroHeadline() {
     const ro = new ResizeObserver(measure);
     ro.observe(track);
     return () => ro.disconnect();
+  }, [active]);
+
+  // Inspect reads the page differently in each view, so tell it which one is showing.
+  useEffect(() => {
+    publishView(active === 1 ? "code" : "design");
+    return () => clearView();
   }, [active]);
 
   function show(i: number) {
@@ -259,6 +266,7 @@ export function HeroHeadline() {
       <div
         ref={trackRef}
         role="tablist"
+        data-inspect-live
         aria-label="Headline view"
         className="relative inline-flex shrink-0 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800"
       >
@@ -312,12 +320,12 @@ export function HeroHeadline() {
             ref={headRef}
             data-drag={drag ? "true" : "false"}
             style={width === null ? undefined : { width }}
-            className="hd-head relative -mx-[9px] block whitespace-nowrap px-2 py-1 font-display font-semibold leading-[1.02] tracking-[-0.035em] sm:inline-block"
+            className="hd-head relative -mx-[9px] block whitespace-nowrap px-2 py-1 font-display font-semibold tracking-[-0.035em] sm:inline-block"
           >
             <span className="hd-line hd-l1 block">I design it.</span>
             <span className="hd-line hd-l2 block">
               I build it.
-              <span className="hd-sq ml-[0.1em] inline-block h-[0.36em] w-[0.36em] bg-neutral-900 dark:bg-white" />
+              <span className="hd-sq inline-block bg-neutral-900 dark:bg-white" />
             </span>
 
             {/* The selection box. Its bottom right corner is where the cursor drags. */}
@@ -372,7 +380,7 @@ export function HeroHeadline() {
         <span
           aria-hidden="true"
           data-on={active === 1}
-          className="hd-view hd-code col-start-1 row-start-1 pt-1 font-mono font-medium leading-[1.55] sm:leading-[1.4] tracking-[-0.03em]"
+          className="hd-view hd-code col-start-1 row-start-1 pt-1 font-mono font-medium tracking-[-0.03em]"
         >
           <TypedCode lines={codeFor(mode)} count={count} tick={tick} />
         </span>

@@ -100,7 +100,7 @@ export const ThemeSwitch: React.FC = () => {
   if (!mounted) {
     return (
       <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center pb-[2px]" aria-hidden="true">
-        <FaCircleHalfStroke className="h-[14px] w-[14px] text-[#1c1c1c] dark:text-[#D4D4D4]" />
+        <FaCircleHalfStroke className="h-[14px] w-[14px] text-neutral-900 dark:text-neutral-300" />
       </span>
     );
   }
@@ -115,7 +115,7 @@ export const ThemeSwitch: React.FC = () => {
       {/* The half-filled circle turns over, so the filled side swaps with the theme. */}
       <FaCircleHalfStroke
         className={`h-[14px] w-[14px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-          currentTheme === "dark" ? "rotate-180 text-[#D4D4D4]" : "rotate-0 text-[#1c1c1c]"
+          currentTheme === "dark" ? "rotate-180 text-[#D4D4D4]" : "rotate-0 text-neutral-900"
         }`}
       />
     </button>

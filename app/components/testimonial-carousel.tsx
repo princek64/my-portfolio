@@ -99,19 +99,19 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
                       href={socialLinks.linkedinRecommendations}
                       target="_blank"
                       rel="noopener"
-                      className="block text-sm font-medium leading-tight outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                      className="block text-sm font-medium leading-[18px] outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
                     >
                       {name}
                       <ArrowUpRight className="ml-1 inline-block align-[-1px]" />
                       <span className="sr-only">, recommendation on LinkedIn (opens in a new tab)</span>
                     </a>
-                    <span className="mt-0.5 block text-xs leading-snug text-neutral-600 dark:text-neutral-400">
+                    <span className="mt-0.5 block text-xs leading-4 text-neutral-600 dark:text-neutral-400">
                       {role}
                     </span>
                   </span>
                 </figcaption>
                 <blockquote className="mt-4">
-                  <p className="text-sm leading-relaxed">
+                  <p className="text-sm leading-[22px]">
                     {"“"}
                     {quote}
                     {"”"}

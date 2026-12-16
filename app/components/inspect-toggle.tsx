@@ -79,7 +79,7 @@ export function InspectToggle() {
       </button>
       <span className="sr-only" role="status">
         {on
-          ? "Inspect mode on. The page is paused. Press Tab to move through it: each thing you reach is read out with its size, spacing, type and colour. Press Escape to leave."
+          ? "Inspect mode on. The page is paused. The Design and Code switch changes how things are read: like a design tool, or like browser devtools. Press Tab to move through the page: each thing you reach is read out with its size, spacing, type and colour. Press Escape to leave."
           : wasOn
             ? "Inspect mode off."
             : ""}

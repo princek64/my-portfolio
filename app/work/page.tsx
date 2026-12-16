@@ -72,7 +72,7 @@ export default function Work() {
                   {title} {href.startsWith("/") ? <ArrowRight className="ml-1 inline-block align-[-1px]" /> : <ArrowUpRight className="ml-1 inline-block align-[-1px]" />}
                 </h3>
               </a>
-              <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+              <p className="mt-1 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
                 {description}
               </p>
               <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -103,7 +103,7 @@ export default function Work() {
               <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                 {project.title}
               </p>
-              <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed mt-0.5">
+              <p className="text-sm text-neutral-500 dark:text-neutral-400 leading-[22px] mt-0.5">
                 {project.summary}
               </p>
             </div>

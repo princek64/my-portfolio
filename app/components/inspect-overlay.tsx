@@ -2,143 +2,105 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { emSpacing, prettyFamily, shorthand, sizeAndLeading, toHex } from "app/lib/inspect";
+import type { Rect } from "app/lib/inspect";
+import { read, sentence, type Reading } from "app/lib/inspect-read";
+import { useView } from "app/lib/view";
+import { CodeCanvas, CodePanel } from "./inspect-code";
+import { DesignCanvas, DesignPanel } from "./inspect-design";
 
 /**
  * Inspect mode: point at anything and see its real size, spacing, type and
- * colours, read live from the page's own CSS. It's the handoff between design
- * and code, on the page itself.
+ * colours, read live from the page's own CSS.
  *
- * While it's on, the page underneath is frozen: clicks, drags and links do
- * nothing, so you can't trigger something by accident. Mouse and touch point at
- * things (a click or tap pins one), and Tab walks through the page for
- * keyboard users. Escape leaves.
+ * It follows the Design / Code switch in the hero. In Design it reads like a
+ * design tool's inspect panel (selection, size pill, red distance lines, a
+ * layout / type / fill panel). In Code it reads like browser devtools (the box
+ * model layers, the element, its classes and computed CSS). The switch stays
+ * live while Inspect is on, so you can flip between the two.
+ *
+ * Everything else on the page is frozen: clicks, drags and links do nothing, so
+ * nothing fires by accident. Mouse and touch point at things (a click or tap
+ * selects one), and Tab walks the page for keyboard users. Escape leaves.
  */
 
-type Sides = { t: number; r: number; b: number; l: number };
-type Rect = { x: number; y: number; w: number; h: number };
-type Reading = {
-  rect: Rect;
-  margin: Sides;
-  border: Sides;
-  padding: Sides;
-  label: string;
-  text: null | { family: string; weight: string; size: string; spacing: string | null; color: string | null };
-  fill: string | null;
+const rectOf = (el: Element): Rect => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left, y: r.top, w: r.width, h: r.height };
 };
 
-const n = (v: string) => parseFloat(v) || 0;
-const sides = (cs: CSSStyleDeclaration, p: "margin" | "padding"): Sides => ({
-  t: n(cs[`${p}Top`]),
-  r: n(cs[`${p}Right`]),
-  b: n(cs[`${p}Bottom`]),
-  l: n(cs[`${p}Left`]),
-});
-
-function read(el: Element): Reading {
-  const r = el.getBoundingClientRect();
-  const cs = getComputedStyle(el);
-  const ownText = Array.from(el.childNodes).some((c) => c.nodeType === 3 && (c.textContent ?? "").trim() !== "");
-  let fill: string | null = null;
-  for (let e: Element | null = el; e && !fill; e = e.parentElement) fill = toHex(getComputedStyle(e).backgroundColor);
-  return {
-    rect: { x: r.left, y: r.top, w: r.width, h: r.height },
-    margin: sides(cs, "margin"),
-    border: { t: n(cs.borderTopWidth), r: n(cs.borderRightWidth), b: n(cs.borderBottomWidth), l: n(cs.borderLeftWidth) },
-    padding: sides(cs, "padding"),
-    label: el.tagName.toLowerCase() + (el.id ? `#${el.id}` : ""),
-    text: ownText
-      ? {
-          family: prettyFamily(cs.fontFamily),
-          weight: cs.fontWeight,
-          size: sizeAndLeading(cs.fontSize, cs.lineHeight),
-          spacing: emSpacing(cs.letterSpacing, n(cs.fontSize)),
-          color: toHex(cs.color),
-        }
-      : null,
-    fill,
-  };
-}
-
-/** The same spec as a sentence, read out when someone tabs to something. */
-function sentence(rd: Reading): string {
-  const parts = [`${rd.label}, ${whole(rd.rect.w)} by ${whole(rd.rect.h)} pixels.`];
-  if (rd.text) {
-    parts.push(`${rd.text.family}, weight ${rd.text.weight}, ${rd.text.size} pixels${rd.text.spacing ? `, letter spacing ${rd.text.spacing}` : ""}.`);
-    if (rd.text.color) parts.push(`Text colour ${rd.text.color}.`);
-  }
-  if (rd.fill) parts.push(`Background ${rd.fill}.`);
-  const m = shorthand(rd.margin.t, rd.margin.r, rd.margin.b, rd.margin.l);
-  const pd = shorthand(rd.padding.t, rd.padding.r, rd.padding.b, rd.padding.l);
-  if (m) parts.push(`Margin ${m}.`);
-  if (pd) parts.push(`Padding ${pd}.`);
-  return parts.join(" ");
-}
-
-const grow = (r: Rect, s: Sides): Rect => ({ x: r.x - s.l, y: r.y - s.t, w: r.w + s.l + s.r, h: r.h + s.t + s.b });
-const shrink = (r: Rect, s: Sides): Rect => ({
-  x: r.x + s.l,
-  y: r.y + s.t,
-  w: Math.max(0, r.w - s.l - s.r),
-  h: Math.max(0, r.h - s.t - s.b),
-});
-const box = (r: Rect) => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}z`;
-const zero: Sides = { t: 0, r: 0, b: 0, l: 0 };
-const atLeastZero = (s: Sides): Sides => ({ t: Math.max(0, s.t), r: Math.max(0, s.r), b: Math.max(0, s.b), l: Math.max(0, s.l) });
-const whole = (v: number) => Math.round(v * 10) / 10;
-
-function Swatch({ hex }: { hex: string }) {
-  return (
-    <i
-      aria-hidden="true"
-      className="mr-1 inline-block h-2.5 w-2.5 rounded-[2px] border border-white/40 align-[-1px] dark:border-black/30"
-      style={{ background: hex }}
-    />
-  );
-}
+const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-inspect-ui]");
+/** Controls that keep working while Inspect is on (the Design / Code switch). */
+const isLive = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-inspect-live]");
 
 export function InspectOverlay({ onExit }: { onExit: () => void }) {
+  const view = useView();
   const [info, setInfo] = useState<Reading | null>(null);
+  const [other, setOther] = useState<Rect | null>(null);
   const [pinned, setPinned] = useState(false);
   const [say, setSay] = useState("");
-  const target = useRef<Element | null>(null);
+  const [coarse, setCoarse] = useState(false);
+
+  const sel = useRef<Element | null>(null); // what the panel describes: hovered, or pinned
+  const against = useRef<Element | null>(null); // what we measure to while something is pinned (Design)
   const pin = useRef(false);
   const frame = useRef(0);
+  const lens = useRef(view);
+  lens.current = view;
 
   useEffect(() => {
-    const isUi = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-inspect-ui]");
+    setCoarse(window.matchMedia("(pointer: coarse)").matches);
+  }, []);
+
+  useEffect(() => {
     const refresh = () => {
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
-        const el = target.current;
+        const el = sel.current;
+        const o = against.current;
         setInfo(el && el.isConnected ? read(el) : null);
+        setOther(o && o.isConnected && el && el.isConnected ? rectOf(o) : null);
       });
     };
     const aim = (el: Element | null) => {
-      target.current = el;
+      sel.current = el;
+      against.current = null;
       refresh();
     };
 
-    // What's under the pointer, looking through decorations marked data-inspect-skip
-    // (the headline's selection box covers the text, and the text is what you want).
+    // What's under the pointer, looking through decorations marked data-inspect-skip and
+    // everything inside them (the headline's selection box and handles cover the text, and
+    // the text is what you want).
     const pick = (x: number, y: number) =>
-      document.elementsFromPoint(x, y).find((el) => !isUi(el) && !el.hasAttribute("data-inspect-skip")) ?? null;
+      document.elementsFromPoint(x, y).find((el) => !isUi(el) && !el.closest("[data-inspect-skip]")) ?? null;
 
     const onMove = (e: PointerEvent) => {
-      if (pin.current || e.pointerType === "touch") return;
+      if (e.pointerType === "touch") return;
       const el = pick(e.clientX, e.clientY);
-      if (el) aim(el);
+      if (!el) return;
+      if (pin.current) {
+        // Pinned: the panel stays on the pinned thing. In Design, pointing at another
+        // thing draws the distance lines to it.
+        against.current = lens.current === "design" && el !== sel.current ? el : null;
+        refresh();
+      } else aim(el);
     };
-    // A press pins what's under it; pressing the pinned thing again lets go.
-    // Stopping it here keeps the page's own handlers (the draggable handle, tabs) from seeing it.
+
+    // A press selects what's under it. Stopping it here keeps the page's own handlers
+    // (the draggable handle, links) from seeing it. The Design / Code switch is let through.
     const onDown = (e: PointerEvent) => {
-      if (isUi(e.target)) return;
+      if (isUi(e.target) || isLive(e.target)) return;
       e.stopPropagation();
       const el = pick(e.clientX, e.clientY);
       if (!el) return;
-      if (pin.current && el === target.current) {
+      if (pin.current && el === sel.current) {
         pin.current = false;
+        against.current = null;
         setPinned(false);
+        refresh();
+      } else if (pin.current && e.pointerType === "touch" && lens.current === "design") {
+        // No hover on a phone, so a second tap measures to it.
+        against.current = el;
+        refresh();
       } else {
         aim(el);
         pin.current = true;
@@ -146,7 +108,7 @@ export function InspectOverlay({ onExit }: { onExit: () => void }) {
       }
     };
     const onClick = (e: MouseEvent) => {
-      if (isUi(e.target)) return;
+      if (isUi(e.target) || isLive(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
     };
@@ -154,7 +116,7 @@ export function InspectOverlay({ onExit }: { onExit: () => void }) {
       if (isUi(e.target) || pin.current) return;
       if (e.target instanceof Element) {
         aim(e.target);
-        setSay(sentence(read(e.target)));
+        setSay(sentence(read(e.target), lens.current));
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -183,94 +145,61 @@ export function InspectOverlay({ onExit }: { onExit: () => void }) {
     };
   }, [onExit]);
 
+  // Flipping the Design / Code switch changes the page underneath (and the lens), so start clean.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    sel.current = null;
+    against.current = null;
+    pin.current = false;
+    setPinned(false);
+    setInfo(null);
+    setOther(null);
+    setSay(view === "design" ? "Design inspect. Reads the page like a design tool: layout, type, fill and the distance between things." : "Code inspect. Reads the page like browser devtools: the element, its classes, computed CSS and the box model.");
+  }, [view]);
+
   const r = info?.rect;
-  const margin = info ? atLeastZero(info.margin) : zero;
-  const padBox = info && r ? shrink(r, info.border) : null;
-  const content = info && padBox ? shrink(padBox, info.padding) : null;
+  const small = window.innerWidth < 640;
+  // The panel sits on the side away from what you're pointing at.
+  const awayRight = !!r && r.x + r.w / 2 < window.innerWidth / 2;
+  const top = small && !!r && r.y + r.h / 2 > window.innerHeight * 0.55;
+  const place = small
+    ? `left-3 right-3 ${top ? "top-3" : "bottom-3"}`
+    : `bottom-3 ${awayRight ? "right-3" : "left-3"}`;
 
-  // The size tag sits under the thing, or above it if there's no room below.
-  let tagTop = 0;
-  let tagLeft = 0;
-  if (r) {
-    const below = r.y + r.h + margin.b + 8;
-    tagTop = below > window.innerHeight - 40 ? Math.max(8, r.y - margin.t - 28) : below;
-    tagLeft = Math.min(Math.max(8, r.x), Math.max(8, window.innerWidth - 120));
-  }
+  const design = view === "design";
 
-  const spacing = info ? [["margin", shorthand(info.margin.t, info.margin.r, info.margin.b, info.margin.l)], ["padding", shorthand(info.padding.t, info.padding.r, info.padding.b, info.padding.l)]] : [];
-
-  // Portalled to <body>: the toggle sits inside the animated hero, and a transformed ancestor
-  // would turn "fixed" into "fixed to the hero", drawing every box in the wrong place.
   return createPortal(
     <>
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90]">
-      {info && r && padBox && content && (
-        <>
-          <svg className="absolute inset-0 h-full w-full">
-            <path d={box(grow(r, margin)) + box(r)} fill="rgba(246,178,107,0.4)" fillRule="evenodd" />
-            <path d={box(padBox) + box(content)} fill="rgba(120,190,120,0.42)" fillRule="evenodd" />
-            <path d={box(content)} fill="rgba(71,163,243,0.3)" />
-            <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke="#47a3f3" strokeWidth={pinned ? 2 : 1.25} />
-          </svg>
-          <span
-            className="absolute whitespace-nowrap rounded bg-neutral-900 px-1.5 py-1 font-mono text-[11px] font-medium leading-none text-white dark:bg-white dark:text-neutral-900"
-            style={{ top: tagTop, left: tagLeft }}
-          >
-            {whole(r.w)} × {whole(r.h)}
-          </span>
-        </>
-      )}
+      <div aria-hidden="true" data-inspect-lens={view} className="pointer-events-none fixed inset-0 z-[90]">
+        {info && r && (design ? <DesignCanvas info={info} pinned={pinned} other={other} /> : <CodeCanvas info={info} pinned={pinned} />)}
 
-      {/* The spec, like the side panel in a design tool's dev mode. */}
-      <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-neutral-900/95 p-3 font-mono text-[11px] leading-[1.55] text-white shadow-lg sm:right-auto sm:w-[290px] dark:bg-white/95 dark:text-neutral-900">
-        {info && r ? (
-          <>
-            <div className="flex justify-between gap-3">
-              <span className="font-semibold">&lt;{info.label}&gt;</span>
-              <span className="opacity-70">{pinned ? "pinned, press to release" : `${whole(r.w)} × ${whole(r.h)}`}</span>
+        {/* The spec: a design tool's side panel, or a devtools pane. */}
+        <div className={`absolute ${place}`}>
+          {design ? (
+            <div
+              data-inspect-panel
+              className="w-full overflow-hidden rounded-xl border border-neutral-200 bg-white font-sans text-[11px] leading-[1.45] text-neutral-900 shadow-xl sm:w-[250px] dark:border-white/10 dark:bg-[#2c2c2c] dark:text-white"
+            >
+              <DesignPanel info={info} pinned={pinned} measuring={!!other} coarse={coarse} />
             </div>
-            {info.text && (
-              <div>
-                <span className="opacity-60">type </span>
-                {info.text.family} {info.text.weight} · {info.text.size}
-                {info.text.spacing ? ` · ${info.text.spacing}` : ""}
-              </div>
-            )}
-            {(info.text?.color || info.fill) && (
-              <div>
-                <span className="opacity-60">colour </span>
-                {info.text?.color && (
-                  <>
-                    <Swatch hex={info.text.color.split(" ")[0]} />
-                    {info.text.color}
-                    {info.fill ? "  " : ""}
-                  </>
-                )}
-                {info.fill && (
-                  <>
-                    <span className="opacity-60">{info.text?.color ? "on " : "fill "}</span>
-                    <Swatch hex={info.fill.split(" ")[0]} />
-                    {info.fill}
-                  </>
-                )}
-              </div>
-            )}
-            {spacing.map(([k, v]) => v && (
-              <div key={k}>
-                <span className="opacity-60">{k} </span>
-                {v}
-              </div>
-            ))}
-          </>
-        ) : (
-          <div>Point at anything, or press Tab. Esc to leave.</div>
-        )}
+          ) : (
+            <div
+              data-inspect-panel
+              className="w-full rounded-lg bg-neutral-900 p-3 font-mono text-[11px] leading-[1.55] text-white shadow-lg sm:w-[320px] dark:bg-white dark:text-neutral-900"
+            >
+              <CodePanel info={info} pinned={pinned} coarse={coarse} />
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-    {/* What tabbing to something sounds like: the drawing above is for eyes only. */}
-    <div className="sr-only" role="status">
-      {say}
-    </div>
+      {/* What tabbing to something sounds like: the drawing above is for eyes only. */}
+      <div className="sr-only" role="status">
+        {say}
+      </div>
     </>,
     document.body,
   );

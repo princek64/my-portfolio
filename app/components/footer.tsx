@@ -152,7 +152,7 @@ export default function Footer() {
       )}
 
       <div className="mt-12 border-t border-neutral-200 pt-8 font-sans text-neutral-800 dark:border-neutral-800 dark:text-neutral-200">
-        <div className="grid grid-cols-2 gap-8 pb-8 text-sm leading-relaxed">
+        <div className="grid grid-cols-2 gap-8 pb-8 text-sm leading-[22px]">
           <div>
             <a
               href={socialLinks.linkedin}

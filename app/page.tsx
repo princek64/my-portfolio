@@ -39,7 +39,7 @@ export default function Page() {
 
         {/* The bio and buttons run the full width under the photo, so no space is left empty. */}
         <div className="sm:col-span-2 sm:row-start-2">
-          <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-[15px] leading-relaxed">
+          <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-[15px] leading-6 prose-p:my-5">
             <p>
               I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
               behind the screens I was building. That&apos;s what drew me to design, so I did an MA in Digital Media
@@ -59,12 +59,12 @@ export default function Page() {
                 <span className="block font-display text-sm font-semibold tracking-[-0.01em] text-neutral-900 dark:text-white">
                   {title}
                 </span>
-                <span className="mt-1 block text-sm leading-snug text-neutral-600 dark:text-neutral-400">{text}</span>
+                <span className="mt-1 block text-sm leading-5 text-neutral-600 dark:text-neutral-400">{text}</span>
               </li>
             ))}
           </ul>
 
-          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-relaxed">
+          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-[15px] leading-6 prose-p:my-5">
             <p>
               Currently building{" "}
               <a
@@ -160,7 +160,7 @@ export default function Page() {
                     {external && <span className="sr-only">(opens in a new tab)</span>}
                   </h3>
                 </a>
-                <p className="mt-1 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+                <p className="mt-1 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
                   {description}
                 </p>
                 <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -184,7 +184,7 @@ export default function Page() {
 
       {/* ── Human section ─────────────────────────────────────────────── */}
       <div className="mb-4 mt-6 pt-6 border-t border-neutral-100 dark:border-neutral-800">
-        <div className="prose prose-neutral dark:prose-invert text-[15px] leading-relaxed mb-8">
+        <div className="prose prose-neutral dark:prose-invert text-[15px] leading-6 mb-8 prose-p:my-5">
           <p>
             When I'm not designing or coding, I'm usually throwing pottery, taking photos, brewing coffee at home, watching anime or listening to Pink Floyd. I also lead a small volunteer team at{" "}
             <a

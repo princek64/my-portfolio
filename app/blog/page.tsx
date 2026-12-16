@@ -32,7 +32,7 @@ export default function BlogPosts() {
               href={`/blog/${post.slug}`}
             >
               <div className="w-full flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-1 sm:space-y-0 sm:space-x-2">
-                <p className="text-black dark:text-white tracking-tight flex items-center gap-2">
+                <p className="text-neutral-900 dark:text-white tracking-tight flex items-center gap-2">
                   {post.metadata.title}
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-neutral-400 dark:text-neutral-500 font-normal">
                     →

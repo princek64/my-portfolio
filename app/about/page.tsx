@@ -15,7 +15,7 @@ export default function About() {
         i build it and i design it.
       </h1>
 
-      <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-relaxed">
+      <div className="prose prose-neutral dark:prose-invert mb-8 text-[15px] leading-6 prose-p:my-5">
         <p>
           i've spent seven years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
         </p>

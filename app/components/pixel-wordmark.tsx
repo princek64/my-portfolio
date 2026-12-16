@@ -332,7 +332,7 @@ export function PixelWordmark() {
         viewBox={`0 ${VB_Y} 320 ${VB_H}`}
         role="img"
         aria-label="Prince"
-        className="-mt-[6.2px] block h-[46.2px] w-auto text-[#111111] dark:text-neutral-100"
+        className="-mt-[6px] block h-[46px] w-auto text-[#111111] dark:text-neutral-100"
       >
         <title>Prince</title>
         <text

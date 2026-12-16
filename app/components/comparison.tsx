@@ -37,7 +37,7 @@ function Side({ side, plain }: { side: ComparisonSide; plain?: boolean }) {
         />
       </div>
       {side.caption && (
-        <span className="block mt-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 leading-relaxed">
+        <span className="block mt-2 text-xs font-mono text-neutral-500 dark:text-neutral-400 leading-5">
           {side.caption}
         </span>
       )}

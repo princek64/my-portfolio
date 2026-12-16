@@ -102,7 +102,7 @@ export default function WorkWithMe() {
       <h1 className="mb-6 mt-5 font-display text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-neutral-900 dark:text-white sm:text-5xl">
         Design engineer in London.
       </h1>
-      <div className="prose prose-neutral mb-8 text-[15px] leading-relaxed dark:prose-invert">
+      <div className="prose prose-neutral mb-8 text-[15px] leading-6 dark:prose-invert prose-p:my-5">
         <p>
           I take products from idea to something people can use. I design the interface, then build it in code, so nothing
           gets lost between the two. Seven years of frontend, an MA in Digital Media Design, and work with startups,
@@ -131,7 +131,7 @@ export default function WorkWithMe() {
               <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-neutral-900 dark:text-white">
                 {service.name}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">{service.summary}</p>
+              <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">{service.summary}</p>
               <ul className="mt-4 flex flex-col gap-1.5 border-t border-neutral-100 pt-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
                 {service.points.map((point) => (
                   <li key={point} className="flex items-start gap-2.5">
@@ -154,7 +154,7 @@ export default function WorkWithMe() {
         <p className="mb-6 mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           If one of these sounds like yours, let&apos;s talk.
         </p>
-        <ul className="flex flex-col gap-3 text-[15px] leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+        <ul className="flex flex-col gap-3 text-[15px] leading-6 text-neutral-800 dark:text-neutral-300">
           {goodFit.map((item) => (
             <li key={item} className="flex items-start gap-3">
               <span aria-hidden="true" className="mt-[9px] inline-block h-[6px] w-[6px] shrink-0 bg-neutral-900 dark:bg-white" />
@@ -174,7 +174,7 @@ export default function WorkWithMe() {
               <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-neutral-900 dark:text-white">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">{step.text}</p>
+              <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -194,7 +194,7 @@ export default function WorkWithMe() {
                   <span className="block font-display text-base font-semibold tracking-[-0.02em] text-neutral-900 group-hover:underline dark:text-white">
                     {project.title}
                   </span>
-                  <span className="mt-1 block text-sm leading-snug text-neutral-600 dark:text-neutral-400">
+                  <span className="mt-1 block text-sm leading-5 text-neutral-600 dark:text-neutral-400">
                     {project.outcome}
                   </span>
                 </span>
@@ -227,7 +227,7 @@ export default function WorkWithMe() {
         <h2 id="start" className="font-display text-2xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
           Have a project in mind?
         </h2>
-        <p className="mb-5 mt-2 text-[15px] leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+        <p className="mb-5 mt-2 text-[15px] leading-6 text-neutral-800 dark:text-neutral-300">
           Tell me what you&apos;re building. I&apos;ll tell you if I can help.
         </p>
         <Actions />

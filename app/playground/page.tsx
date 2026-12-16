@@ -31,17 +31,17 @@ function Experiment({
     <section aria-labelledby={id} className="mt-14">
       <h2
         id={id}
-        className="text-lg font-semibold tracking-tight text-black dark:text-white"
+        className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white"
       >
         {title}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+      <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
         {intro}
       </p>
       <div className="mt-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-5">
         {children}
       </div>
-      <ul className="mt-4 space-y-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+      <ul className="mt-4 space-y-2 text-sm leading-[22px] text-neutral-600 dark:text-neutral-300">
         {decisions.map((d) => (
           <li key={d} className="pl-4 relative before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-neutral-400 dark:before:bg-neutral-600">
             {d}
@@ -106,7 +106,7 @@ function PlayCard({
             {external && <span className="sr-only">(opens in a new tab)</span>}
           </Anchor>
         </h3>
-        <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">{description}</p>
+        <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">{description}</p>
         <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span className="font-medium">Shows:</span> {shows}
         </p>
@@ -122,7 +122,7 @@ export default function Playground() {
       <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
         playground.
       </h1>
-      <p className="text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+      <p className="text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
         Small things I make out of curiosity. They all work, so click them,
         tab through them and break them.
       </p>
@@ -130,11 +130,11 @@ export default function Playground() {
       <section aria-labelledby="lanyard" className="mt-10">
         <h2
           id="lanyard"
-          className="text-lg font-semibold tracking-tight text-black dark:text-white"
+          className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white"
         >
           The Lanyard Archive
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#333333] dark:text-[#D4D4D4]">
+        <p className="mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
           The passes I kept from events around London. Pick one up, turn it
           over, or try the buttons on the Solana badge.
         </p>
