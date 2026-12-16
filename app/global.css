@@ -634,3 +634,15 @@ html.menu-open main > :not(nav) * {
   animation: none;
   mix-blend-mode: normal;
 }
+
+/* ─── Inspect mode ─────────────────────────────────────────────────────────── */
+html[data-inspect="on"] body * { cursor: crosshair !important; }
+html[data-inspect="on"] [data-inspect-ui], html[data-inspect="on"] [data-inspect-ui] * { cursor: pointer !important; }
+@keyframes insp-ring {
+  from { box-shadow: 0 0 0 0 rgba(71, 163, 243, 0.65); }
+  to { box-shadow: 0 0 0 10px rgba(71, 163, 243, 0); }
+}
+.insp-hint { animation: insp-ring 1.1s ease-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  .insp-hint { animation: none; }
+}

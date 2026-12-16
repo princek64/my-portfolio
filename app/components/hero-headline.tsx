@@ -321,7 +321,7 @@ export function HeroHeadline() {
             </span>
 
             {/* The selection box. Its bottom right corner is where the cursor drags. */}
-            <span className="hd-box absolute inset-0 border border-neutral-900 dark:border-white">
+            <span data-inspect-skip className="hd-box absolute inset-0 border border-neutral-900 dark:border-white">
               {["-left-1 -top-1", "-right-1 -top-1", "-bottom-1 -left-1"].map((pos) => (
                 <span
                   key={pos}
