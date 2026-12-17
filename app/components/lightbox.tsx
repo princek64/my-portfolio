@@ -35,6 +35,8 @@ type Props = {
   onClose: (lastIndex: number) => void;
 };
 
+// Must also be listed in `images.qualities` in next.config.js (tests/photo-quality.test.mjs checks it).
+const LIGHTBOX_QUALITY = 90;
 const GAP = 16; // space between neighbouring photos while swiping
 const RADIUS = 8; // the grid tile's corner radius (rounded-lg)
 
@@ -370,6 +372,7 @@ export function Lightbox({ photos, start, linkLabel = "View original", getTile, 
             width: d.w,
             height: d.h,
             sizes: "100vw",
+            quality: LIGHTBOX_QUALITY,
             loading: "eager",
           });
           // The grid tile's small copy is already on screen, so it stands in until the sharp one arrives.

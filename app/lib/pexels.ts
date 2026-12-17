@@ -54,7 +54,9 @@ export async function getPexelsPhotos(): Promise<PexelsPhoto[]> {
     )
     .map((photo: any) => ({
       id: photo.id,
-      url: photo.src?.large || photo.src?.original,
+      // The full-size file. Pexels' own `large` is squeezed into a 940x650 box (a portrait comes out
+      // about 366x650 px), which turns soft on a phone. next/image makes the sizes the page needs.
+      url: photo.src?.original || photo.src?.large2x || photo.src?.large,
       alt: photo.alt || "",
       width: photo.width,
       height: photo.height,

@@ -6,6 +6,9 @@ const nextConfig = {
     "/og": ["./app/og/*.woff", "./app/og/*.jpg"],
   },
   images: {
+    // 75 is the default for the grid tiles. 90 is for the full-screen photo viewer (app/components/lightbox.tsx),
+    // where a photo fills the screen and the extra detail shows.
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",
