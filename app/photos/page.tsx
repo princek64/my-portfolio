@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   description: "My Photos",
 };
 
+// The photo list is cached for a day (app/lib/pexels.ts), so the page is saved for the same day.
+// The two numbers have to match (tests/cache-settings.test.mjs).
+export const revalidate = 86400;
+
 export default async function Photos() {
   const pexelsPhotos = await getPexelsPhotos();
 
