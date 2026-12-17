@@ -108,7 +108,7 @@ export function Navbar() {
       // status bar, and without that reach it showed through above the header.
       // The blur lives on the backing, not the bar: a blur or transform on the
       // bar itself would make the full screen menu inside it size itself to the bar.
-      className={`lg:mb-16 mb-12 py-5 md:sticky md:top-0 md:z-40 md:transition-transform md:duration-300 motion-reduce:transition-none max-md:before:hidden before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:bottom-0 before:-z-10 before:border-b before:border-neutral-200 before:bg-white/[0.97] before:opacity-0 before:backdrop-blur-xl before:transition-opacity before:duration-300 before:content-[''] data-[scrolled=true]:before:opacity-100 dark:before:border-neutral-800 dark:before:bg-[#121212]/[0.97] ${
+      className={`lg:mb-10 mb-12 py-5 md:sticky md:top-0 md:z-40 md:transition-transform md:duration-300 motion-reduce:transition-none max-md:before:hidden before:pointer-events-none before:absolute before:inset-x-0 before:-top-24 before:bottom-0 before:-z-10 before:border-b before:border-neutral-200 before:bg-white/[0.97] before:opacity-0 before:backdrop-blur-xl before:transition-opacity before:duration-300 before:content-[''] data-[scrolled=true]:before:opacity-100 dark:before:border-neutral-800 dark:before:bg-[#121212]/[0.97] ${
         hidden && !menuOpen ? "md:-translate-y-[calc(100%+1px)]" : ""
       }`}
     >

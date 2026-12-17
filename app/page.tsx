@@ -44,9 +44,8 @@ export default function Page() {
           <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-base leading-[26px] prose-p:my-5">
             <p>
               I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
-              behind the screens I was building. That&apos;s what drew me to design, so I did an MA in Digital Media
-              Design. Now I get involved earlier: I talk to users, find where they get stuck, and design and build a
-              simpler way to do what they came to do.
+              behind the screens, so I did an MA in Digital Media Design. Now I get involved earlier: I talk to users,
+              find where they get stuck, and design and build a simpler way to do what they came to do.
             </p>
           </div>
 
@@ -66,7 +65,7 @@ export default function Page() {
             ))}
           </ul>
 
-          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-base leading-[26px] prose-p:my-5">
+          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-base leading-[26px] prose-p:my-5 lg:mb-5">
             <p>
               Currently building{" "}
               <a

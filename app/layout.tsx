@@ -138,7 +138,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="antialiased flex flex-col items-center justify-center mx-auto mt-2 lg:mt-8 mb-20 lg:mb-40">
+      <body className="antialiased flex flex-col items-center justify-center mx-auto mt-2 mb-20 lg:mb-40">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:p-4 focus:bg-white focus:text-black focus:z-50 dark:focus:bg-black dark:focus:text-white">
           Skip to content
         </a>
