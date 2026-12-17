@@ -114,8 +114,10 @@ html {
   transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-link:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .nav-link:hover::after {
+    width: 100%;
+  }
 }
 
 .nav-link.active::after {
@@ -147,17 +149,21 @@ html {
   margin: -12px;
 }
 
-.card-lift:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .card-lift:hover {
+    transform: translateY(-3px);
+  }
 }
 
 /* ─── Footer social icon brand colours ──────────────────────────────────── */
-.social-github:hover   { color: #94a3b8 !important; }
-.social-linkedin:hover { color: #0a66c2 !important; }
-.social-devto:hover    { color: #6366f1 !important; }
-.social-dribbble:hover { color: #ea4c89 !important; }
-.social-email:hover    { color: #22c55e !important; }
-.social-twitter:hover  { color: #94a3b8 !important; }
+@media (hover: hover) {
+  .social-github:hover   { color: #94a3b8 !important; }
+  .social-linkedin:hover { color: #0a66c2 !important; }
+  .social-devto:hover    { color: #6366f1 !important; }
+  .social-dribbble:hover { color: #ea4c89 !important; }
+  .social-email:hover    { color: #22c55e !important; }
+  .social-twitter:hover  { color: #94a3b8 !important; }
+}
 
 /* ─── Section divider ────────────────────────────────────────────────────── */
 .section-divider {
@@ -204,8 +210,10 @@ html {
   @apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em] font-normal text-neutral-800 dark:text-neutral-300;
 }
 
-.prose a:hover {
-  @apply dark:decoration-neutral-400 decoration-neutral-600;
+@media (hover: hover) {
+  .prose a:hover {
+    @apply dark:decoration-neutral-400 decoration-neutral-600;
+  }
 }
 
 .prose .anchor:after {
@@ -443,18 +451,28 @@ html.menu-open main > :not(nav) * {
   min-height: 48px;
 }
 
-.mobile-menu-link:hover,
 .mobile-menu-link.active {
   color: #171717;
+}
+
+@media (hover: hover) {
+  .mobile-menu-link:hover {
+    color: #171717;
+  }
 }
 
 .dark .mobile-menu-link {
   color: #a3a3a3;
 }
 
-.dark .mobile-menu-link:hover,
 .dark .mobile-menu-link.active {
   color: #f5f5f5;
+}
+
+@media (hover: hover) {
+  .dark .mobile-menu-link:hover {
+    color: #f5f5f5;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

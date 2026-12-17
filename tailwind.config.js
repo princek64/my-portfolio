@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  // hover: styles only apply on devices that can really hover. On a phone, a tap otherwise leaves the
+  // element stuck in its hover look until you tap somewhere else.
+  future: { hoverOnlyWhenSupported: true },
   darkMode: "class",
   content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./public/**/*.svg"],
   theme: {
