@@ -4,6 +4,10 @@ import { CustomMDX } from "app/components/mdx";
 import { formatDate, getBlogPosts } from "app/lib/posts";
 import { metaData } from "app/config";
 
+// Only the blog post pages listed below exist. Any other address is a 404 straight away, instead of a
+// page drawn on the first visit and then saved as a 404 (every probe like /blog/wp-login cost a render).
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   let posts = getBlogPosts();
 

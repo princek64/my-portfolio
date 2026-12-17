@@ -71,3 +71,20 @@ test("nothing in app/ is forced to be built on every visit", () => {
   }
   assert.deepEqual(offenders, [], "these are built on every visit; save them with `revalidate` instead");
 });
+
+test("blog and case study pages only exist for the addresses listed, anything else is a plain 404", () => {
+  for (const file of ["app/blog/[slug]/page.tsx", "app/work/[slug]/page.tsx"]) {
+    const src = read(file);
+    assert.match(src, /^export const dynamicParams\s*=\s*false\s*;/m, `${file} needs \`export const dynamicParams = false;\``);
+    assert.match(src, /export async function generateStaticParams/, `${file} needs generateStaticParams for dynamicParams = false`);
+  }
+});
+
+test("/og lets the edge keep each picture and caps the title length", () => {
+  const src = read("app/og/route.tsx");
+  const header = src.match(/"cache-control":\s*"([^"]+)"/);
+  assert.ok(header, 'app/og/route.tsx must send a lower case "cache-control" header (upper case would sit beside ImageResponse\'s own)');
+  assert.match(header[1], /s-maxage=\d+/, "the edge only keeps a response that has s-maxage");
+  assert.match(header[1], /max-age=31536000/, "browsers should keep the same one-year rule as before");
+  assert.match(src, /searchParams\.get\("title"\)\?\.slice\(0,\s*\d+\)/, "the title is capped");
+});

@@ -15,6 +15,10 @@ function getCaseStudy(slug: string) {
   return item && study ? { item, study } : null;
 }
 
+// Only the case study pages listed below exist. Any other address is a 404 straight away, instead of a
+// page drawn on the first visit and then saved as a 404 (every probe like /work/wp-login cost a render).
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return caseStudyItems
     .map((p) => getWorkSlug(p))

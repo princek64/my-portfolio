@@ -12,7 +12,8 @@ const assets = Promise.all([
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const title = url.searchParams.get("title");
+  // A real title is a few dozen characters. The cap only stops a silly one from making a slow picture.
+  const title = url.searchParams.get("title")?.slice(0, 200) ?? null;
   const isHome = !title || title === metaData.seoTitle;
 
   const [regular, medium, photo] = await assets;
@@ -55,6 +56,10 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
+      // Same picture for the same address, so the edge keeps it (s-maxage). The rest is what
+      // ImageResponse already sends, so browsers behave as before. The key is lower case on
+      // purpose: it has to replace ImageResponse's own cache-control, not sit beside it.
+      headers: { "cache-control": "public, immutable, no-transform, max-age=31536000, s-maxage=31536000, stale-while-revalidate" },
       fonts: [
         { name: "DM Sans", data: regular, weight: 400, style: "normal" },
         { name: "DM Sans", data: medium, weight: 500, style: "normal" },
