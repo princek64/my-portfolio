@@ -33,7 +33,7 @@ export function GridImage({ src, alt, sizes }: { src: string; alt: string; sizes
         src={src}
         fill
         sizes={sizes}
-        priority
+        preload
         onLoad={() => setState("loaded")}
         onError={() => setState("failed")}
         className={`object-cover transition-opacity duration-500 ease-out motion-reduce:transition-none ${

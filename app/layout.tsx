@@ -82,7 +82,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cx(GeistSans.variable, GeistMono.variable, spaceGrotesk.variable, pixelify.variable)}>
+    // next-themes sets the theme class on <html> before React loads, so React is told to expect the difference.
+    <html lang="en" suppressHydrationWarning className={cx(GeistSans.variable, GeistMono.variable, spaceGrotesk.variable, pixelify.variable)}>
       <head>
         <link
           rel="alternate"

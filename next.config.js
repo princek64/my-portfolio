@@ -1,11 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
-  experimental: {
-    outputFileTracingIncludes: {
-      "/og": ["./app/og/*.woff", "./app/og/*.jpg"],
-    },
+  // The picture route reads its fonts and photo from disk, so they have to travel with it.
+  outputFileTracingIncludes: {
+    "/og": ["./app/og/*.woff", "./app/og/*.jpg"],
   },
   images: {
     remotePatterns: [
@@ -14,6 +12,17 @@ const nextConfig = {
         hostname: "images.pexels.com",
       },
     ],
+  },
+  // Next 16 sends the tab icons with max-age=0, so a browser would ask again on every page. They
+  // change at most once an hour (the December hat), so let browsers and the edge keep them for that long.
+  // Keep this number equal to `revalidate` in the three icon files (tests/cache-settings.test.mjs).
+  async headers() {
+    return [
+      {
+        source: "/:icon(icon|apple-icon|favicon.ico)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" }],
+      },
+    ];
   },
   async redirects() {
     return [

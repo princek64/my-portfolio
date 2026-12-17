@@ -26,11 +26,12 @@ export async function generateStaticParams() {
     .map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string };
-}): Promise<Metadata | undefined> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+): Promise<Metadata | undefined> {
+  const params = await props.params;
   const found = getCaseStudy(params.slug);
   if (found) {
     return {
@@ -41,11 +42,12 @@ export async function generateMetadata({
   }
 }
 
-export default function WorkDetail({
-  params,
-}: {
-  params: { slug: string };
-}) {
+export default async function WorkDetail(
+  props: {
+    params: Promise<{ slug: string }>;
+  }
+) {
+  const params = await props.params;
   const found = getCaseStudy(params.slug);
 
   if (!found) notFound();
@@ -57,7 +59,7 @@ export default function WorkDetail({
 
   const { metadata, content } = study;
   const techTags = metadata.tech?.split(",").map((t) => t.trim()) ?? [];
-  
+
   // also merge tools/tags from design case studies if they exist in the metadata
   let additionalTags: string[] = [];
   if ((metadata as any).tools) {

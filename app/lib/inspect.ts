@@ -9,10 +9,14 @@ const FAMILY_NAMES: Record<string, string> = {
   geistmono: "Geist Mono",
 };
 
-/** "__spaceGrotesk_e44081, __spaceGrotesk_Fallback_e44081" -> "Space Grotesk" */
+/**
+ * next/font names a family differently per Next version, so both are read:
+ * "__spaceGrotesk_e44081, __spaceGrotesk_Fallback_e44081" (Next 14) and
+ * "spaceGrotesk, "spaceGrotesk Fallback"" (Next 16) both give "Space Grotesk".
+ */
 export function prettyFamily(css: string): string {
   const first = css.split(",")[0]?.trim().replace(/^["']|["']$/g, "") ?? "";
-  const m = first.match(/^__(.+?)_[0-9a-f]{6}$/i);
+  const m = first.match(/^(?:__)?([A-Za-z][A-Za-z0-9]*?)(?:_[0-9a-f]{6})?$/);
   if (m) {
     const known = FAMILY_NAMES[m[1].toLowerCase()];
     if (known) return known;

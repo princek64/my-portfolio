@@ -76,7 +76,7 @@ export function ProjectShowcase({
             width={image.width}
             height={image.height}
             sizes={image.sizes}
-            priority={priority}
+            preload={priority}
             className="absolute"
             style={{
               left: `${image.left}cqw`,

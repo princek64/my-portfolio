@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import type { ComponentType, JSX } from "react";
 import type { WrapData } from "./data";
 import { Gap, Busiest, Communities } from "./slides/middle";
 import { BigNumber, Cover, Mix } from "./slides/open";

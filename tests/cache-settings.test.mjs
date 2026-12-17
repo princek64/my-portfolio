@@ -88,3 +88,14 @@ test("/og lets the edge keep each picture and caps the title length", () => {
   assert.match(header[1], /max-age=31536000/, "browsers should keep the same one-year rule as before");
   assert.match(src, /searchParams\.get\("title"\)\?\.slice\(0,\s*\d+\)/, "the title is capped");
 });
+
+test("next.config keeps the tab icons for as long as the icon files redraw them", () => {
+  const [seconds] = ICON_FILES.map(pageRevalidate);
+  const config = readFileSync(new URL("../next.config.js", import.meta.url), "utf8");
+  const header = config.match(/source:\s*"[^"]*icon[^"]*",\s*headers:\s*\[\{\s*key:\s*"Cache-Control",\s*value:\s*"([^"]+)"/);
+  assert.ok(header, "next.config.js needs a Cache-Control header for the icon paths (Next 16 would send max-age=0)");
+  const maxAge = Number(header[1].match(/(?:^|,\s*)max-age=(\d+)/)?.[1]);
+  const sMaxAge = Number(header[1].match(/s-maxage=(\d+)/)?.[1]);
+  assert.equal(maxAge, seconds, `browsers keep the icon ${maxAge}s but it is redrawn every ${seconds}s`);
+  assert.equal(sMaxAge, seconds, `the edge keeps the icon ${sMaxAge}s but it is redrawn every ${seconds}s`);
+});

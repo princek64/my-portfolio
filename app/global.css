@@ -1,3 +1,6 @@
+/* pixelprince.dev brand tokens. An @import has to come before every other rule. */
+@import "../public/brand/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -31,8 +34,6 @@ body::after {
   background-size: 200px 200px;
 }
 
-/* pixelprince.dev brand tokens */
-@import "../public/brand/tokens.css";
 
 ::selection {
   background-color: #47a3f3;

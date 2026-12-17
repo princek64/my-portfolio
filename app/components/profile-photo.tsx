@@ -209,7 +209,7 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
           unoptimized
           width={160}
           height={160}
-          priority
+          preload
         />
         {/* The wrapper carries the light outline, so it follows the head's shape. */}
         <span className="pp-catwrap">
