@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ImageGrid } from "app/components/image-grid";
+import { PhotoGrid } from "app/components/photo-grid";
 import type { PexelsPhoto } from "app/lib/pexels";
 
 const PAGE_SIZE = 12;
@@ -13,12 +13,15 @@ export function PexelsGrid({ photos }: { photos: PexelsPhoto[] }) {
 
   return (
     <>
-      <ImageGrid
+      <PhotoGrid
         columns={3}
-        images={visiblePhotos.map((photo) => ({
+        linkLabel="View on Pexels"
+        photos={visiblePhotos.map((photo) => ({
           src: photo.url,
           alt: photo.alt,
           href: photo.pexelsUrl,
+          width: photo.width,
+          height: photo.height,
         }))}
       />
 
