@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { ImageGrid } from "app/components/image-grid";
 import { PexelsGrid } from "app/components/pexels-grid";
+import { PhotoGrid } from "app/components/photo-grid";
 import { getPexelsPhotos } from "app/lib/pexels";
 
 export const metadata: Metadata = {
@@ -20,9 +20,9 @@ export default async function Photos() {
     <section className="animate-page-enter">
       <h1 className="mb-8 text-2xl font-medium tracking-tight">Photos</h1>
 
-      <ImageGrid
+      <PhotoGrid
         columns={3}
-        images={[
+        photos={[
           {
             src: "/photos/photo4.jpg",
             alt: "Pottery Workshop",
