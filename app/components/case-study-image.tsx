@@ -8,6 +8,8 @@ interface CaseStudyImageProps {
   plain?: boolean;
   width?: number;
   height?: number;
+  /** On a computer, reach 120px past the text on both sides. For screenshots full of small text. */
+  wide?: boolean;
 }
 
 export function CaseStudyImage({
@@ -17,9 +19,10 @@ export function CaseStudyImage({
   plain = false,
   width = 1600,
   height = 1000,
+  wide = false,
 }: CaseStudyImageProps) {
   return (
-    <figure className="my-8">
+    <figure className={wide ? "my-8 lg:-mx-[120px]" : "my-8"}>
       <div
         className={
           plain
@@ -32,7 +35,7 @@ export function CaseStudyImage({
           alt={alt}
           width={width}
           height={height}
-          sizes="(max-width: 768px) 100vw, 700px"
+          sizes={wide ? "(max-width: 768px) 100vw, (max-width: 1023px) 700px, 880px" : "(max-width: 768px) 100vw, 700px"}
           className="w-full h-auto"
         />
       </div>

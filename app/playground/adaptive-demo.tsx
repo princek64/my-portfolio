@@ -844,7 +844,8 @@ function Grid({ list }: { list: Flight[] }) {
   );
 }
 
-export function AdaptiveDemo() {
+/** `reasonFirst` puts the line saying why this layout was picked under the question, instead of small at the bottom. */
+export function AdaptiveDemo({ reasonFirst = false }: { reasonFirst?: boolean }) {
   const [text, setText] = useState(starters[0]);
   const [title, setTitle] = useState(starters[0]);
   const [intent, setIntent] = useState<Intent>(() => interpret(starters[0]));
@@ -955,6 +956,11 @@ export function AdaptiveDemo() {
         <p aria-live="polite" className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
           {summary}
         </p>
+        {reasonFirst && (
+          <p className="mt-3 border-l-2 border-neutral-900 pl-3 text-base leading-6 text-neutral-900 dark:border-white dark:text-neutral-100">
+            <span className="font-semibold">Why this view:</span> {intent.why}
+          </p>
+        )}
         <p className="mt-3 flex flex-wrap gap-2 text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
           <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Searching from all London airports</span>
           {intent.next3 && <span className="rounded-full border border-neutral-200 px-3 py-1 dark:border-neutral-700">Next 3 months, Oct to Dec 2026</span>}
@@ -1004,9 +1010,11 @@ export function AdaptiveDemo() {
           </div>
         )}
 
-        <p className="mt-5 font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
-          [{layoutNames[intent.layout]}] {intent.why}
-        </p>
+        {!reasonFirst && (
+          <p className="mt-5 font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+            [{layoutNames[intent.layout]}] {intent.why}
+          </p>
+        )}
       </div>
       <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
         Sample flights ({flights.length.toLocaleString("en-GB")}), not real fares. A keyword matcher stands in for the language model.

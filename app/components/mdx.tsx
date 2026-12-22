@@ -6,6 +6,7 @@ import { highlight } from "sugar-high";
 import { TweetComponent } from "./tweet";
 import { CaptionComponent } from "./caption";
 import { YouTubeComponent } from "./youtube";
+import { FlightDemo, ReasonBeforeAfter, StudyScores } from "./flight-study";
 import { ImageGrid } from "./image-grid";
 import { CaseStudyImage } from "./case-study-image";
 import { Comparison } from "./comparison";
@@ -145,6 +146,9 @@ let components = {
   CaseTabs,
   CaseTab,
   MarmaladeLogo,
+  StudyScores,
+  FlightDemo,
+  ReasonBeforeAfter,
   a: CustomLink,
   StaticTweet: TweetComponent,
   Caption: CaptionComponent,
