@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-// Work history for the home page. Every line comes from the CV, so change both together.
+// Work history for the home page. The lines come from the CV and the case studies, so change them together.
 
 type Job = {
   when: string;
@@ -18,6 +18,18 @@ const Num = ({ children }: { children: ReactNode }) => (
 );
 
 export const jobs: Job[] = [
+  {
+    when: "2026 to now",
+    role: "Design Engineer, volunteer",
+    where: "Scottish Tech Army",
+    text: "Designed and built Community Christmas for Marmalade Trust, so people spending Christmas alone can find a lunch, carols or company nearby.",
+    points: [
+      <>
+        <Num>300+ events</Num> are live, and hundreds of people visit each week.
+      </>,
+    ],
+    links: [{ href: "/work/community-christmas-map", label: "Community Christmas" }],
+  },
   {
     when: "2026",
     role: "Design Engineer, contract",
