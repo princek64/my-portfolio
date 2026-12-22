@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Puts the page's CSS inside the HTML instead of a separate file. First visits on a slow phone paint
+  // about 0.5s sooner, but every page's HTML grows (about 25 kB to 78 kB gzipped) and fast connections get a bit slower.
+  experimental: { inlineCss: true },
   // The picture route reads its fonts and photo from disk, so they have to travel with it.
   outputFileTracingIncludes: {
     "/og": ["./app/og/*.woff", "./app/og/*.jpg"],
