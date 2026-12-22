@@ -666,8 +666,23 @@ html.menu-open main > :not(nav) * {
   .pp-cat img, .pp[data-on="true"] .pp-cat img { transform: none; transition: none; }
 }
 
-/* ─── Theme switch: the new theme spreads out from the button ───────────────
-   Uses the View Transitions API; browsers without it just switch. */
+/* ─── Theme switch: the new theme spreads out from the button in pixels ─────
+   Uses the View Transitions API; browsers without it just switch. The wipe
+   itself is in app/lib/pixel-wipe.ts. */
+.pixel-toggle {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+/* A 44px tap area around the 32px button, without moving the header. */
+.pixel-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+/* Pressed: the icon drops by one of its own pixels. */
+.pixel-toggle:active svg {
+  transform: translateY(2px);
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

@@ -4,9 +4,36 @@ import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ThemeProviderProps } from "next-themes";
-import { FaCircleHalfStroke } from "react-icons/fa6";
+import { ICON_PATHS, MOON, STEPS, SUN, pixelWipe } from "app/lib/pixel-wipe";
 
 const storageKey = 'theme-preference';
+const WIPE_MS = 700;
+const ICON_FRAME_MS = 55;
+
+/** One frame of the sun and moon icon: 9 by 9 cells at 2px each, so every edge lands on a whole pixel. */
+function PixelIcon({ frame, className = "" }: { frame: number; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 9 9"
+      width="18"
+      height="18"
+      fill="currentColor"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={`h-[18px] w-[18px] text-neutral-900 dark:text-[#D4D4D4] ${className}`}
+    >
+      <path d={ICON_PATHS[frame]} />
+    </svg>
+  );
+}
+
+/** At rest CSS picks the icon, so it is right from the first paint, before any script has run. */
+const RestingIcon = () => (
+  <>
+    <PixelIcon frame={SUN} className="dark:hidden" />
+    <PixelIcon frame={MOON} className="hidden dark:block" />
+  </>
+);
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   return (
@@ -25,6 +52,10 @@ export const ThemeSwitch: React.FC = () => {
   const { setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const [currentTheme, setCurrentTheme] = React.useState<'light' | 'dark'>('light');
+  // The frame the icon is on while it turns from sun to moon or back. Null at rest.
+  const [frame, setFrame] = React.useState<number | null>(null);
+  const frameTimer = React.useRef(0);
+  React.useEffect(() => () => window.clearInterval(frameTimer.current), []);
 
   const getColorPreference = (): 'light' | 'dark' => {
     if (typeof window !== 'undefined') {
@@ -61,10 +92,22 @@ export const ThemeSwitch: React.FC = () => {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [setTheme]);
 
-  // The new theme spreads out as a circle from the button, over the old one.
+  const playIcon = (from: number, to: number) => {
+    window.clearInterval(frameTimer.current);
+    let at = from;
+    frameTimer.current = window.setInterval(() => {
+      at += Math.sign(to - from);
+      if (at === to) window.clearInterval(frameTimer.current);
+      setFrame(at === to ? null : at);
+    }, ICON_FRAME_MS);
+  };
+
+  // The new theme spreads out from the button in square pixels, over the old one.
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-    const apply = () => {
+    const [from, to] = newTheme === 'dark' ? [SUN, MOON] : [MOON, SUN];
+    window.clearInterval(frameTimer.current);
+    const apply = (startFrame: number | null = null) => {
       localStorage.setItem(storageKey, newTheme);
       // Set the class now, not on next-themes' next render, so the browser
       // captures the new theme as the "after" picture.
@@ -72,7 +115,10 @@ export const ThemeSwitch: React.FC = () => {
       root.classList.remove('light', 'dark');
       root.classList.add(newTheme);
       root.style.colorScheme = newTheme;
-      flushSync(() => reflectPreference(newTheme));
+      flushSync(() => {
+        reflectPreference(newTheme);
+        setFrame(startFrame);
+      });
     };
 
     const doc = document as Document & {
@@ -87,20 +133,27 @@ export const ThemeSwitch: React.FC = () => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    // Worked out before the switch starts, as the page is frozen from then until the wipe runs.
+    const paths = pixelWipe(x, y, window.innerWidth, window.innerHeight);
+    const steps = paths.map((d, i) => ({ clipPath: `path("${d}")`, offset: i / STEPS, easing: 'step-end' }));
 
-    doc.startViewTransition(apply).ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 700, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' }
-      );
-    });
+    doc.startViewTransition(() => apply(from)).ready.then(
+      () => {
+        playIcon(from, to);
+        document.documentElement.animate([...steps, { ...steps[STEPS - 1], offset: 1 }], {
+          duration: WIPE_MS,
+          pseudoElement: '::view-transition-new(root)',
+        });
+      },
+      // The browser skipped the wipe (a second press, or the tab was hidden). The theme has still changed.
+      () => setFrame(null)
+    );
   };
 
   if (!mounted) {
     return (
-      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center pb-[2px]" aria-hidden="true">
-        <FaCircleHalfStroke className="h-[14px] w-[14px] text-neutral-900 dark:text-neutral-300" />
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center" aria-hidden="true">
+        <RestingIcon />
       </span>
     );
   }
@@ -110,14 +163,9 @@ export const ThemeSwitch: React.FC = () => {
       type="button"
       aria-label={`Switch to ${currentTheme === "light" ? "dark" : "light"} mode`}
       onClick={toggleTheme}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center pb-[2px] transition-opacity duration-300 hover:opacity-90"
+      className="pixel-toggle relative inline-flex h-8 w-8 shrink-0 items-center justify-center"
     >
-      {/* The half-filled circle turns over, so the filled side swaps with the theme. */}
-      <FaCircleHalfStroke
-        className={`h-[14px] w-[14px] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-          currentTheme === "dark" ? "rotate-180 text-[#D4D4D4]" : "rotate-0 text-neutral-900"
-        }`}
-      />
+      {frame === null ? <RestingIcon /> : <PixelIcon frame={frame} />}
     </button>
   );
 };
