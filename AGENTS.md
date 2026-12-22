@@ -2,6 +2,15 @@
 
 Decisions in this file are already made. Follow them when the task touches the same area. Do not ask first.
 
+## How we work
+
+- **Checking.** Test what you changed, once. Run the full tests once at the end. No benchmarks, before and after comparisons or repeat runs unless asked. Go deep only for risky work: upgrades, caching, anything that could take the site down or lose data.
+- **Visual work.** Build your own pick on a preview link, and hand over the other options at the same time (an interactive mock with two or three versions) so they can be compared. Say which one you would choose and why.
+- **Merging to main.** Bug fixes, new Pexels photos and tests can go live once the tests and the build pass. Say so afterwards. Anything that changes how the site looks or reads waits for "merge it".
+- **Scope.** Do what was asked. List anything else worth doing at the end and leave it alone.
+- **Safari.** Only Chromium is available to test in. After a visual or touch change, name the one or two things to look at on an iPhone.
+- **Facts.** Never invent numbers, quotes or outcomes in case studies. Ask, or leave a marked gap.
+
 ## Phone screenshots in case studies
 
 Mobile case-study images must be the device only. No matte, padding, coloured canvas, or border outside the phone bezel.
