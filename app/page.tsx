@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
-import { socialLinks } from "./config";
+import { RESUME_URL, socialLinks } from "./config";
+import { Experience } from "./components/experience";
 import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
@@ -33,7 +33,7 @@ export default function Page() {
           <div className="mb-5 flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <InspectToggle />
             <GridToggle />
-            <p>Design Engineer based in London</p>
+            <p className="[text-wrap:balance]">Design Engineer in London, open to full-time roles</p>
           </div>
 
           <HeroHeadline />
@@ -83,12 +83,23 @@ export default function Page() {
           </div>
 
           <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link
-              href="/work-with-me"
-              className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
-            >
-              Get in touch
-            </Link>
+            <div className="flex items-center gap-2">
+              <a
+                href={socialLinks.email}
+                className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-transparent bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
+              >
+                Email me
+              </a>
+              <a
+                href={RESUME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-neutral-300 text-neutral-900 hover:border-neutral-500 dark:border-neutral-700 dark:text-white dark:hover:border-neutral-500 transition-colors duration-200"
+              >
+                Resume
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
             <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
               {[
                 { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
@@ -131,6 +142,10 @@ export default function Page() {
         </div>
       </section>
 
+      <section aria-labelledby="experience" className="mt-20">
+        <SectionLabel id="experience">experience</SectionLabel>
+        <Experience />
+      </section>
 
       <section aria-labelledby="playground" className="mt-20">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>

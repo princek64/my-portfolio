@@ -62,18 +62,18 @@ export default function Footer() {
 
   const getInTouchSubtext = isAbout
     ? "i'm based in London and open to full-time roles. if you're building something where design and engineering need to speak the same language, let's talk."
-    : "open to full-time roles, projects, and interesting problems. the best way to reach me is by email.";
+    : "i'm based in London and open to full-time roles. the best way to reach me is by email.";
 
   return (
     <footer className="w-full mt-16 md:mt-24 border-t border-neutral-100 dark:border-neutral-800 pt-8">
       {!isWorkWithMe && (
         <div className="mb-10">
           <h2 className="text-base font-medium tracking-tight text-neutral-800 dark:text-neutral-200 mb-2">
-            have a project in mind?
+            looking for a design engineer?
           </h2>
           <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-5">
             {getInTouchSubtext}{" "}
-            looking for help on a project?{" "}
+            got a freelance project?{" "}
             <a
               href="/work-with-me"
               className="text-neutral-800 underline decoration-neutral-400 decoration-[0.1em] underline-offset-2 transition-colors hover:decoration-neutral-700 dark:text-neutral-200 dark:decoration-neutral-600 dark:hover:decoration-neutral-400"
@@ -86,7 +86,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 flex-wrap">
               <a
                 href={socialLinks.email}
-                className="max-sm:hidden inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
+                className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg
                   bg-neutral-900 text-white dark:bg-white dark:text-neutral-900
                   hover:opacity-85 transition-opacity duration-200"
                 aria-label="Say hello by email"

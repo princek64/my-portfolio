@@ -5,9 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeSwitch } from "./theme-switch";
 import { PixelWordmark } from "./pixel-wordmark";
-
-// The CV lives in Google Drive, so there is one copy to keep up to date.
-const RESUME_URL = "https://drive.google.com/file/d/1QEwz7bUCWFSGm8zxo9FZ14FUf7A3FqHv/view?usp=sharing";
+import { RESUME_URL } from "../config";
 
 const navItems = {
   "/work": { name: "Work" },
