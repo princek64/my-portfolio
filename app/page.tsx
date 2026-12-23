@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { RESUME_URL, socialLinks } from "./config";
+import { socialLinks } from "./config";
 import { Experience } from "./components/experience";
 import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
@@ -83,23 +83,12 @@ export default function Page() {
           </div>
 
           <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <div className="flex items-center gap-2">
-              <a
-                href={socialLinks.email}
-                className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-transparent bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
-              >
-                Email me
-              </a>
-              <a
-                href={RESUME_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg border border-neutral-300 text-neutral-900 hover:border-neutral-500 dark:border-neutral-700 dark:text-white dark:hover:border-neutral-500 transition-colors duration-200"
-              >
-                Resume
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </div>
+            <a
+              href={socialLinks.email}
+              className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
+            >
+              Say hello
+            </a>
             <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
               {[
                 { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
@@ -147,6 +136,11 @@ export default function Page() {
         <Experience />
       </section>
 
+      <section aria-labelledby="kind-words" className="mt-20">
+        <SectionLabel id="kind-words">what people say</SectionLabel>
+        <TestimonialCarousel items={testimonials} />
+      </section>
+
       <section aria-labelledby="playground" className="mt-20">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
@@ -190,12 +184,6 @@ export default function Page() {
         <div className="mt-10 flex flex-wrap gap-3">
           <PillLink href="/playground">Try the experiments</PillLink>
         </div>
-      </section>
-
-
-      <section aria-labelledby="kind-words" className="mt-20">
-        <SectionLabel id="kind-words">what people say</SectionLabel>
-        <TestimonialCarousel items={testimonials} />
       </section>
 
       {/* ── Human section ─────────────────────────────────────────────── */}
