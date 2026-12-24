@@ -1,8 +1,7 @@
-import { iconResponse } from "./icon-art";
+import { tabIcon } from "./icon-art";
 
-export const size = { width: 32, height: 32 };
-export const contentType = "image/png";
+export const contentType = "image/svg+xml";
 
 export default function Icon() {
-  return iconResponse(32, { round: 3 });
+  return tabIcon();
 }
