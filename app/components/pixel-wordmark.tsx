@@ -21,7 +21,7 @@ const DOT_CSS = 1.33; // dot pitch in css px
 // The artboard has some room above the word, for the Santa hat.
 const VB_Y = -14;
 const VB_H = 104;
-const VB_W = 380;
+const VB_W = 240;
 // The logo is drawn in css pixels. This is one of them, in artboard units, at the 46px height.
 const PX = VB_H / 46;
 // Where the top left corner of the P sits: 7px in and 16px down. The 7px is room for the hat,
@@ -334,10 +334,10 @@ export function PixelWordmark() {
         xmlns="http://www.w3.org/2000/svg"
         viewBox={`0 ${VB_Y} ${VB_W} ${VB_H}`}
         role="img"
-        aria-label="Prince Kukreja"
+        aria-label="Prince"
         className="-mt-[6px] block h-[46px] w-auto text-[#111111] dark:text-neutral-100"
       >
-        <title>Prince Kukreja</title>
+        <title>Prince</title>
         <g transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${PX})`} fill="currentColor">
           <path d={LOGO_MARK} />
           <path d={LOGO_NAME} />
