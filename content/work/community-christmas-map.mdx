@@ -37,13 +37,13 @@ The brief was a map and a submission form. Talking to the team, I found out ther
 
 ## Who uses it
 
-- **Visitors** type a postcode or town and get nearby events as a list, with a map one tap away.
+- **Visitors** type a postcode or town and get nearby events as a list, and can switch to a map.
 - **Hosts** fill in a short form. No account, and a private link to change the event later.
 - **Staff** get a portal. Nothing goes live until they approve it, and it opens on what needs doing.
 
-## The thing that wasn't in the brief
+## Not in the brief
 
-Marmalade Trust's phone line is how a lot of people actually find an event. Someone rings, a staff member looks something up and reads it out. That was happening in a spreadsheet.
+Marmalade Trust's phone line is how a lot of people find an event. Someone rings, a staff member looks something up and reads it out. That was happening in a spreadsheet.
 
 So I built a caller search. Staff type where the caller lives, tick the events worth reading out, and copy a ready-written message with times, cost, booking and step-free access already in it. It uses the same data as the public site, laid out so it's easy to read out on a call.
 
@@ -74,13 +74,13 @@ Below that there's a small Christmas game, a new one each week, so there's still
 
 The whole site is about one day, so it should look like it. On Christmas Eve and Christmas Day you get lights, snow and a robin by the search box.
 
-The Marmalade Trust logo joins in. Hover the orange slice and it puts on a costume, a different one each time. Try it:
+The Marmalade Trust logo dresses up too. Hover the orange slice and it puts on a costume, a different one each time. Try it:
 
 <MarmaladeLogo />
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
-  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="Nothing nearby? Help first" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="When nothing is nearby" width={802} height={1626} plain />
   <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game" width={802} height={1626} plain />
 </div>
 
@@ -105,7 +105,7 @@ It also means the app has to run without it. There's a local JSON file with 52 s
 
 Someone might open this standing in the street on Christmas Day, so it has to work with a bad connection or none.
 
-A service worker saves the pages already opened, the events list, place lookups and the map pieces already seen. With no signal, a typed town is still matched against saved events. The saved copy is also used when a page takes more than four seconds, not just when the network fails outright.
+A service worker saves the pages already opened, the events list, place lookups and the map pieces already seen. With no signal, a typed town is still matched against saved events. The saved copy is also used when a page takes more than four seconds to load.
 
 The map has two implementations: a vector map, and a lighter backup that can stand in. The home page fetches the backup's code ahead of time so it is ready, and only preloads the heavier vector map once the page is idle, and never on a slow or data-saving connection.
 
@@ -117,7 +117,7 @@ Private data is filtered out twice before anything reaches the browser. The Apps
 
 ## Design rules in the code
 
-The rules from the design tab are checked automatically. Colours, radii and breakpoints are tokens in one stylesheet with no hard-coded values left in components. ESLint blocks grey small text, bare browser checkboxes and hand-built close buttons. A unit test fails if the share image's colours drift from the tokens. The browser tests check that icons sit level with their labels on every button and link, and fails if a map library's own controls ever appear.
+The rules from the design tab are checked automatically. Colours, radii and breakpoints are tokens in one stylesheet with no hard-coded values left in components. ESLint blocks grey small text, bare browser checkboxes and hand-built close buttons. A unit test fails if the share image's colours drift from the tokens. The browser tests check that icons sit level with their labels on every button and link, and that a map library's own controls never appear.
 
 ## Tests
 

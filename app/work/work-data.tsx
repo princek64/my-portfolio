@@ -196,7 +196,7 @@ export const workItems: WorkItem[] = [
     title: "HealthOpx",
     year: 2022,
     description: "Connects community organisations, hospitals, and insurers around better care. Built to support value-based partnerships.",
-    summary: "Healthcare connections platform. Built the React frontend.",
+    summary: "Connects community organisations, hospitals and insurers. Built the React frontend.",
     url: "https://healthopx.com/",
     slug: "healthopx",
     capabilities: ["Frontend"],

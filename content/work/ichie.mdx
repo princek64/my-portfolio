@@ -37,11 +37,11 @@ It pulls the guest list from Luma, so you don't type in people you already saw. 
 
 ## One choice
 
-I wanted it to feel like a notebook, not a dashboard. A CRM usually shows numbers and pipelines. Ichie shows people and what you remember about them, in plain type with lots of white space and one muted colour.
+I wanted it to feel like a notebook. Most CRMs are full of numbers and pipelines. Ichie shows people and what you remember about them, in plain type with lots of white space and one muted colour.
 
 ## What I decided against
 
-**A native app first.** My first plan was React Native, because you log people in the moment, on your phone. I built a web app instead. It's one codebase, updates go out straight away and it still works offline. The cost is that a web app can do less on an iPhone. I'm building a native version now, sharing the same logic.
+**A native app first.** My first plan was React Native, because you add people on your phone, right after you meet them. I built a web app instead. It's one codebase, updates go out straight away and it still works offline. The downside is that a web app can do less on an iPhone. I'm building a native version now, sharing the same logic.
 
 **Pasting in a guest list.** You could copy the guest list from Luma and paste it in. But Ichie can already fetch that list from the event link, so the paste box wasn't getting used. I took it out.
 
@@ -62,7 +62,7 @@ Live. I use it after events, so I soon notice what's broken. Next: a fuller time
 
 - Row-level security is on every core table, so each person's records stay private.
 - Every server route checks who's signed in, and the app never uses a service-role key, so those rules always apply.
-- A security pass fixed a server request flaw and added security headers.
+- I did a security review, fixed a server request flaw and added security headers.
 
 ## Design system and accessibility
 
@@ -75,7 +75,7 @@ Live. I use it after events, so I soon notice what's broken. Next: a fuller time
 
 ## A lesson
 
-A report that tab switching felt sluggish took five rounds to fix, because the first few missed the cause. The bottom navigation was copied into every page instead of sitting in one shared layout, so every tab switch remounted the whole page.
+A report that tab switching felt slow took five rounds to fix, because the first few missed the cause. The bottom navigation was copied into every page instead of sitting in one shared layout, so every tab switch remounted the whole page.
 
 </CaseTab>
 </CaseTabs>

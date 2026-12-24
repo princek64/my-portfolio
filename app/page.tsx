@@ -43,9 +43,9 @@ export default function Page() {
         <div className="sm:col-span-2 sm:row-start-2">
           <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-base leading-[26px] prose-p:my-5">
             <p>
-              I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
-              behind the screens, so I did an MA in Digital Media Design. Now I get involved earlier: I talk to users,
-              find where they get stuck, and design and build a simpler way to do what they came to do.
+              I&apos;ve spent seven years building for the web. I started in frontend and got curious about why
+              screens are designed the way they are, so I did an MA in Digital Media Design. Now I also talk to users,
+              see where they get stuck, then design and build the fix.
             </p>
           </div>
 
@@ -144,7 +144,7 @@ export default function Page() {
       <section aria-labelledby="playground" className="mt-20">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-          Things I make out of curiosity.
+          Things I make for fun.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-10">
           {personalProjects.map(({ title, href, preview, description, shows }) => {
@@ -213,7 +213,7 @@ export default function Page() {
               sizes="(max-width: 768px) 100vw, 60vw"
             />
             <figcaption className="absolute bottom-0 left-0 right-0 px-4 py-3 text-xs font-medium text-white bg-gradient-to-t from-black/60 to-transparent">
-              Clay studies
+              Pottery
             </figcaption>
           </figure>
           <figure className="relative h-36 md:col-span-2 md:h-auto overflow-hidden rounded-2xl bg-neutral-100 dark:bg-neutral-900">
@@ -237,7 +237,7 @@ export default function Page() {
               sizes="(max-width: 768px) 50vw, 40vw"
             />
             <figcaption className="absolute bottom-0 left-0 right-0 px-3 py-2 text-xs font-medium text-white bg-gradient-to-t from-black/60 to-transparent">
-              Field notes
+              Working from the mountains
             </figcaption>
           </figure>
         </div>

@@ -123,8 +123,8 @@ export default function Playground() {
         playground.
       </h1>
       <p className="text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
-        Small things I make out of curiosity. They all work, so click them,
-        tab through them and break them.
+        Small things I make for fun. They all work, so click around and try to
+        break them.
       </p>
 
       <section aria-labelledby="lanyard" className="mt-10">

@@ -43,7 +43,7 @@ export const services = [
 export const goodFit = [
   "A new product that needs its first version, designed and built.",
   "An existing product whose front end has got messy, or that has no design system yet.",
-  "An idea you want to test with real people before you commit to a full build.",
+  "An idea you want to test before you pay for a full build.",
   "A redesign that needs user research behind it.",
   "A product that uses AI, where the interface has to show what the model did and why.",
   "A charity or community project that needs a site that works for everyone.",
@@ -51,7 +51,7 @@ export const goodFit = [
 
 export const steps = [
   { n: "1", title: "Talk", text: "A short call about the problem, who it's for and what you need." },
-  { n: "2", title: "Plan", text: "A clear scope, timeline and price, agreed before any work starts." },
+  { n: "2", title: "Plan", text: "We agree the scope, timeline and price before I start." },
   { n: "3", title: "Design and build", text: "I design and build side by side, and show you the work regularly." },
   { n: "4", title: "Hand over", text: "You get the code, notes on the decisions, and a handover so your team can run it." },
 ];

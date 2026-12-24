@@ -164,7 +164,7 @@ export const londonDesignGuide: Showcase = {
   title: "London Design Guide",
   year: 2026,
   description:
-    "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
+    "A guide to London’s design events, communities and open roles.",
   tags: ["Product design", "Development"],
   url: "https://www.londondesignguide.co.uk/",
   linkLabel: "Live site",

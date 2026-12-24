@@ -151,7 +151,7 @@ export default function WorkWithMe() {
       <section aria-labelledby="good-fit" className="mt-20">
         <SectionLabel id="good-fit" className="mb-1">projects that suit me</SectionLabel>
         <p className="mb-6 mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          If one of these sounds like yours, let&apos;s talk.
+          If one of these sounds like yours, send me a message.
         </p>
         <ul className="flex flex-col gap-3 text-base leading-[26px] text-neutral-800 dark:text-neutral-300">
           {goodFit.map((item) => (
@@ -224,7 +224,7 @@ export default function WorkWithMe() {
       {/* ── Ask ─────────────────────────────────────────────────────── */}
       <section aria-labelledby="start" className="mt-20 rounded-[20px] border border-neutral-200 p-6 dark:border-neutral-800">
         <h2 id="start" className="font-display text-2xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
-          Have a project in mind?
+          Got a project?
         </h2>
         <p className="mb-5 mt-2 text-base leading-[26px] text-neutral-800 dark:text-neutral-300">
           Tell me what you&apos;re building. I&apos;ll tell you if I can help.
