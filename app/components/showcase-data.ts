@@ -33,7 +33,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Redesigned onboarding, discovery and planning for a social events app, and built an interactive prototype the team could try before building.",
     tags: ["Product design", "Design systems", "Prototyping"],
-    outcome: "Handed to the team with 50 logged design decisions, after 7 user interviews.",
+    outcome: "The main change is live: browsing events and planning a night out now have their own place.",
     slug: "getsociable",
     url: "https://getsociable.app/",
     linkLabel: "Live app",
