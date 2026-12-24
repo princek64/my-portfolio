@@ -39,6 +39,12 @@ It pulls the guest list from Luma, so you don't type in people you already saw. 
 
 I wanted it to feel like a notebook, not a dashboard. A CRM usually shows numbers and pipelines. Ichie shows people and what you remember about them, in plain type with lots of white space and one muted colour.
 
+## What I decided against
+
+**A native app first.** My first plan was React Native, because you log people in the moment, on your phone. I built a web app instead. It's one codebase, updates go out straight away and it still works offline. The cost is that a web app can do less on an iPhone. I'm building a native version now, sharing the same logic.
+
+**Pasting in a guest list.** You could copy the guest list from Luma and paste it in. But Ichie can already fetch that list from the event link, so the paste box wasn't getting used. I took it out.
+
 ## Now
 
 Live. I use it after events, which keeps me honest about what's broken. Next: a richer timeline for each person and simpler onboarding.
