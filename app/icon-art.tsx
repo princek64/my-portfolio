@@ -1,46 +1,11 @@
 import { ImageResponse } from "next/og";
+import { LOGO_BLUE, LOGO_CROWN, LOGO_P } from "./components/logo-shapes";
 
-// The tab icon: a pixel P on a dark tile, drawn on a 16 by 16 grid.
-// In December the P wears a Santa hat. On 1 January it goes back to the crown by itself,
+// The tab icon: the P from the logo, with its crown, on a dark tile. The tile is 64 by 64.
+// In December the P wears a Santa hat. On 1 January the hat comes off by itself,
 // because the icon is drawn when it is asked for, not saved as a file.
 
-type Cell = [x: number, y: number, w: number, h: number];
-
-const row = (y: number, from: number, to: number): Cell => [from, y, to - from + 1, 1];
-
-// The rest of the year the P wears the same crown as the i in the navbar.
-const CROWNED_P: Cell[] = [
-  row(5, 3, 11),
-  row(6, 3, 12),
-  row(7, 3, 4), row(7, 11, 12),
-  row(8, 3, 4), row(8, 11, 12),
-  row(9, 3, 12),
-  row(10, 3, 11),
-  ...[11, 12, 13, 14].map((y) => row(y, 3, 4)),
-];
-
-const CROWN: Cell[] = [
-  row(1, 3, 3), row(1, 7, 8), row(1, 12, 12),
-  row(2, 3, 4), row(2, 6, 9), row(2, 11, 12),
-  row(3, 3, 12),
-];
-
-// The December version is drawn on single pixels so the hat has room above the P.
-const WITH_HAT_P: Cell[] = [
-  row(4, 3, 11),
-  row(5, 3, 12),
-  row(6, 3, 4), row(6, 11, 12),
-  row(7, 3, 4), row(7, 11, 12),
-  row(8, 3, 12),
-  row(9, 3, 11),
-  ...[10, 11, 12, 13, 14].map((y) => row(y, 3, 4)),
-];
-
-const HAT_RED: Cell[] = [row(0, 5, 7), row(1, 4, 9), row(2, 3, 9)];
-const HAT_WHITE: Cell[] = [[10, 1, 2, 2], row(3, 2, 11)];
-
-const BLUE = "#47a3f3";
-const BLUE_PIXEL: Cell = [11, 13, 2, 2];
+const HAT_RED = "#d8322f";
 
 export function santaSeason(now = new Date()) {
   return now.getUTCMonth() === 11; // December, back to normal on 1 January
@@ -49,38 +14,31 @@ export function santaSeason(now = new Date()) {
 export function iconResponse(px: number, { pad = 0, round = 0, tile = false } = {}) {
   const hat = santaSeason();
   const art = px - pad * 2;
-  const u = art / 16;
-  const square = (c: Cell, color: string, key: string) => (
-    <div
-      key={key}
-      style={{
-        position: "absolute",
-        left: pad + c[0] * u,
-        top: pad + c[1] * u,
-        width: c[2] * u,
-        height: c[3] * u,
-        background: color,
-      }}
-    />
-  );
-  const p = hat ? WITH_HAT_P : CROWNED_P;
   return new ImageResponse(
     (
       <div
         style={{
           display: "flex",
-          position: "relative",
           width: px,
           height: px,
+          padding: pad,
           background: "#121212",
           borderRadius: tile ? 0 : round * (px / 16),
         }}
       >
-        {p.map((c, i) => square(c, "#ffffff", `p${i}`))}
-        {hat && HAT_RED.map((c, i) => square(c, "#d8322f", `r${i}`))}
-        {hat && HAT_WHITE.map((c, i) => square(c, "#ffffff", `w${i}`))}
-        {!hat && CROWN.map((c, i) => square(c, BLUE, `c${i}`))}
-        {hat && square(BLUE_PIXEL, BLUE, "b")}
+        <svg width={art} height={art} viewBox="0 0 64 64">
+          <g transform={hat ? "translate(15.5 23) scale(0.82)" : "translate(10.4 8.4) scale(1.06)"}>
+            <path d={LOGO_P} fill="#ffffff" />
+            <path d={LOGO_CROWN} fill={LOGO_BLUE} />
+          </g>
+          {hat && (
+            <g transform="translate(25 23) rotate(-12) scale(0.64)">
+              <path d="M-17 0 C-15 -16 -4 -26 13 -24 C10 -18 13 -8 19 0 Z" fill={HAT_RED} />
+              <circle cx="14" cy="-24" r="5.2" fill="#ffffff" />
+              <rect x="-20" y="-4" width="42" height="8" rx="4" fill="#ffffff" />
+            </g>
+          )}
+        </svg>
       </div>
     ),
     { width: px, height: px },
