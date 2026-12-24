@@ -24,6 +24,21 @@ const HAT_RED = "#d8322f";
 // The pixel hat: 10 columns by 6 rows. R is red, W is white.
 const PIXEL_HAT = ["...RRR....", "..RRRRRR..", ".RRRRRRRWW", ".RRRRRRRWW", "WWWWWWWWW.", "WWWWWWWWW."];
 
+// The dot on the i is a pixel crown. It is already made of pixels, so it stays put while the letters
+// turn to dots. The letters use the dotless i, and screen readers get "Prince" from the label.
+const LETTERS = "Pr\u0131nce";
+const CROWN = [
+  "#....##....#",
+  "##...##...##",
+  "###.####.###",
+  "############",
+  "############",
+  "............",
+  "############",
+];
+const CROWN_BLUE = "#47a3f3";
+const CROWN_CELL = VB_H / 46; // 1 css px at the 46px height
+
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -110,7 +125,7 @@ export function PixelWordmark() {
       }
       const baseline = Math.round((66 - VB_Y) * scale);
       const left = Math.round(12 * scale);
-      octx.fillText("Prince", left, baseline);
+      octx.fillText(LETTERS, left, baseline);
       const px = octx.getImageData(0, 0, W, H).data;
 
       // Measure the word: where its left edge, top and baseline are, and how
@@ -344,8 +359,29 @@ export function PixelWordmark() {
           fontSize="64"
           fill="currentColor"
         >
-          Prince
+          {LETTERS}
         </text>
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox={`0 ${VB_Y} 320 ${VB_H}`}
+        shapeRendering="crispEdges"
+        className="pointer-events-none absolute -top-[6px] left-0 block h-[46px] w-auto"
+      >
+        {CROWN.flatMap((row, r) =>
+          row.split("").map((ch, c) =>
+            ch === "#" ? (
+              <rect
+                key={`${r}-${c}`}
+                x={(30 + c) * CROWN_CELL}
+                y={VB_Y + (12 + r) * CROWN_CELL}
+                width={CROWN_CELL}
+                height={CROWN_CELL}
+                fill={CROWN_BLUE}
+              />
+            ) : null,
+          ),
+        )}
       </svg>
       <svg
         ref={hatRef}
