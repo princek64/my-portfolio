@@ -11,7 +11,7 @@ const WIPE_MS = 700;
 const ICON_FRAME_MS = 55;
 
 /** One frame of the sun and moon icon: 9 by 9 cells at 2px each, so every edge lands on a whole pixel. */
-function PixelIcon({ frame, className = "" }: { frame: number; className?: string }) {
+function PixelIcon({ frame, big = false, className = "" }: { frame: number; big?: boolean; className?: string }) {
   return (
     <svg
       viewBox="0 0 9 9"
@@ -20,7 +20,7 @@ function PixelIcon({ frame, className = "" }: { frame: number; className?: strin
       fill="currentColor"
       shapeRendering="crispEdges"
       aria-hidden="true"
-      className={`h-[18px] w-[18px] text-neutral-900 dark:text-[#D4D4D4] ${className}`}
+      className={`${big ? "h-[72px] w-[72px] sm:h-[108px] sm:w-[108px]" : "h-[18px] w-[18px]"} text-neutral-900 dark:text-[#D4D4D4] ${className}`}
     >
       <path d={ICON_PATHS[frame]} />
     </svg>
@@ -28,10 +28,10 @@ function PixelIcon({ frame, className = "" }: { frame: number; className?: strin
 }
 
 /** At rest CSS picks the icon, so it is right from the first paint, before any script has run. */
-const RestingIcon = () => (
+const RestingIcon = ({ big }: { big?: boolean }) => (
   <>
-    <PixelIcon frame={SUN} className="dark:hidden" />
-    <PixelIcon frame={MOON} className="hidden dark:block" />
+    <PixelIcon frame={SUN} big={big} className="dark:hidden" />
+    <PixelIcon frame={MOON} big={big} className="hidden dark:block" />
   </>
 );
 
@@ -48,7 +48,8 @@ export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   );
 }
 
-export const ThemeSwitch: React.FC = () => {
+/** `big` is the zero of the 404 page: the same switch, 8 to 12px a cell. */
+export const ThemeSwitch = ({ big = false }: { big?: boolean }) => {
   const { setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   const [currentTheme, setCurrentTheme] = React.useState<'light' | 'dark'>('light');
@@ -150,10 +151,12 @@ export const ThemeSwitch: React.FC = () => {
     );
   };
 
+  const size = big ? "" : "h-8 w-8";
+
   if (!mounted) {
     return (
-      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center" aria-hidden="true">
-        <RestingIcon />
+      <span className={`inline-flex ${size} shrink-0 items-center justify-center`} aria-hidden="true">
+        <RestingIcon big={big} />
       </span>
     );
   }
@@ -163,9 +166,9 @@ export const ThemeSwitch: React.FC = () => {
       type="button"
       aria-label={`Switch to ${currentTheme === "light" ? "dark" : "light"} mode`}
       onClick={toggleTheme}
-      className="pixel-toggle relative inline-flex h-8 w-8 shrink-0 items-center justify-center"
+      className={`pixel-toggle relative inline-flex ${size} shrink-0 items-center justify-center`}
     >
-      {frame === null ? <RestingIcon /> : <PixelIcon frame={frame} />}
+      {frame === null ? <RestingIcon big={big} /> : <PixelIcon frame={frame} big={big} />}
     </button>
   );
 };

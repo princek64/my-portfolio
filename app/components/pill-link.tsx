@@ -9,22 +9,6 @@ const primary =
 
 type IconProps = { className?: string };
 
-export function ArrowRight({ className = "" }: IconProps) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
-      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function ArrowUpRight({ className = "" }: IconProps) {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
-      <path d="M5 11l6-6M6 5h5v5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // Arrows drawn on a 7 by 7 pixel grid, to match the pixel squares and labels.
 const PIXEL_RIGHT = [[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[4,1],[5,2],[6,3],[5,4],[4,5]];
 const PIXEL_UP = [[1,5],[2,4],[3,3],[4,2],[5,1],[2,1],[3,1],[4,1],[5,2],[5,3],[5,4]];
@@ -38,6 +22,9 @@ export function PixelArrow({ kind, className = "" }: { kind: "right" | "up"; cla
     </svg>
   );
 }
+
+export const ArrowRight = ({ className }: IconProps) => <PixelArrow kind="right" className={className} />;
+export const ArrowUpRight = ({ className }: IconProps) => <PixelArrow kind="up" className={className} />;
 
 export function PillLink({
   href,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "app/components/pill-link";
 import { formatDate, getBlogPosts } from "app/lib/posts";
 
 export const metadata = {
@@ -35,7 +36,7 @@ export default function BlogPosts() {
                 <p className="text-neutral-900 dark:text-white tracking-tight flex items-center gap-2">
                   {post.metadata.title}
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-neutral-400 dark:text-neutral-500 font-normal">
-                    →
+                    <ArrowRight />
                   </span>
                 </p>
                 <p className="text-neutral-600 dark:text-neutral-400 tabular-nums text-sm shrink-0">

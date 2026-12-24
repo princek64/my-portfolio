@@ -4,6 +4,7 @@ import { getImageProps } from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
+import { ArrowUpRight } from "./pill-link";
 import {
   DRAG_START,
   dragLook,
@@ -433,7 +434,7 @@ export function Lightbox({ photos, start, linkLabel = "View original", getTile, 
           {photo.alt && <p className="pl-cap">{photo.alt}</p>}
           {photo.href && (
             <a className="pl-link" href={photo.href} target="_blank" rel="noopener noreferrer">
-              {linkLabel} <span aria-hidden="true">↗</span>
+              {linkLabel} <ArrowUpRight className="inline-block align-[-2px]" />
             </a>
           )}
         </div>

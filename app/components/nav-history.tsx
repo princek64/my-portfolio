@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowRight } from "./pill-link";
 import { usePathname } from "next/navigation";
 
 const KNOWN: Record<string, string> = {
@@ -51,16 +52,7 @@ export function BackLink({
       href={target.href}
       className="group mb-8 relative before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 text-sm font-medium pl-3 pr-4 py-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-neutral-100 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors duration-200"
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-        className="transition-transform duration-150 group-hover:-translate-x-0.5"
-      >
-        <path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <ArrowRight className="rotate-180 transition-transform duration-150 group-hover:-translate-x-0.5" />
       <span>
         <span className="sr-only">Back to </span>
         {target.label}

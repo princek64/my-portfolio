@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BackLink } from "app/components/nav-history";
-import { ArrowUpRight } from "app/components/pill-link";
+import { ArrowRight, ArrowUpRight } from "app/components/pill-link";
 import { CustomMDX } from "app/components/mdx";
 import { CaseStudyImage } from "app/components/case-study-image";
 import { getWorkCaseStudies } from "app/lib/case-studies";
@@ -166,9 +166,7 @@ export default async function WorkDetail(
         href="/work"
         className="inline-flex items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors mt-6 group"
       >
-        <span className="inline-block transition-transform group-hover:-translate-x-0.5 duration-150">
-          ←
-        </span>
+        <ArrowRight className="rotate-180 transition-transform duration-150 group-hover:-translate-x-0.5" />
         Back to Work
       </Link>
     </section>
