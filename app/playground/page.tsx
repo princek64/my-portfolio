@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AdaptiveDemo } from "./adaptive-demo";
+import { LanyardFrame } from "./lanyard-frame";
 import MarmaladeLogo from "./marmalade/MarmaladeLogo";
 import { BackLink } from "../components/nav-history";
 import { ArrowRight, ArrowUpRight, PillLink } from "../components/pill-link";
@@ -138,19 +139,7 @@ export default function Playground() {
           The passes I kept from events around London. Pick one up, turn it
           over, or try the buttons on the Solana badge.
         </p>
-        {/* The iframe is a little wider than its frame, so the page's own scrollbar sits outside the clip. */}
-        <div
-          className="overflow-hidden rounded-[20px] border border-neutral-200 bg-[#ffdf60] bg-cover bg-center dark:border-neutral-800 mt-5"
-          style={{ backgroundImage: "url(/work/lanyard-archive/exhibition.jpg)" }}
-        >
-          <iframe
-            src="https://the-lanyard-archive.vercel.app/"
-            title="The Lanyard Archive, playable"
-            allow="autoplay; fullscreen"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="block h-[560px] w-[calc(100%+17px)] max-w-none border-0 sm:h-[620px]"
-          />
-        </div>
+        <LanyardFrame />
         <div className="mt-4">
           <PillLink href="/lanyard-archive">View full screen</PillLink>
         </div>
