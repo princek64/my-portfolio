@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   FaXTwitter,
   FaGithub,
@@ -14,7 +14,19 @@ import { TbMailFilled } from "react-icons/tb";
 import { socialLinks } from "app/config";
 import { usePathname } from "next/navigation";
 
-const YEAR = new Date().getFullYear();
+// Pages are saved at build time, so the saved year can be last year's. React keeps the saved text on
+// load, so the right year is written in afterwards. It is never out of date and never needs a rebuild.
+function Year() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.textContent = String(new Date().getFullYear());
+  }, []);
+  return (
+    <span ref={ref} suppressHydrationWarning>
+      {new Date().getFullYear()}
+    </span>
+  );
+}
 
 function SocialLink({
   href,
@@ -167,7 +179,7 @@ export default function Footer() {
           </div>
           <div className="text-right">
             <p>London, UK</p>
-            <p>© {YEAR}</p>
+            <p>© <Year /></p>
           </div>
         </div>
       </div>
