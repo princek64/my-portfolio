@@ -27,7 +27,7 @@ export function iconResponse(px: number, { pad = 0, round = 0, tile = false } = 
         }}
       >
         <svg width={art} height={art} viewBox="0 0 64 64">
-          <g transform={hat ? "translate(18 24) scale(1.8)" : "translate(17 12) scale(2)"}>
+          <g transform={hat ? "translate(18 24) scale(1.8)" : "translate(16 12) scale(2)"}>
             <path d={LOGO_MARK} fill="#ffffff" />
           </g>
           {hat && (
