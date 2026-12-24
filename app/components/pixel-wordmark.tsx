@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LOGO_MARK, LOGO_NAME } from "./logo-shapes";
+import { LOGO_P, LOGO_RINCE } from "./logo-shapes";
 
 // On hover or focus the wordmark turns into a fine dot matrix with a wave that
 // moves left to right, holds for a moment, then wave back to the real text.
@@ -21,7 +21,7 @@ const DOT_CSS = 1.33; // dot pitch in css px
 // The artboard has some room above the word, for the Santa hat.
 const VB_Y = -14;
 const VB_H = 104;
-const VB_W = 240;
+const VB_W = 220;
 // The logo is drawn in css pixels. This is one of them, in artboard units, at the 46px height.
 const PX = VB_H / 46;
 // Where the top left corner of the P sits: 7px in and 16px down. The 7px is room for the hat,
@@ -112,8 +112,8 @@ export function PixelWordmark() {
       const baseline = Math.round((BASELINE - VB_Y) * scale);
       octx.setTransform(scale * PX, 0, 0, scale * PX, LOGO_X * scale, (LOGO_Y - VB_Y) * scale);
       octx.fillStyle = color;
-      octx.fill(new Path2D(LOGO_MARK));
-      octx.fill(new Path2D(LOGO_NAME));
+      octx.fill(new Path2D(LOGO_P));
+      octx.fill(new Path2D(LOGO_RINCE));
       const px = octx.getImageData(0, 0, W, H).data;
 
       // Measure the word: where its left edge, top and baseline are, and how
@@ -339,8 +339,8 @@ export function PixelWordmark() {
       >
         <title>Prince</title>
         <g transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${PX})`} fill="currentColor">
-          <path d={LOGO_MARK} />
-          <path d={LOGO_NAME} />
+          <path d={LOGO_P} />
+          <path d={LOGO_RINCE} />
         </g>
       </svg>
       <svg

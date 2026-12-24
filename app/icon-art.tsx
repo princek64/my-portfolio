@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { LOGO_MARK } from "./components/logo-shapes";
+import { LOGO_P } from "./components/logo-shapes";
 
 // The tab icon: the P from the logo on a dark tile. The tile is 64 by 64.
 // In December the P wears a Santa hat. On 1 January the hat comes off by itself,
@@ -28,7 +28,7 @@ export function iconResponse(px: number, { pad = 0, round = 0, tile = false } = 
       >
         <svg width={art} height={art} viewBox="0 0 64 64">
           <g transform={hat ? "translate(18 24) scale(1.8)" : "translate(16 12) scale(2)"}>
-            <path d={LOGO_MARK} fill="#ffffff" />
+            <path d={LOGO_P} fill="#ffffff" />
           </g>
           {hat && (
             <g transform="translate(28 23.5) rotate(-12) scale(0.64)">
