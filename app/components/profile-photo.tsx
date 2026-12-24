@@ -3,51 +3,47 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent, TransitionEvent } from "react";
+import { BLOCK, PHOTO, lookAt, progressAt, squaresFrom } from "../lib/pixel-swap";
 
 /**
  * My photo, and one of ten photos of my cat hiding behind it.
  *
- * Hover and the cat grows out of the exact point where the pointer came in, as
- * a circle that starts as a dot and spreads until it just covers the photo,
- * while my photo dims and softens underneath. Leave and the circle shrinks
- * away into the point where the pointer left. Each visit shows the next cat,
- * in a shuffled order, so every one turns up before any repeats.
+ * Hover and my photo breaks into pixels, starting where the pointer came in.
+ * They get bigger, turn into the cat, and get smaller again until it is sharp.
+ * Leave and it runs backwards, into the point where the pointer left. Each
+ * visit shows the next cat, in a shuffled order, so every one turns up before
+ * any repeats.
  *
  * Every cat is framed with its face where mine is, on the same dark backdrop,
  * in the same black and white, so it reads as one portrait changing.
  */
 const CATS = Array.from({ length: 10 }, (_, i) => `/cats/cat-${String(i + 1).padStart(2, "0")}.jpg`);
 
-const SPREAD = { duration: 900, easing: "cubic-bezier(0.5, 0, 0.15, 1)" };
-const SHRINK = { duration: 650, easing: "cubic-bezier(0.33, 1, 0.68, 1)" };
-// The head moves in earlier and takes a little longer, so it stays small enough to read as a cat.
-const HEAD_SPREAD = { duration: 1000, easing: "cubic-bezier(0.33, 0, 0.2, 1)" };
+const SHOW_MS = 900;
+const HIDE_MS = 650;
 
-type Point = { x: number; y: number; r: number };
-const CENTRE: Point = { x: 50, y: 50, r: 52 };
+type Point = { x: number; y: number };
+const CENTRE: Point = { x: PHOTO / 2, y: PHOTO / 2 };
 
-// The reveal grows as a cat's head (the mask in global.css), not a plain circle.
-// HEAD says where the middle of its face sits, and how far that face reaches
-// from the middle to its nearest edge, as fractions of the shape's size. That
-// is enough to put the face exactly on the pointer and size it to cover the photo.
-const HEAD = { x: 0.5, y: 0.63, cover: 0.345 };
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
-type Frame = { size: number; x: number; y: number };
+const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
-// A head of this size, with the middle of its face on the point (in % of the photo).
-function headAt(size: number, p: Point, w: number, h: number): Frame {
-  return { size, x: (p.x / 100) * w - size * HEAD.x, y: (p.y / 100) * h - size * HEAD.y };
-}
-
-const maskFrame = ({ size, x, y }: Frame) => ({
-  maskSize: `${size}px ${size}px`,
-  maskPosition: `${x}px ${y}px`,
-  webkitMaskSize: `${size}px ${size}px`,
-  webkitMaskPosition: `${x}px ${y}px`,
-});
-
-function canMask() {
-  return typeof CSS !== "undefined" && (CSS.supports("mask-size", "0px 0px") || CSS.supports("-webkit-mask-size", "0px 0px"));
+/** The photo at each pixel size, one canvas pixel per square. Halving each time gives a true average. */
+function pixelated(img: HTMLImageElement) {
+  const sizes = new Map<number, HTMLCanvasElement>();
+  let from: CanvasImageSource = img;
+  for (let pixel = 1; pixel <= BLOCK; pixel *= 2) {
+    const small = document.createElement("canvas");
+    small.width = small.height = PHOTO / pixel;
+    const ctx = small.getContext("2d");
+    if (!ctx) break;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(from, 0, 0, small.width, small.height);
+    sizes.set(pixel, small);
+    from = small;
+  }
+  return sizes;
 }
 
 function shuffled(n: number) {
@@ -64,20 +60,20 @@ function preload(src: string) {
   img.src = src;
 }
 
-const circle = (r: number, p: Point) => `circle(${r}% at ${p.x}% ${p.y}%)`;
-
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function ProfilePhoto({ href, className = "" }: { href: string; className?: string }) {
   const box = useRef<HTMLSpanElement>(null);
-  const cat = useRef<HTMLSpanElement>(null);
-  const anim = useRef<Animation | null>(null);
+  const me = useRef<HTMLImageElement>(null);
+  const cat = useRef<HTMLImageElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  // Where the change is: 0 is my photo, 1 is the cat. A quick back and forth just turns it around.
+  const run = useRef({ at: 0, to: 0, raf: 0, last: 0, start: CENTRE, squares: squaresFrom(CENTRE.x, CENTRE.y), photos: null as Map<number, HTMLCanvasElement>[] | null });
   const [order, setOrder] = useState<number[]>(() => CATS.map((_, i) => i));
   const [step, setStep] = useState(0);
   const [on, setOn] = useState(false);
-  const [shape, setShape] = useState<"circle" | "cat">("circle");
 
   // Shuffle once in the browser, and fetch the first cat so it's ready.
   useEffect(() => {
@@ -86,9 +82,9 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
     preload(CATS[o[0]]);
   }, []);
 
-  // A browser that can't mask just keeps the plain circle.
   useEffect(() => {
-    if (canMask()) setShape("cat");
+    const r = run.current;
+    return () => cancelAnimationFrame(r.raf);
   }, []);
 
   const src = CATS[order[step % order.length]];
@@ -100,77 +96,79 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
     });
   }
 
-  // Where the pointer crossed the edge, and how big the circle must grow from
-  // there to just cover the round photo, so all of the motion is visible.
+  // Where the pointer crossed the edge, in px on the photo.
   function pointFrom(e: PointerEvent): Point {
     const r = box.current?.getBoundingClientRect();
     if (!r) return CENTRE;
-    const x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
-    const y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
-    return { x, y, r: Math.hypot(x - 50, y - 50) + 52 };
+    const at = (v: number) => Math.min(1, Math.max(0, v)) * PHOTO;
+    return { x: at((e.clientX - r.left) / r.width), y: at((e.clientY - r.top) / r.height) };
   }
 
-  // Start from wherever the circle is right now, so a quick back-and-forth
-  // reverses smoothly instead of jumping.
-  function current(fallback: string) {
-    const el = cat.current;
-    if (!el || !anim.current) return fallback;
-    const now = getComputedStyle(el).clipPath;
-    anim.current.cancel();
-    anim.current = null;
-    return /circle\(0(px|%)?\s/.test(now) ? fallback : now;
+  function draw(p: number) {
+    const ctx = canvas.current?.getContext("2d");
+    const { photos, squares } = run.current;
+    if (!ctx || !photos || !me.current || !cat.current) return;
+    const sharp = [me.current, cat.current];
+    const k = ctx.canvas.width / PHOTO; // device px per css px
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    for (const s of squares) {
+      const { photo, pixel } = lookAt(progressAt(p, s.far));
+      if (photo === 0 && pixel === 0) continue; // my real photo shows through
+      const from = pixel ? photos[photo].get(pixel) : sharp[photo];
+      if (!from) continue;
+      const scale = (pixel ? from.width : sharp[photo].naturalWidth) / PHOTO;
+      const x = Math.round(s.x * k);
+      const y = Math.round(s.y * k);
+      ctx.imageSmoothingEnabled = !pixel;
+      ctx.drawImage(from, s.x * scale, s.y * scale, BLOCK * scale, BLOCK * scale, x, y, Math.round((s.x + BLOCK) * k) - x, Math.round((s.y + BLOCK) * k) - y);
+    }
   }
 
-  // The same, for the head: where it is right now (size and position in px).
-  function currentHead(fallback: Frame): Frame {
-    const el = cat.current;
-    if (!el || !anim.current) return fallback;
-    const cs = getComputedStyle(el);
-    const size = parseFloat(cs.getPropertyValue("mask-size") || cs.getPropertyValue("-webkit-mask-size"));
-    const [x, y] = (cs.getPropertyValue("mask-position") || cs.getPropertyValue("-webkit-mask-position")).split(" ").map(parseFloat);
-    anim.current.cancel();
-    anim.current = null;
-    return size > 0.5 && Number.isFinite(x) && Number.isFinite(y) ? { size, x, y } : fallback;
+  function frame(now: number) {
+    const r = run.current;
+    const passed = now - r.last;
+    r.last = now;
+    r.at = r.to === 1 ? Math.min(1, r.at + passed / SHOW_MS) : Math.max(0, r.at - passed / HIDE_MS);
+    draw(easeInOut(r.at));
+    if (r.at !== r.to) {
+      r.raf = requestAnimationFrame(frame);
+      return;
+    }
+    r.raf = 0;
+    if (r.to === 0) {
+      r.photos = null;
+      nextCat();
+    }
+  }
+
+  function go(to: 0 | 1, p: Point) {
+    const r = run.current;
+    r.to = to;
+    if (!r.raf) r.start = p;
+    if (r.raf || r.at === to) return; // already moving, so it turns around where it is
+    const c = canvas.current;
+    if (!c || !me.current || !cat.current) return;
+    if (!r.photos) {
+      if (!loaded(me.current) || !loaded(cat.current)) return; // it starts when the cat has loaded
+      c.width = c.height = Math.round(PHOTO * (window.devicePixelRatio || 1));
+      r.photos = [pixelated(me.current), pixelated(cat.current)];
+    }
+    r.squares = squaresFrom(p.x, p.y);
+    r.last = performance.now();
+    r.raf = requestAnimationFrame(frame);
   }
 
   function show(p: Point) {
     setOn(true);
-    const el = cat.current;
-    if (!el || reducedMotion()) return;
-    if (shape === "cat") {
-      const { width: w, height: h } = el.getBoundingClientRect();
-      const from = currentHead(headAt(0, p, w, h));
-      // It grows from the entry point and settles on the middle of the photo, at the
-      // size where its face just covers the round photo. Moving in as it grows keeps
-      // it small enough to read as a cat's head for most of the way.
-      const to = headAt(((CENTRE.r / 100) * w) / HEAD.cover, CENTRE, w, h);
-      anim.current = el.animate([maskFrame(from), maskFrame(to)], { ...HEAD_SPREAD, fill: "forwards" });
-      return;
-    }
-    const from = current(circle(0, p));
-    anim.current = el.animate({ clipPath: [from, circle(p.r, p)] }, { ...SPREAD, fill: "forwards" });
+    if (!reducedMotion()) go(1, p);
   }
 
   function hide(p: Point) {
     setOn(false);
-    const el = cat.current;
-    if (!el || reducedMotion()) return;
-    let a: Animation;
-    if (shape === "cat") {
-      const { width: w, height: h } = el.getBoundingClientRect();
-      const from = currentHead(headAt(0, p, w, h));
-      a = el.animate([maskFrame(from), maskFrame(headAt(0, p, w, h))], { ...SHRINK, fill: "forwards" });
-    } else {
-      const from = current(circle(0, p));
-      a = el.animate({ clipPath: [from, circle(0, p)] }, { ...SHRINK, fill: "forwards" });
-    }
-    anim.current = a;
-    a.onfinish = () => {
-      if (anim.current === a) nextCat();
-    };
+    if (!reducedMotion()) go(0, p);
   }
 
-  // With reduced motion the cat just fades, so line up the next one after that.
+  // With reduced motion the cat just fades in and out, so line up the next one after that.
   function onTransitionEnd(e: TransitionEvent) {
     if (on || e.target !== e.currentTarget || e.propertyName !== "opacity") return;
     nextCat();
@@ -193,7 +191,6 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
         ref={box}
         className="pp"
         data-on={on}
-        data-shape={shape}
         // Touch has no hover, and a tap opens LinkedIn, so only a mouse or pen plays.
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") show(pointFrom(e));
@@ -203,6 +200,7 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
         }}
       >
         <Image
+          ref={me}
           src="/profile.png"
           alt="Prince Kukreja"
           className="pp-me"
@@ -211,12 +209,20 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
           height={160}
           preload
         />
-        {/* The wrapper carries the light outline, so it follows the head's shape. */}
-        <span className="pp-catwrap">
-          <span ref={cat} className="pp-cat" aria-hidden="true" onTransitionEnd={onTransitionEnd}>
-            <Image src={src} alt="" unoptimized width={160} height={160} />
-          </span>
+        <span className="pp-cat" aria-hidden="true" onTransitionEnd={onTransitionEnd}>
+          <Image
+            ref={cat}
+            src={src}
+            alt=""
+            unoptimized
+            width={160}
+            height={160}
+            onLoad={() => {
+              if (run.current.to === 1) go(1, run.current.start);
+            }}
+          />
         </span>
+        <canvas ref={canvas} className="pp-pixels" aria-hidden="true" />
       </span>
       <span className="sr-only">(opens in a new tab)</span>
     </a>
