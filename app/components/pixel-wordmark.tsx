@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LOGO_BLUE, LOGO_CROWN, LOGO_P, LOGO_RINCE } from "./logo-shapes";
+import { LOGO_MARK, LOGO_NAME } from "./logo-shapes";
 
 // On hover or focus the wordmark turns into a fine dot matrix with a wave that
 // moves left to right, holds for a moment, then wave back to the real text.
@@ -21,10 +21,14 @@ const DOT_CSS = 1.33; // dot pitch in css px
 // The artboard has some room above the word, for the Santa hat.
 const VB_Y = -14;
 const VB_H = 104;
-// Where the top left corner of the P sits on the artboard.
-const LOGO_X = 16.2;
-const LOGO_Y = 21.2;
-const BASELINE = 66;
+const VB_W = 380;
+// The logo is drawn in css pixels. This is one of them, in artboard units, at the 46px height.
+const PX = VB_H / 46;
+// Where the top left corner of the P sits: 7px in and 16px down. The 7px is room for the hat,
+// and the wordmark is pulled left by the same amount, so the P lines up with the page.
+const LOGO_X = 7 * PX;
+const LOGO_Y = VB_Y + 16 * PX;
+const BASELINE = LOGO_Y + 20 * PX;
 const HAT_RED = "#d8322f";
 // The pixel hat: 10 columns by 6 rows. R is red, W is white.
 const PIXEL_HAT = ["...RRR....", "..RRRRRR..", ".RRRRRRRWW", ".RRRRRRRWW", "WWWWWWWWW.", "WWWWWWWWW."];
@@ -106,12 +110,10 @@ export function PixelWordmark() {
       const octx = off.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
       const baseline = Math.round((BASELINE - VB_Y) * scale);
-      octx.setTransform(scale, 0, 0, scale, LOGO_X * scale, (LOGO_Y - VB_Y) * scale);
+      octx.setTransform(scale * PX, 0, 0, scale * PX, LOGO_X * scale, (LOGO_Y - VB_Y) * scale);
       octx.fillStyle = color;
-      octx.fill(new Path2D(LOGO_P));
-      octx.fill(new Path2D(LOGO_RINCE));
-      octx.fillStyle = LOGO_BLUE;
-      octx.fill(new Path2D(LOGO_CROWN));
+      octx.fill(new Path2D(LOGO_MARK));
+      octx.fill(new Path2D(LOGO_NAME));
       const px = octx.getImageData(0, 0, W, H).data;
 
       // Measure the word: where its left edge, top and baseline are, and how
@@ -182,7 +184,7 @@ export function PixelWordmark() {
         ctx.globalAlpha = 1;
       };
 
-      type Cell = { x: number; y: number; w: number; h: number; fx: number; fy: number; xn: number; on: boolean; blue: boolean; wy: number };
+      type Cell = { x: number; y: number; w: number; h: number; fx: number; fy: number; xn: number; on: boolean; wy: number };
       const cells: Cell[] = [];
       const firstCol = -Math.ceil(minX / cell) - 1;
       const lastCol = Math.ceil((W - minX) / cell) + 1;
@@ -204,13 +206,10 @@ export function PixelWordmark() {
           const x1 = Math.round(fx + cell);
           if (x1 <= 0 || x0 >= W) continue;
           let sum = 0;
-          let tint = 0; // how blue the cell is: the crown is the only part with a color
           let n = 0;
           for (let yy = Math.max(0, y0); yy < Math.min(H, y1); yy++) {
             for (let xx = Math.max(0, x0); xx < Math.min(W, x1); xx++) {
-              const at = (yy * W + xx) * 4;
-              sum += px[at + 3];
-              if (px[at + 3] > 128) tint += px[at + 2] - px[at];
+              sum += px[(yy * W + xx) * 4 + 3];
               n++;
             }
           }
@@ -225,7 +224,6 @@ export function PixelWordmark() {
               fy: fy + (cell - dot) / 2,
               xn: (fx + cell / 2) / W,
               on: cov >= 0.45,
-              blue: tint / n > 86,
               wy: (fy / dpr) * 0.9,
             });
           }
@@ -247,7 +245,7 @@ export function PixelWordmark() {
           }
           if (c.on) {
             ctx.globalAlpha = Math.min(1, s * 1.4);
-            ctx.fillStyle = c.blue ? LOGO_BLUE : color;
+            ctx.fillStyle = color;
             ctx.fillRect(c.fx, c.fy, dot, dot);
           }
         }
@@ -327,29 +325,28 @@ export function PixelWordmark() {
 
   return (
     <span
-      className="relative inline-block"
+      className="relative -ml-[7px] inline-block"
       onMouseEnter={() => playRef.current()}
       onFocus={() => playRef.current()}
     >
       <svg
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
-        viewBox={`0 ${VB_Y} 320 ${VB_H}`}
+        viewBox={`0 ${VB_Y} ${VB_W} ${VB_H}`}
         role="img"
-        aria-label="Prince"
+        aria-label="Prince Kukreja"
         className="-mt-[6px] block h-[46px] w-auto text-[#111111] dark:text-neutral-100"
       >
-        <title>Prince</title>
-        <g transform={`translate(${LOGO_X} ${LOGO_Y})`} fill="currentColor">
-          <path d={LOGO_P} />
-          <path d={LOGO_RINCE} />
-          <path d={LOGO_CROWN} fill={LOGO_BLUE} />
+        <title>Prince Kukreja</title>
+        <g transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${PX})`} fill="currentColor">
+          <path d={LOGO_MARK} />
+          <path d={LOGO_NAME} />
         </g>
       </svg>
       <svg
         ref={hatRef}
         aria-hidden="true"
-        viewBox={`0 ${VB_Y} 320 ${VB_H}`}
+        viewBox={`0 ${VB_Y} ${VB_W} ${VB_H}`}
         className={`pointer-events-none absolute -top-[6.2px] left-0 block h-[46.2px] w-auto ${hatOn ? "hat-in" : ""}`}
         style={{ opacity: hatOn ? 1 : 0 }}
       >
