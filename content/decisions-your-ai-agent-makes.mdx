@@ -1,6 +1,6 @@
 ---
 title: "The Decisions Your AI Agent Makes for You"
-publishedAt: "2026-12-24"
+publishedAt: "2026-12-16"
 summary: "Your AI agent writes the code, but it also makes decisions you might never see. How should we design for that?"
 tags: "ai, agents, ux, webdev"
 author: "Prince"
@@ -55,7 +55,7 @@ I could skip the first result, recognise a familiar source, open two articles th
 
 With an AI-generated answer, those alternatives can be compressed into a single response. Citations tell me where information came from, but not necessarily why those sources were chosen or what was left out.
 
-This has an interesting implication for software development. If millions of developers rely on similar models, certain libraries and implementation patterns could become more common simply because those models recommend them more frequently.
+This matters for developers too. If millions of developers rely on similar models, certain libraries and implementation patterns could become more common simply because those models recommend them more frequently.
 
 I wonder how much of what we consider best practice in the future will come from developers evaluating alternatives, and how much will come from models repeatedly recommending the same thing.
 
@@ -81,7 +81,7 @@ A conventional flight search interface gives me filters and sorting controls. I 
 
 An AI interface can infer those preferences instead. That saves me time, but if it interprets *best* as *cheapest*, I need a way to notice and change that interpretation.
 
-This is where interface design becomes important. A model could correctly retrieve flight information and still recommend something that doesn't match what the user wanted.
+A model could correctly retrieve flight information and still recommend something that doesn't match what the user wanted.
 
 ---
 
@@ -134,7 +134,7 @@ Let's go back to the date picker.
 
 Rather than immediately installing a dependency, imagine the agent surfacing one decision before continuing:
 
-<CaseStudyImage src="/blog/agent-date-picker.webp" alt="Hand-drawn illustration showing an AI agent comparing three date picker implementations, recommending an existing component, and letting the developer review and approve the decision before implementation." width={2172} height={724} wide />
+<CaseStudyImage src="/blog/agent-date-picker.webp" alt="Hand-drawn illustration showing an AI agent comparing three date picker implementations, recommending an existing component, and letting the developer review and approve the decision before implementation." width={2172} height={724} wide phoneSrc="/blog/agent-date-picker-phone.webp" phoneWidth={676} phoneHeight={2730} />
 
 <div className="my-8 rounded-[20px] border border-neutral-200 px-5 dark:border-neutral-800">
 

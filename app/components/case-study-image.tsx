@@ -10,6 +10,10 @@ interface CaseStudyImageProps {
   height?: number;
   /** On a computer, reach 120px past the text on both sides. For screenshots full of small text. */
   wide?: boolean;
+  /** A second picture for phones, for wide drawings whose text would be too small to read there. */
+  phoneSrc?: string;
+  phoneWidth?: number;
+  phoneHeight?: number;
 }
 
 export function CaseStudyImage({
@@ -20,6 +24,9 @@ export function CaseStudyImage({
   width = 1600,
   height = 1000,
   wide = false,
+  phoneSrc,
+  phoneWidth = 700,
+  phoneHeight = 1400,
 }: CaseStudyImageProps) {
   return (
     <figure className={wide ? "my-8 lg:-mx-[120px]" : "my-8"}>
@@ -36,8 +43,18 @@ export function CaseStudyImage({
           width={width}
           height={height}
           sizes={wide ? "(max-width: 768px) 100vw, (max-width: 1023px) 700px, 880px" : "(max-width: 768px) 100vw, 700px"}
-          className="w-full h-auto"
+          className={phoneSrc ? "hidden h-auto w-full sm:block" : "w-full h-auto"}
         />
+        {phoneSrc && (
+          <Image
+            src={phoneSrc}
+            alt={alt}
+            width={phoneWidth}
+            height={phoneHeight}
+            sizes="(max-width: 639px) 100vw, 1px"
+            className="h-auto w-full sm:hidden"
+          />
+        )}
       </div>
       {caption && (
         <figcaption className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400 text-center leading-5">
