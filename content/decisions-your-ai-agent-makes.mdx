@@ -1,0 +1,176 @@
+---
+title: "The Decisions Your AI Agent Makes for You"
+publishedAt: "2026-12-24"
+summary: "Your AI agent writes the code, but it also makes decisions you might never see. How should we design for that?"
+tags: "ai, agents, ux, webdev"
+author: "Prince"
+---
+
+You ask your coding agent to add a date picker to your application.
+
+A minute later, it's installed a library, added a few dependencies and built a working component.
+
+You review the interface. It looks good. You move on.
+
+But why that library? Was there a native alternative? Did it consider accessibility, bundle size or whether you already had a date picker somewhere in your codebase?
+
+A few years ago, you might have spent twenty minutes comparing those options yourself. Today, you might not even know there were options to compare.
+
+I've been thinking about this shift since researching AI search interfaces during my MA. What interests me is how the decisions we once made while searching are gradually becoming decisions that software makes for us.
+
+---
+
+## From Searching to Delegating
+
+As a frontend engineer, I've spent years moving between documentation, GitHub issues, Stack Overflow threads and other people's codebases.
+
+Sometimes, the most useful thing I discovered wasn't what I was originally looking for. It was a different implementation, a comment explaining an edge case or a browser API I didn't know existed.
+
+Now, instead of comparing five libraries, I can ask an assistant to recommend one. Instead of reading its documentation, I can ask an agent to implement it.
+
+<table>
+  <thead>
+    <tr><th><span className="sr-only">Tool</span></th><th>What we ask for</th><th>What we receive</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Traditional search</td><td>Find the options</td><td>A list of results</td></tr>
+    <tr><td>AI search</td><td>Recommend an option</td><td>A synthesised answer</td></tr>
+    <tr><td>AI agents</td><td>Solve the problem</td><td>An implemented decision</td></tr>
+  </tbody>
+</table>
+
+With a coding agent, the research and recommendation can happen in the background. By the time I see the result, the decision may already be reflected in my codebase.
+
+---
+
+## Search Was Never Neutral
+
+Before we get nostalgic about the days of ten blue links, it's worth remembering that traditional search engines were already making decisions for us.
+
+Google determined which websites appeared first. SEO influenced what content we discovered. Sponsored results competed with organic ones.
+
+But a page of search results offered something useful: **visible alternatives.**
+
+I could skip the first result, recognise a familiar source, open two articles that disagreed with each other or change my search entirely.
+
+With an AI-generated answer, those alternatives can be compressed into a single response. Citations tell me where information came from, but not necessarily why those sources were chosen or what was left out.
+
+This has an interesting implication for software development. If millions of developers rely on similar models, certain libraries and implementation patterns could become more common simply because those models recommend them more frequently.
+
+I wonder how much of what we consider best practice in the future will come from developers evaluating alternatives, and how much will come from models repeatedly recommending the same thing.
+
+---
+
+## What the Interface Hides
+
+During my MA in Digital Media Design, I built [three interfaces for the same flight search task](/work/flight-search-three-ways): an opinionated dashboard, a conversational interface and a generative interface.
+
+Nine participants tested all three. The conventional dashboard received the highest usability score.
+
+It's a small study, and usability scores alone don't establish how much control people felt they had. But building these interfaces made me interested in something that goes beyond usability: how an interface exposes the decisions behind a search.
+
+Consider a simple request:
+
+> Find me the best flight from London to Berlin.
+
+What does *best* mean?
+
+The cheapest flight? The shortest journey? A convenient departure time? An airport that's easier to reach?
+
+A conventional flight search interface gives me filters and sorting controls. I can see which criteria are available and decide which ones matter to me.
+
+An AI interface can infer those preferences instead. That saves me time, but if it interprets *best* as *cheapest*, I need a way to notice and change that interpretation.
+
+This is where interface design becomes important. A model could correctly retrieve flight information and still recommend something that doesn't match what the user wanted.
+
+---
+
+## Not All Friction Is Bad
+
+In product design, we spend a lot of time trying to remove friction. Fewer clicks, shorter forms, faster workflows.
+
+But some interactions exist because a decision needs to be made.
+
+I don't need my coding agent to ask permission before fixing a typo. I'd probably want a conversation before it replaces an authentication library.
+
+The difficulty is deciding where to draw that line.
+
+Asking for approval at every step would make an agent exhausting to use. Giving it unrestricted autonomy could leave developers reviewing changes they don't fully understand.
+
+A code diff helps me see what changed, but it doesn't always explain why a particular approach was chosen.
+
+As agents take on larger tasks, reviewing every individual change may become impractical. I'd rather have an interface that helps me identify which decisions deserve my attention.
+
+---
+
+## Designing for Visible Intent
+
+One area I'm interested in as a design engineer is making a user's intent visible and editable throughout an AI interaction.
+
+Currently, a lot of that responsibility sits inside the prompt.
+
+If the system misunderstands something, I often have to explain it again in another message. In longer conversations, it can become difficult to know which constraints the system is still following.
+
+Take the flight search example. An AI interface could translate my request into a set of editable preferences:
+
+<table>
+  <thead>
+    <tr><th>Preference</th><th>Current interpretation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Priority</td><td>Lowest price</td></tr>
+    <tr><td>Departure</td><td>Any London airport</td></tr>
+    <tr><td>Stops</td><td>Direct flights only</td></tr>
+    <tr><td>Departure time</td><td>After 9 am</td></tr>
+    <tr><td>Baggage</td><td>Cabin bag included</td></tr>
+  </tbody>
+</table>
+
+Instead of rewriting my prompt, I could change the departure airport or prioritise journey duration directly.
+
+The same principle could apply to coding agents.
+
+Let's go back to the date picker.
+
+Rather than immediately installing a dependency, imagine the agent surfacing one decision before continuing:
+
+<CaseStudyImage src="/blog/agent-date-picker.webp" alt="Hand-drawn illustration showing an AI agent comparing three date picker implementations, recommending an existing component, and letting the developer review and approve the decision before implementation." width={2172} height={724} wide />
+
+<div className="my-8 rounded-[20px] border border-neutral-200 px-5 dark:border-neutral-800">
+
+**Add a date picker**
+
+I've identified three possible approaches:
+
+<table>
+  <thead>
+    <tr><th>Approach</th><th>Trade-off</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Native HTML date input</td><td>No new dependencies, limited visual customisation</td></tr>
+    <tr><td>Existing design system component</td><td>Consistent with the application, may need extending</td></tr>
+    <tr><td>External date picker library</td><td>More features, additional dependency to maintain</td></tr>
+  </tbody>
+</table>
+
+**Recommended:** Extend the existing design system component. It already supports keyboard navigation, and we don't need to introduce a new dependency.
+
+</div>
+
+This is a hypothetical interaction, but it illustrates something I'd like to see more of in coding tools.
+
+I don't need to approve every CSS property or implementation detail. I do want to review a decision that affects the project's dependencies, accessibility or long-term maintenance.
+
+Once I've made that choice, the agent can continue working.
+
+Some coding tools already offer planning modes, approval workflows and project-level instructions. I'd like to see these evolve beyond general permissions towards surfacing the specific decisions that matter within a task.
+
+---
+
+## Designing for Delegation
+
+I don't want to spend twenty minutes comparing date picker libraries again. I'm happy for an agent to do that work. But if it introduces a dependency my team will maintain for the next three years, I want to understand why.
+
+If the date picker we already have does the job, just use it. If it doesn't, show me what's missing before you install something new.
+
+I want AI to save me the work, not take away my ability to decide.
