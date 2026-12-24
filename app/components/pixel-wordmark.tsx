@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LOGO_P, LOGO_RINCE } from "./logo-shapes";
+import { LOGO_DOTS, LOGO_GRID, LOGO_H, LOGO_P, LOGO_RINCE } from "./logo-shapes";
 
 // On hover or focus the wordmark turns into a fine dot matrix with a wave that
 // moves left to right, holds for a moment, then wave back to the real text.
@@ -16,22 +16,17 @@ const FORWARD_MS = 800;
 const HOLD_MS = 700;
 const BACK_MS = 800;
 const BAND = 0.35; // width of the wave edge, as a share of the width
-const DOT_CSS = 1.33; // dot pitch in css px
 
-// The artboard has some room above the word, for the Santa hat.
-const VB_Y = -14;
-const VB_H = 104;
-const VB_W = 220;
-// The logo is drawn in css pixels. This is one of them, in artboard units, at the 46px height.
-const PX = VB_H / 46;
-// Where the top left corner of the P sits: 7px in and 16px down. The 7px is room for the hat,
-// and the wordmark is pulled left by the same amount, so the P lines up with the page.
-const LOGO_X = 7 * PX;
-const LOGO_Y = VB_Y + 16 * PX;
-const BASELINE = LOGO_Y + 20 * PX;
+// The artboard, in css pixels. Every straight edge of the logo lands on a whole pixel.
+// The word starts 7px in and 16px down. That is room for the Santa hat, and the wordmark
+// is pulled left by the same 7px, so the P lines up with the page.
+const VB_W = 96;
+const VB_H = 46;
+const LOGO_X = 7;
+const LOGO_Y = 16;
 const HAT_RED = "#d8322f";
-// The pixel hat: 10 columns by 6 rows. R is red, W is white.
-const PIXEL_HAT = ["...RRR....", "..RRRRRR..", ".RRRRRRRWW", ".RRRRRRRWW", "WWWWWWWWW.", "WWWWWWWWW."];
+// The pixel hat: 10 columns by 7 rows, on the same grid as the dots. R is red, W is white.
+const PIXEL_HAT = ["......WW..", "...RRRWW..", "..RRRRR...", "..RRRRRR..", ".RRRRRRRR.", "WWWWWWWWWW", "WWWWWWWWWW"];
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -101,7 +96,7 @@ export function PixelWordmark() {
       canvas.style.height = `${H / dpr}px`;
 
       const color = getComputedStyle(svg).color;
-      const scale = H / VB_H; // device px per SVG unit
+      const scale = H / VB_H; // device px per css px
 
       // The word, drawn once off screen the way the SVG draws it.
       const off = document.createElement("canvas");
@@ -109,82 +104,47 @@ export function PixelWordmark() {
       off.height = H;
       const octx = off.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
-      const baseline = Math.round((BASELINE - VB_Y) * scale);
-      octx.setTransform(scale * PX, 0, 0, scale * PX, LOGO_X * scale, (LOGO_Y - VB_Y) * scale);
+      octx.setTransform(scale, 0, 0, scale, LOGO_X * scale, LOGO_Y * scale);
       octx.fillStyle = color;
       octx.fill(new Path2D(LOGO_P));
       octx.fill(new Path2D(LOGO_RINCE));
       const px = octx.getImageData(0, 0, W, H).data;
 
-      // Measure the word: where its left edge, top and baseline are, and how
-      // thick a stem is. Then pick a dot pitch so the stem is a whole number
-      // of dots wide and the capital height a whole number of dots tall. That
-      // is what keeps the P's line straight.
-      const solid = (x: number, y: number) =>
-        x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 128;
-      let minX = W;
-      let minY = H;
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          if (solid(x, y)) {
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-          }
-        }
-      }
-      const capH = Math.max(1, baseline - minY);
-      const stemRow = Math.round(baseline - capH * 0.15);
-      let stem = 0;
-      while (solid(minX + stem, stemRow)) stem++;
-      const target = DOT_CSS * dpr;
-      let cell = target;
-      let bestError = Infinity;
-      for (let n = Math.round(capH / (target * 1.25)); n <= Math.round(capH / (target * 0.8)); n++) {
-        const c = capH / n;
-        const error = Math.abs(stem / c - Math.round(stem / c));
-        if (error < bestError - 0.001) {
-          bestError = error;
-          cell = c;
-        }
-      }
-      const dot = cell * 0.78;
+      // One dot per square of the logo's own grid. On a 2x or 3x screen a square is a whole
+      // number of device pixels, so every dot and every gap is sharp.
+      const minX = Math.round(LOGO_X * scale);
+      const baseline = Math.round((LOGO_Y + LOGO_H) * scale);
+      const cell = LOGO_GRID * scale;
+      const gap = Math.max(1, Math.round(cell * 0.2));
 
-      // The pixel hat, sitting on the P. Cells are whole device pixels.
-      let pTop = H;
-      for (let y = 0; y < H && pTop === H; y++) {
-        for (let x = minX; x < minX + Math.max(2, stem); x++) {
-          if (solid(x, y)) {
-            pTop = y;
-            break;
-          }
-        }
-      }
-      const hs = Math.max(2, Math.round(3.6 * scale));
-      const hatX = minX - Math.round(hs * 0.6);
-      const hatY = pTop + Math.round(hs * 0.6) - PIXEL_HAT.length * hs;
-      const hatXn = (hatX + (PIXEL_HAT[0].length * hs) / 2) / W;
+      // The pixel hat sits level, 1px above the P, one square wider on each side.
+      const hatX = minX - cell;
+      const hatY = Math.round((LOGO_Y - 1) * scale) - PIXEL_HAT.length * cell;
+      const hatXn = (hatX + (PIXEL_HAT[0].length * cell) / 2) / W;
       const darkTheme = document.documentElement.classList.contains("dark");
       const drawPixelHat = (alpha: number) => {
         ctx.globalAlpha = alpha;
-        PIXEL_HAT.forEach((row, r) => {
-          for (let c = 0; c < row.length; c++) {
-            const ch = row[c];
-            if (ch === ".") continue;
-            const x = hatX + c * hs;
-            const y = hatY + r * hs;
-            ctx.fillStyle = ch === "R" ? HAT_RED : "#ffffff";
-            ctx.fillRect(x, y, hs, hs);
-            if (ch === "W" && !darkTheme) {
-              ctx.strokeStyle = "rgba(0,0,0,0.22)";
-              ctx.lineWidth = 1;
-              ctx.strokeRect(x + 0.5, y + 0.5, hs - 1, hs - 1);
-            }
-          }
-        });
+        const paint = (kind: string, fill: string, grow: number) => {
+          ctx.fillStyle = fill;
+          PIXEL_HAT.forEach((row, r) => {
+            row.split("").forEach((ch, c) => {
+              if (ch !== kind) return;
+              const x = Math.round(hatX + c * cell);
+              const y = Math.round(hatY + r * cell);
+              const x1 = Math.round(hatX + (c + 1) * cell);
+              const y1 = Math.round(hatY + (r + 1) * cell);
+              ctx.fillRect(x - grow, y - grow, x1 - x + grow * 2, y1 - y + grow * 2);
+            });
+          });
+        };
+        // On a white page the white parts get one thin line around the outside.
+        if (!darkTheme) paint("W", "#cfcfcf", 1);
+        paint("R", HAT_RED, 0);
+        paint("W", "#ffffff", 0);
         ctx.globalAlpha = 1;
       };
 
-      type Cell = { x: number; y: number; w: number; h: number; fx: number; fy: number; xn: number; on: boolean; wy: number };
+      type Cell = { x: number; y: number; w: number; h: number; xn: number; on: boolean; wy: number };
       const cells: Cell[] = [];
       const firstCol = -Math.ceil(minX / cell) - 1;
       const lastCol = Math.ceil((W - minX) / cell) + 1;
@@ -214,16 +174,15 @@ export function PixelWordmark() {
             }
           }
           const cov = n ? sum / n / 255 : 0;
-          if (cov > 0) {
+          const on = LOGO_DOTS[LOGO_DOTS.length - 1 - r]?.[c] === "#";
+          if (cov > 0 || on) {
             cells.push({
               x: x0,
               y: y0,
               w: x1 - x0,
               h: y1 - y0,
-              fx: fx + (cell - dot) / 2,
-              fy: fy + (cell - dot) / 2,
               xn: (fx + cell / 2) / W,
-              on: cov >= 0.45,
+              on,
               wy: (fy / dpr) * 0.9,
             });
           }
@@ -234,7 +193,7 @@ export function PixelWordmark() {
         ctx.clearRect(0, 0, W, H);
         // The wave bends the text sideways, but only in whole dots, so a stem
         // stays a straight line of dots and never frays into single pixels.
-        const reach = 1.5; // dots, at the strongest point of the wave
+        const reach = 1; // dots, at the strongest point of the wave
         for (const c of cells) {
           const s = state(c.xn, p);
           if (s <= 0) continue; // the SVG draws this cell
@@ -246,7 +205,7 @@ export function PixelWordmark() {
           if (c.on) {
             ctx.globalAlpha = Math.min(1, s * 1.4);
             ctx.fillStyle = color;
-            ctx.fillRect(c.fx, c.fy, dot, dot);
+            ctx.fillRect(c.x, c.y, c.w - gap, c.h - gap);
           }
         }
         ctx.globalAlpha = 1;
@@ -332,13 +291,12 @@ export function PixelWordmark() {
       <svg
         ref={svgRef}
         xmlns="http://www.w3.org/2000/svg"
-        viewBox={`0 ${VB_Y} ${VB_W} ${VB_H}`}
+        viewBox={`0 0 ${VB_W} ${VB_H}`}
         role="img"
         aria-label="Prince"
         className="-mt-[6px] block h-[46px] w-auto text-[#111111] dark:text-neutral-100"
       >
-        <title>Prince</title>
-        <g transform={`translate(${LOGO_X} ${LOGO_Y}) scale(${PX})`} fill="currentColor">
+        <g transform={`translate(${LOGO_X} ${LOGO_Y})`} fill="currentColor">
           <path d={LOGO_P} />
           <path d={LOGO_RINCE} />
         </g>
@@ -346,21 +304,22 @@ export function PixelWordmark() {
       <svg
         ref={hatRef}
         aria-hidden="true"
-        viewBox={`0 ${VB_Y} ${VB_W} ${VB_H}`}
-        className={`pointer-events-none absolute -top-[6.2px] left-0 block h-[46.2px] w-auto ${hatOn ? "hat-in" : ""}`}
+        viewBox={`0 0 ${VB_W} ${VB_H}`}
+        className={`pointer-events-none absolute -top-[6px] left-0 block h-[46px] w-auto ${hatOn ? "hat-in" : ""}`}
         style={{ opacity: hatOn ? 1 : 0 }}
       >
-        <g transform="translate(33 20.5) rotate(-12) scale(0.95)">
-          <path d="M-17 0 C-15 -16 -4 -26 13 -24 C10 -18 13 -8 19 0 Z" fill={HAT_RED} />
-          <path d="M-17 0 C-15 -9 -10 -16 -4 -20 C-9 -12 -8 -5 -6 0 Z" fill="#a82320" opacity="0.55" />
-          <circle cx="14" cy="-24" r="5.2" fill="#fff" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
-          <rect x="-20" y="-4" width="42" height="8" rx="4" fill="#fff" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+        <path d="M7.7 12C8.5 5.1 13.3 .9 20.5 1.7C19.3 4.3 20.3 8.5 22.3 12Z" fill={HAT_RED} />
+        <rect x="6" y="11" width="18" height="4" rx="2" fill="#fff" />
+        <circle cx="21" cy="2.5" r="2.5" fill="#fff" />
+        <g fill="none" stroke="#cfcfcf" strokeWidth="0.5" className="dark:hidden">
+          <rect x="6.25" y="11.25" width="17.5" height="3.5" rx="1.75" />
+          <circle cx="21" cy="2.5" r="2.25" />
         </g>
       </svg>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute -top-[6.2px] left-0 opacity-0"
+        className="pointer-events-none absolute -top-[6px] left-0 opacity-0"
       />
     </span>
   );

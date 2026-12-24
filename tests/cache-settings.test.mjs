@@ -39,29 +39,11 @@ test("/photos is saved for as long as the Pexels data is cached", () => {
   assert.equal(page, data, `page says ${page}s but the data is cached for ${data}s`);
 });
 
-const ICON_FILES = ["app/icon.tsx", "app/apple-icon.tsx", "app/favicon.ico/route.tsx"];
-
-test("the three icon files use the same revalidate number", () => {
-  const numbers = ICON_FILES.map(pageRevalidate);
-  numbers.forEach((n, i) => assert.equal(typeof n, "number", `${ICON_FILES[i]} needs \`export const revalidate = <seconds>;\``));
-  assert.equal(new Set(numbers).size, 1, `the icon files disagree: ${JSON.stringify(Object.fromEntries(ICON_FILES.map((f, i) => [f, numbers[i]])))}`);
-});
-
-test("the icon is redrawn at least once an hour, so the December hat goes on 1 January", () => {
-  const [seconds] = ICON_FILES.map(pageRevalidate);
-  assert.ok(seconds > 0 && seconds <= 3600, `revalidate is ${seconds}s; more than an hour would leave the hat up after 1 January`);
-});
-
-test("the hat is on for December and off for every other month", () => {
-  const src = read("app/icon-art.tsx");
-  const m = src.match(/export function santaSeason\(now = new Date\(\)\) \{([\s\S]*?)\n\}/);
-  assert.ok(m, "santaSeason() not found in app/icon-art.tsx");
-  const santaSeason = new Function("now", m[1].replace(/^\s*return\s/m, "return "));
-  const on = (iso) => santaSeason(new Date(iso));
-  assert.equal(on("2026-11-30T23:59:59Z"), false);
-  assert.equal(on("2026-12-01T00:00:00Z"), true);
-  assert.equal(on("2026-12-31T23:59:59Z"), true);
-  assert.equal(on("2027-01-01T00:00:00Z"), false);
+test("the tab icon is drawn once at build time and does not depend on the date", () => {
+  for (const file of ["app/icon-art.tsx", "app/icon.tsx", "app/apple-icon.tsx", "app/favicon.ico/route.tsx"]) {
+    assert.doesNotMatch(read(file), /new Date|Date\.now|revalidate/, `${file} should not depend on the date`);
+  }
+  assert.match(read("app/favicon.ico/route.tsx"), /^export const dynamic\s*=\s*"force-static"\s*;/m, "a route handler is built on every visit without force-static");
 });
 
 test("nothing in app/ is forced to be built on every visit", () => {
@@ -89,13 +71,12 @@ test("/og lets the edge keep each picture and caps the title length", () => {
   assert.match(src, /searchParams\.get\("title"\)\?\.slice\(0,\s*\d+\)/, "the title is capped");
 });
 
-test("next.config keeps the tab icons for as long as the icon files redraw them", () => {
-  const [seconds] = ICON_FILES.map(pageRevalidate);
+test("next.config lets browsers and the edge keep the tab icons for an hour", () => {
   const config = readFileSync(new URL("../next.config.js", import.meta.url), "utf8");
   const header = config.match(/source:\s*"[^"]*icon[^"]*",\s*headers:\s*\[\{\s*key:\s*"Cache-Control",\s*value:\s*"([^"]+)"/);
   assert.ok(header, "next.config.js needs a Cache-Control header for the icon paths (Next 16 would send max-age=0)");
   const maxAge = Number(header[1].match(/(?:^|,\s*)max-age=(\d+)/)?.[1]);
   const sMaxAge = Number(header[1].match(/s-maxage=(\d+)/)?.[1]);
-  assert.equal(maxAge, seconds, `browsers keep the icon ${maxAge}s but it is redrawn every ${seconds}s`);
-  assert.equal(sMaxAge, seconds, `the edge keeps the icon ${sMaxAge}s but it is redrawn every ${seconds}s`);
+  assert.equal(maxAge, 3600);
+  assert.equal(sMaxAge, 3600);
 });

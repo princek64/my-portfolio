@@ -20,8 +20,7 @@ const nextConfig = {
     ],
   },
   // Next 16 sends the tab icons with max-age=0, so a browser would ask again on every page. They
-  // change at most once an hour (the December hat), so let browsers and the edge keep them for that long.
-  // Keep this number equal to `revalidate` in the three icon files (tests/cache-settings.test.mjs).
+  // only change when the site is rebuilt, so let browsers and the edge keep them for an hour.
   async headers() {
     return [
       {
