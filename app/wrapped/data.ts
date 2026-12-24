@@ -88,7 +88,7 @@ export const PRINCE: WrapData = {
 /** Where each station on the "built" slide goes. Champion Brew and the MA point at the closest page on this site until there is a better one. */
 export const BUILT_LINKS: Record<string, string> = {
   Ichie: "https://ichie-web.vercel.app/",
-  "Champion Brew": "/work/london-coffee-roasters",
+  "Champion Brew": "/work",
   "MA Digital Media Design": "/about",
   GetSociable: "https://getsociable.app/",
   "Community Christmas": "https://www.communitychristmas.org.uk",
