@@ -13,7 +13,7 @@ export const showcases: ShowcaseEntry[] = [
     title: "Community Christmas Map",
     year: 2026,
     description:
-      "A site, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.",
+      "A site I designed and built for Marmalade Trust. It helps people spending Christmas alone find a lunch, carols or company nearby.",
     tags: ["Product design", "Development", "Accessibility"],
     outcome: "Live now. Hundreds of people have used it to find something to do on Christmas Day.",
     slug: "community-christmas-map",
@@ -126,7 +126,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Built most of the frontend and much of the backend for a domain registrar: search, checkout, DNS, transfers, billing and an admin portal.",
     tags: ["Vue", "Nuxt", "Node.js"],
-    outcome: "A registrar built from scratch, live in production.",
+    outcome: "A new registrar, live now.",
     slug: "orbit-four",
     url: "https://www.orbitfour.com/",
     linkLabel: "Live site",

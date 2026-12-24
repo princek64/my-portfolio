@@ -22,14 +22,14 @@ export const personalProjects = [
     href: "/lanyard-archive",
     preview: "/work/lanyard-archive/exhibition.jpg",
     description: "The passes I kept from events around London. Pick one up, turn it over, or try the buttons on the Solana badge.",
-    shows: "Creative engineering and small interaction details.",
+    shows: "Small interaction details.",
   },
   {
     title: "My 2026 in London events",
     href: "/wrapped",
     preview: "/playground/wrapped.webp",
     description: "A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it.",
-    shows: "Turning a list of events into a story, with a lot of small details in motion.",
+    shows: "Turning a list of events into a story, with a lot of small animations.",
   },
 ];
 
@@ -66,7 +66,7 @@ export const workItems: WorkItem[] = [
   {
     title: "Community Christmas Map",
     year: 2026,
-    description: "A site, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.",
+    description: "A site I designed and built for Marmalade Trust. It helps people spending Christmas alone find a lunch, carols or company nearby.",
     summary: "Event finder, host form and staff portal. Leading design and build.",
     url: "https://www.communitychristmas.org.uk",
     slug: "community-christmas-map",
@@ -111,7 +111,7 @@ export const workItems: WorkItem[] = [
     title: "London Coffee Roasters",
     year: 2026,
     description: "A polished mobile coffee app concept for people discovering speciality roasters. Built around a warm, distinctive visual system.",
-    summary: "Coffee app design system. Built from scratch in Figma.",
+    summary: "Coffee app and design system, made in Figma.",
     url: "https://v0-wes-anderson-coffee.vercel.app/",
     slug: "london-coffee-roasters",
     role: "MA project, Birkbeck",
@@ -122,7 +122,7 @@ export const workItems: WorkItem[] = [
     title: "Cafe Immersive Experience",
     year: 2026,
     description: "An immersive cafe experience that explores how people move through and interact with a space. Created as part of an MA project at Birkbeck.",
-    summary: "360° cafe experience. An immersive spatial design project.",
+    summary: "A 360° cafe you can explore in a headset.",
     url: null,
     slug: "cafe-immersive-experience",
     role: "MA project, Birkbeck",

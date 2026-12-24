@@ -33,7 +33,7 @@ Managers filled in paper timesheets or shared spreadsheets, and someone re-typed
 
 ## How I built it
 
-Vue 3 with Quasar, Pinia and the Directus SDK. Two habits from the team shaped my work:
+Vue 3 with Quasar, Pinia and the Directus SDK. Two things the team did that I followed:
 
 - **Logic in composables, thin components.** Each form has a composable that holds its state and validation, so I could test it with Vitest without rendering anything.
 - **One permissions check.** A single `checkPermission` function decides what each role can see, and the router, navigation and templates all use it.

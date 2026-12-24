@@ -17,13 +17,13 @@ export default function About() {
 
       <div className="prose prose-neutral dark:prose-invert mb-8 text-base leading-[26px] prose-p:my-5">
         <p>
-          i've spent seven years building frontend interfaces, and over time, i found myself caring just as much about the design decisions behind them as the code.
+          i've spent seven years building frontend interfaces. somewhere along the way i started caring about the design as much as the code.
         </p>
         <p>
-          that's what led me to design engineering: working somewhere between the two, where a Figma frame can become a real interface, and where writing the code can expose problems the mockup didn't.
+          so now i do both. i design it in Figma, then build it, and building it often shows me a problem the mockup didn't.
         </p>
         <p>
-          i completed an MA in Digital Media Design at Birkbeck, where i studied interaction, design systems, accessibility, and how AI changes the way people interact with interfaces.
+          i did an MA in Digital Media Design at Birkbeck. i studied interaction, design systems, accessibility and how AI changes the way people use interfaces.
         </p>
 
         <p className="mt-8 mb-2 font-medium text-neutral-800 dark:text-neutral-200">
@@ -31,13 +31,13 @@ export default function About() {
         </p>
         <ul className="list-none pl-0 space-y-3 m-0 border-l border-neutral-200 dark:border-neutral-800 ml-2">
           <li className="pl-4 relative before:content-[''] before:absolute before:w-2 before:h-px before:bg-neutral-300 dark:before:bg-neutral-700 before:left-0 before:top-3">
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">the code →</span> JS/TS, React, Vue, Tailwind. comfortable taking a frontend from idea to shipped product.
+            <span className="font-medium text-neutral-800 dark:text-neutral-200">the code →</span> JS/TS, React, Vue, Tailwind. i can take a frontend from an idea to a live product.
           </li>
           <li className="pl-4 relative before:content-[''] before:absolute before:w-2 before:h-px before:bg-neutral-300 dark:before:bg-neutral-700 before:left-0 before:top-3">
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">the design →</span> Figma, design systems, components, tokens, patterns. i care about making designs clear enough to build, not just nice enough to present.
+            <span className="font-medium text-neutral-800 dark:text-neutral-200">the design →</span> Figma, design systems, components and tokens. i want a design to be clear enough to build from.
           </li>
           <li className="pl-4 relative before:content-[''] before:absolute before:w-2 before:h-px before:bg-neutral-300 dark:before:bg-neutral-700 before:left-0 before:top-3">
-            <span className="font-medium text-neutral-800 dark:text-neutral-200">the thinking →</span> accessibility early, systems over one-off screens, and AI as a tool for exploring ideas—not a substitute for having them.
+            <span className="font-medium text-neutral-800 dark:text-neutral-200">the thinking →</span> i think about accessibility early, and i'd rather build a system than a one-off screen. i use AI to try ideas out, not to come up with them.
           </li>
         </ul>
 
@@ -46,7 +46,7 @@ export default function About() {
         </p>
         <ul className="list-none pl-0 space-y-2 m-0 border-l border-neutral-200 dark:border-neutral-800 ml-2">
           <li className="pl-4 relative before:content-[''] before:absolute before:w-2 before:h-px before:bg-neutral-300 dark:before:bg-neutral-700 before:left-0 before:top-3">
-            i like giving back to the communities i've learned from. i've volunteered at:
+            i've volunteered at:
           </li>
           <li className="pl-4">
             → React Native London
@@ -90,8 +90,8 @@ export default function About() {
         </p>
         <ul className="list-none pl-0 space-y-2 m-0 border-l border-neutral-200 dark:border-neutral-800 ml-2">
           <li className="pl-4 relative before:content-[''] before:absolute before:w-2 before:h-px before:bg-neutral-300 dark:before:bg-neutral-700 before:left-0 before:top-3">
-            i shoot photos when i travel. pottery when i need quiet. snowboarding
-            when i can get to the mountains. always on a mission for a better cup of coffee.
+            i take photos when i travel, do pottery when i need quiet, and go snowboarding
+            when i can get to the mountains. always looking for better coffee.
           </li>
         </ul>
       </div>

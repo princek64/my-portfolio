@@ -104,9 +104,8 @@ export default function WorkWithMe() {
       </h1>
       <div className="prose prose-neutral mb-8 text-base leading-[26px] dark:prose-invert prose-p:my-5">
         <p>
-          I take products from idea to something people can use. I design the interface, then build it in code, so nothing
-          gets lost between the two. Seven years of frontend, an MA in Digital Media Design, and work with startups,
-          charities and product teams.
+          I design interfaces and build them in code. I have seven years in frontend and an MA in Digital Media Design,
+          and I&apos;ve worked with startups, charities and product teams.
         </p>
         <p>
           Recent clients include Marmalade Trust and GetSociable. I work on frontend development, design systems,

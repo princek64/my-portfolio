@@ -1,104 +1,80 @@
 ---
 title: "Accessibility & Web Fundamentals Before Frameworks"
 publishedAt: "2026-03-31"
-summary: "Master the fundamentals of the web — HTML, CSS, and accessibility — before diving into frameworks."
+summary: "Why I'd learn HTML, CSS and accessibility before picking a framework."
 tags: "webdev, accessibility, html, css, javascript"
 author: "Prince"
 ---
 
-There’s a pattern I keep seeing in the developer world today: many people begin their journey by jumping straight into JavaScript frameworks.
+A lot of people start learning web development with a JavaScript framework. I did too.
 
-I’ll be honest — I made this mistake myself.
-
-When I first started coding, I jumped straight into JavaScript frameworks without really understanding the fundamentals of the web. I loved building fast, interactive apps and experimenting with all the latest tools and libraries. But underneath all of that, I was ignoring the basics — especially accessibility.
+I loved building fast, interactive apps and trying every new library. But I was skipping the basics, especially accessibility.
 
 I used `<div>` for buttons.
-I used `<span>` for headings.  
-I styled everything to *look* right, but nothing had real structure or meaning.  
+I used `<span>` for headings.
+I styled everything to *look* right, but nothing had real structure.
 
-It took time (and a few painful code reviews) for me to realise something important:
+It took time, and a few painful code reviews, to see the problem. Frameworks come and go, but they all end up as HTML in a browser. If the HTML is wrong, some people can't use what you built.
 
-**Frameworks change. The web does not.
-And accessibility isn’t optional.**
-
-Once I understood that, it completely changed the way I build things.
-And it’s never too late to fix this — whether you’re new or experienced.
+That changed how I build things. If you're in the same place I was, it's not too late to fix it.
 
 ---
 
-## HTML Is the Structure of the Web
+## HTML gives a page its structure
 
-HTML gives meaning to your content. It tells the browser — and assistive technologies — what something *is*, not just how it looks.
+HTML tells the browser, and tools like screen readers, what something *is*. CSS only changes how it looks.
 
-A few examples we all overlook at some point:
+Some examples that are easy to forget:
 
-- A button should **always** be a `<button>`
+- A button should be a `<button>`
 - Headings belong inside `<h1>` to `<h6>`
 - Lists should use `<ul>` or `<ol>`
 - Navigation belongs in a `<nav>`
 - Content sections belong in `<section>` or `<article>`
 
-When everything is a `<div>`, nothing has structure. And without structure, accessibility breaks.
+If everything is a `<div>`, a screen reader has nothing to work with.
 
 ---
 
-## Why Semantic HTML Matters
+## Why semantic HTML matters
 
-### **1. Accessibility**
+### Accessibility
 
-Millions of users rely on assistive technologies like screen readers, voice control, and keyboard navigation. Semantic HTML gives you accessibility features for free:
+Millions of people use screen readers, voice control or only a keyboard. With the right elements, you get a lot for free:
 
-- `<button>` is automatically keyboard-focusable  
-- `<label>` naturally connects to inputs  
-- `<nav>` tells assistive tools that it's a navigation region  
-- Headings create a logical outline of your page  
+- `<button>` can be focused with the keyboard
+- `<label>` connects to its input
+- `<nav>` tells a screen reader this is navigation
+- Headings give the page an outline
 
-Most accessibility issues disappear when you simply use the correct elements.
+A lot of accessibility problems go away once you use the correct element.
 
----
+### WCAG
 
-### **2. WCAG — The Foundations of Accessibility**
+WCAG (Web Content Accessibility Guidelines) is the standard for making websites accessible. It has four principles:
 
-WCAG (Web Content Accessibility Guidelines) defines how to make the web accessible, following four principles (P.O.U.R.):
+- **Perceivable**: people can see or hear the content
+- **Operable**: people can use it with a keyboard, a mouse or an assistive device
+- **Understandable**: the interface is clear and predictable
+- **Robust**: it works across browsers and assistive tech
 
-- **Perceivable** — users should be able to see or hear content  
-- **Operable** — users must be able to navigate using keyboard, mouse, or assistive devices  
-- **Understandable** — the interface must be clear and predictable  
-- **Robust** — your content should work across browsers and assistive tech  
+Semantic HTML helps with all four.
 
-Semantic HTML naturally supports all four.
+### SEO
 
----
+Search engines read your HTML too. Headings, articles and sections help them work out what a page is about.
 
-### **3. SEO and Discoverability**
+### Easier to maintain
 
-Search engines read your HTML structure the way assistive tech does:
-
-- Headings create hierarchy  
-- Articles define pieces of content  
-- Sections organise meaning  
-
-Semantic HTML improves SEO without additional work.
+A `<nav>` is obviously navigation. A `<button>` is obviously something you press. The next person to read your code doesn't have to guess.
 
 ---
 
-### **4. Maintainability**
+## Where ARIA fits
 
-Good HTML is self-documenting.
+ARIA is for the gaps, when HTML can't describe something on its own.
 
-A `<nav>` is obviously navigation.
-A `<button>` is clearly interactive.
-An `<article>` tells you it contains standalone content.
-
-This makes debugging, onboarding, and scaling much easier.
-
----
-
-## Understanding ARIA (Accessible Rich Internet Applications)
-
-ARIA exists to fill the gaps when native HTML can’t express meaning or state on its own.
-
-Common ARIA attributes include:
+Some common attributes:
 
 ```html
 aria-label="Close menu"
@@ -107,105 +83,75 @@ role="button"
 aria-live="polite"
 ```
 
-But remember the golden rule:
-
-**Use native HTML first.**  
-ARIA should *enhance*, not *replace*, native elements.  
-If something can be a real `<button>`, don’t turn a `<div>` into an interactive element with `role="button"`.  
-Native elements come with built-in accessibility—use that power before reaching for ARIA.
+Use native HTML first. If something can be a real `<button>`, don't turn a `<div>` into one with `role="button"`. The real one already works with a keyboard and a screen reader.
 
 ---
 
-## A Quick Example  
-### ❌ Incorrect
+## A quick example
+
+### Incorrect
+
 ```html
 <div onclick="handleClick()">
   Submit
 </div>
 ```
 
-**Problems:**
-- No keyboard support  
-- No focus behaviour  
-- Not announced as a button  
-- Requires extra ARIA to fix basic functionality
+- No keyboard support
+- No focus
+- Not announced as a button
+- Needs extra ARIA to fix the basics
 
-### ✅ Correct
+### Correct
+
 ```html
 <button onclick="handleClick()">
   Submit
 </button>
 ```
 
-## Benefits of Using Native HTML  
-- Keyboard accessible  
-- Proper focus  
-- Screen-reader friendly  
-- No ARIA needed  
+- Works with a keyboard
+- Gets focus
+- Announced as a button
+- No ARIA needed
 
 ---
 
-## How to Think Like a Web Developer   
- 
+## How I work now
 
-### 1. Ask the Right Questions  
+### 1. Ask a few questions first
 
-Good development starts before you write any code.
-When planning a UI, pause and ask:
+Before I write any code, I ask:
 
-- What is the correct HTML element for this?
-- Does this need a visible label or an accessible name?
+- What's the right HTML element for this?
+- Does it need a visible label or an accessible name?
 - Should this be a link or a button?
-- Will assistive technologies understand what this element does?
-- Is this component truly interactive?  
+- Will a screen reader know what it does?
+- Does it need to be interactive at all?
 
-These questions guide you toward more semantic, accessible, and maintainable markup.
+### 2. Build in layers
 
----
+1. HTML for the structure
+2. CSS for the layout and look
+3. JavaScript for the interactive parts
+4. Then the framework
 
-### 2. Build in Layers  
+### 3. Test it like someone else would
 
-Great interfaces are built from the ground up. Follow this order:
+Try using your own page in ways you normally don't:
 
-Follow this order:
-1. Semantic HTML — establish structure and meaning  
-2. CSS — define layout, appearance, and responsive behaviour  
-3. JavaScript — add interactivity and enhancements  
-4. Framework integration — bring it into your tool of choice  
+- Go through the whole page with only the keyboard
+- Turn on a screen reader (NVDA or VoiceOver) and listen
+- Turn off the CSS and see if the page still makes sense
+- Zoom to 200%
+- Check that your headings are in order
 
-This layered approach keeps your code clean, scalable, and resilient — no matter what framework or tool you work with.
-
----
-
-### 3. Test Like a Real User  
-
-Accessibility isn’t just about code — it’s about how people actually interact with your product.
-A simple habit of testing your interface like a real user can uncover issues you’d never notice otherwise.
-
-Here’s a quick checklist:
-- Navigate your entire page using only the keyboard
-- Turn on a screen reader (NVDA, VoiceOver) and listen to the flow
-- Disable CSS and see if the structure still holds up
-- Zoom the page to 200% and check if it remains usable
-- Verify that your heading levels follow a logical order
-
-If your page is still understandable and functional without styling, your semantics are on the right track.
+If the page still makes sense without any styling, your HTML is in good shape.
 
 ---
 
-## Final Thoughts — You Are a Web Developer First
+## Learn the basics first
 
-Frameworks, libraries, and tools will keep evolving. React, Vue, Svelte — today’s popular choices may be replaced tomorrow. New ones will always appear.
+React, Vue and Svelte are popular today. Something else will be popular later. Whatever it is, it will still run on HTML, CSS and JavaScript.
 
-But HTML, CSS, and JavaScript are the foundation of the web — the skills that will never become obsolete.
-
-Mastering accessibility and web fundamentals is the most future-proof investment you can make as a developer. It ensures your work is usable, maintainable, and inclusive — no matter what tools come next.
-  
-It’s never too late to start.
-
-**Write semantic code.**
-**Build accessible experiences.**
-**Understand how the browser works.**
-
-This is what makes you a real web developer.  
-Happy Coding!
+So if you're starting out, spend some time there first. I wish I had.

@@ -12,7 +12,7 @@ import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 export const metadata: Metadata = {
   title: "Work: design engineering case studies",
   description:
-    "Case studies from a London design engineer: Community Christmas Map, GetSociable, a flight search study and more. Design, research and code, from start to finish.",
+    "Case studies from a London design engineer: Community Christmas Map, GetSociable, a flight search study and more. Design, research and code.",
   alternates: { canonical: "/work" },
 };
 

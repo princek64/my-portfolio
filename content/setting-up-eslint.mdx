@@ -1,18 +1,14 @@
 ---
 title: "Setting Up ESLint and Prettier in an Ionic Angular Project"
 publishedAt: "2024-10-11"
-summary: "Setting Up ESLint and Prettier."
+summary: "How to add ESLint and Prettier to an Ionic Angular project, step by step."
 tags: "Prettier, Web development"
 ---
 
-Maintaining clean and consistent code can be challenging, especially as your project grows. Thankfully, tools like ESLint and Prettier can help. In this guide, I'll walk you through setting up these tools in your Ionic Angular project.
+ESLint catches mistakes and Prettier keeps the formatting the same everywhere. Here's how I set both up in an Ionic Angular project.
 
 **Step 1: Install ESLint and Prettier**
-
-Maintaining clean and consistent code can be challenging, especially as your project grows. Thankfully, tools like ESLint and Prettier can help. In this guide, I'll walk you through setting up these tools in your Ionic Angular project.
-
-**Step 1: Install ESLint and Prettier**
-First, we need to install ESLint and Prettier along with their necessary plugins.
+Install both, with their plugins.
 
 **Install ESLint:**
 ``` bash
@@ -65,7 +61,7 @@ This configuration makes Prettier format your code with single quotes, trailing 
 
 
 **Step 4: Ignore Files**
-To prevent ESLint and Prettier from running on certain files or directories, create the following ignore files.
+These files tell ESLint and Prettier what to skip.
 
 Create a **.eslintignore** file:
 ```
@@ -82,7 +78,7 @@ www
 ```
 
 **Step 5: Add Scripts to package.json**
-To make it easy to run ESLint and Prettier, add the following scripts to your package.json:
+Add these scripts to your package.json:
 ``` json
 "scripts": {
   "lint": "eslint . --ext .ts,.html",
@@ -92,7 +88,7 @@ To make it easy to run ESLint and Prettier, add the following scripts to your pa
 ```
 
 **Step 6: Optional VS Code Integration**
-If you are using Visual Studio Code, you can install the ESLint and Prettier extensions for a better development experience.
+If you use VS Code, install the ESLint and Prettier extensions too.
 
 1. Install ESLint Extension: Go to the Extensions view (Ctrl+Shift+X), search for "ESLint" by Dirk Baeumer, and install it.
 
@@ -116,27 +112,21 @@ You can also configure VS Code to auto-fix lint and format on save by adding the
 ```
 
 **Step 7: Running Linting and Formatting**
-You can now use the scripts defined in your package.json to lint and format your code:
+Now you can use those scripts:
 
 - Lint the code:
-Run the following command to lint your code:
 ``` bash
 npm run lint
 ```
 
 - Fix linting errors: 
-To automatically fix linting errors, run:
 ``` bash
 npm run lint:fix
 ```
 
 - Format the code:
-To format your code with Prettier, run:
 ``` bash
 npm run format
 ```
 
-**Conclusion**
-By following these steps, we can set up ESLint and Prettier in our Ionic Angular project. These tools will help keep the code clean and consistent, making it easier to maintain.
-
-**Happy Coding!**
+That's the whole setup. Run `npm run lint` before you push and you'll catch most problems early.

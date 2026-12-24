@@ -57,12 +57,10 @@ function SocialLinks() {
 
 export default function Footer() {
   const pathname = usePathname();
-  const isAbout = pathname === "/about";
   const isWorkWithMe = pathname === "/work-with-me"; // the page has its own call to action
 
-  const getInTouchSubtext = isAbout
-    ? "i'm based in London and open to full-time roles. if you're building something where design and engineering need to speak the same language, let's talk."
-    : "i'm based in London and open to full-time roles. the best way to reach me is by email.";
+  const getInTouchSubtext =
+    "i'm based in London and open to full-time roles. the best way to reach me is by email.";
 
   return (
     <footer className="w-full mt-16 md:mt-24 border-t border-neutral-100 dark:border-neutral-800 pt-8">

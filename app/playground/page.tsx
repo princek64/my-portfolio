@@ -190,7 +190,7 @@ export default function Playground() {
         preview="/playground/wrapped.webp"
         title="My 2026 in London events"
         description="A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it."
-        shows="Turning a list of events into a story, with a lot of small details in motion."
+        shows="Turning a list of events into a story, with a lot of small animations."
       />
     </section>
   );

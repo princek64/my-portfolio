@@ -5,8 +5,8 @@ export const services = [
     n: "01",
     name: "Design engineering",
     summary:
-      "One person from idea to shipped interface. I design it, then build it in code, so nothing gets lost between a mock-up and the real thing.",
-    points: ["Interface design in Figma", "Production frontend code", "Design and build in one loop"],
+      "I design the interface, then build it in code, so what ships matches the design.",
+    points: ["Interface design in Figma", "Production frontend code", "No handoff between the two"],
   },
   {
     n: "02",
@@ -23,8 +23,8 @@ export const services = [
   {
     n: "04",
     name: "UX research and testing",
-    summary: "Interviews and usability tests, so the design is based on what people actually do.",
-    points: ["User interviews", "Usability testing", "Findings your team can act on"],
+    summary: "Interviews and usability tests, so the design is based on what people do.",
+    points: ["User interviews", "Usability testing", "Clear findings for your team"],
   },
   {
     n: "05",
@@ -35,14 +35,14 @@ export const services = [
   {
     n: "06",
     name: "Accessibility",
-    summary: "Built in from the start, not patched on at the end: keyboard use, colour contrast and screen readers.",
+    summary: "Keyboard use, colour contrast and screen readers, checked from the start.",
     points: ["Keyboard and screen reader support", "Colour contrast", "Reviews of existing interfaces"],
   },
 ] as const;
 
 export const goodFit = [
   "A new product that needs its first version, designed and built.",
-  "An existing product whose front end has outgrown itself, or that has no design system yet.",
+  "An existing product whose front end has got messy, or that has no design system yet.",
   "An idea you want to test with real people before you commit to a full build.",
   "A redesign that needs user research behind it.",
   "A product that uses AI, where the interface has to show what the model did and why.",
@@ -50,10 +50,10 @@ export const goodFit = [
 ];
 
 export const steps = [
-  { n: "1", title: "Talk", text: "A short call to understand the problem, who it is for, and what good looks like." },
+  { n: "1", title: "Talk", text: "A short call about the problem, who it's for and what you need." },
   { n: "2", title: "Plan", text: "A clear scope, timeline and price, agreed before any work starts." },
-  { n: "3", title: "Design and build", text: "Design and code move together, with regular check-ins so there are no surprises." },
-  { n: "4", title: "Hand over", text: "Clean code, notes on the decisions, and a handover so your team can run it." },
+  { n: "3", title: "Design and build", text: "I design and build side by side, and show you the work regularly." },
+  { n: "4", title: "Hand over", text: "You get the code, notes on the decisions, and a handover so your team can run it." },
 ];
 
 export const tools = ["Figma", "React", "Next.js", "TypeScript", "Vue", "Tailwind CSS", "Design tokens", "Playwright"];
