@@ -4,16 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { Icon } from "./case-tabs";
 import { FORMS, GLAZES, LIMITS, tokensOf } from "app/lib/clay";
+import { STEPS } from "app/lib/clay-raw";
 import { startWheel } from "app/lib/clay-wheel";
 import type { Shown } from "app/lib/clay-wheel";
 import { clearView, publishView } from "app/lib/view";
 
-// The top of the home page: a pot on a wheel, and the design tokens it makes.
+// The top of the home page: a pot on a wheel, and the design tokens it makes. It starts as a block of
+// clay and goes through the steps a real one does. The cat's there to watch.
 //
 // Design view: drag the clay, or one of the three handles, and the page follows. The belly sets the
 // corners, the height sets the headline, the rim sets the gaps and the glaze sets the colour.
 // Code view: the pot tips onto its side and its outline is the motion curve, next to the real CSS.
-// The clay itself is in app/lib/clay.ts, the wheel and the dragging in app/lib/clay-wheel.ts.
+// The shape and its tokens are in app/lib/clay.ts and the dragging in clay-wheel.ts. What it looks like
+// is in clay-paint.ts (the pot), clay-raw.ts (the steps before it), clay-cat.ts and clay-side.ts (Code view).
 
 const VIEWS = [
   { label: "Design", icon: "design" },
@@ -24,7 +27,8 @@ const FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-white";
 
 /** What the page looks like before anyone touches the pot. */
-const START: Shown = { tokens: tokensOf(FORMS[0].pot), form: 0, glaze: 0, ready: false };
+const START: Shown = { tokens: tokensOf(FORMS[0].pot), form: 0, glaze: 0, ready: false, step: -1 };
+const MAKING = [...STEPS.map(({ say }) => say), "Glaze it"];
 
 const WHO = ["A vase", "A moon jar", "A cylinder", "A bowl"];
 const motionOf = ({ form, tokens }: Shown) => `${form < 0 ? "Yours" : WHO[form]} ${tokens.feel === "linear" ? "is linear" : tokens.feel}.`;
@@ -87,7 +91,7 @@ function Handle({ kind, label, value, word, upright, className }: { kind: keyof 
 
 function Measure({ value, word, className = "" }: { value: number; word: string; className?: string }) {
   return (
-    <span aria-hidden="true" className={`block text-xs leading-4 text-neutral-600 dark:text-neutral-400 ${className}`}>
+    <span aria-hidden="true" className={`block bg-white px-1 text-xs leading-4 text-neutral-600 dark:bg-[#121212] dark:text-neutral-400 ${className}`}>
       <b className="font-display text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">{value}px</b> {word}
     </span>
   );
@@ -230,8 +234,14 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
       <div className="clay-side">
         <div ref={stage} className="clay-stage" data-ready={shown.ready} data-side={view === 1}>
           <canvas aria-hidden="true" />
-          <div data-line="corner" data-inspect-skip className="clay-line flex h-0 items-center gap-1.5">
-            <Measure value={tokens.corner} word="corners" className="w-min shrink-0" />
+          <p aria-hidden="true" data-on={shown.step >= 0} className="clay-step font-display text-sm font-medium text-neutral-900 dark:text-white">
+            <span className="font-normal tabular-nums text-neutral-600 dark:text-neutral-400">
+              {(shown.step < 0 ? MAKING.length - 1 : shown.step) + 1}/{MAKING.length}
+            </span>{" "}
+            {MAKING[shown.step] ?? MAKING[MAKING.length - 1]}
+          </p>
+          <div data-line="corner" data-inspect-skip className="clay-line flex h-0 items-center">
+            <Measure value={tokens.corner} word="corners" className="-ml-1 w-min shrink-0" />
             <span className="h-px flex-1 bg-current" />
             <Handle kind="corner" label="Belly, sets the corners" value={tokens.corner} word="corners" className="relative -mr-1 shrink-0 cursor-ew-resize" />
           </div>
@@ -241,7 +251,7 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
             <Handle kind="gap" label="Rim, sets the gaps" value={tokens.gap} word="gaps" className="absolute -left-1 -top-[5px] cursor-ew-resize" />
           </div>
           <div data-line="type" data-inspect-skip className="clay-line border-l">
-            <Measure value={tokens.type} word="type" className="absolute left-2 top-1/2 w-min -translate-y-1/2" />
+            <Measure value={tokens.type} word="type" className="absolute right-1 top-3 w-min text-right" />
             <i className="absolute -left-1 bottom-0 h-px w-[7px] bg-current" />
             <Handle kind="type" label="Height, sets the type" upright value={tokens.type} word="type" className="absolute -left-[5px] -top-1 cursor-ns-resize" />
           </div>
@@ -291,6 +301,18 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            onClick={() => (shown.step >= 0 ? wheel.current?.skip() : wheel.current?.again())}
+            className={`relative grid rounded-lg px-2.5 py-1.5 text-sm font-medium text-neutral-600 transition-colors duration-200 before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:text-neutral-900 motion-reduce:hidden sm:px-3 dark:text-neutral-400 dark:hover:text-white ${FOCUS} ${view === 1 ? "invisible" : ""}`}
+          >
+            {/* Both labels share one cell, so the row doesn't move when it changes. */}
+            {["Throw it again", "Skip"].map((label, i) => (
+              <span key={label} className={`col-start-1 row-start-1 ${(shown.step >= 0) === (i === 1) ? "" : "invisible"}`}>
+                {label}
+              </span>
+            ))}
+          </button>
           <span role="status" className="sr-only">
             {say}
           </span>

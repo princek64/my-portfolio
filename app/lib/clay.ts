@@ -159,266 +159,33 @@ export function along(curve: number[], t: number) {
 
 // ─── Glazes ───────────────────────────────────────────────────────────────
 
-/** Colours are packed the way canvas pixels are stored, so drawing a pixel is one write. */
-const pack = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
-};
-
 export type Glaze = {
   name: string;
   /** Dark to light. */
   hex: string[];
-  tones: number[];
+  /** The same, packed for the canvas. */
+  tones: Uint32Array;
   /** The accent on a light page, under white text, and on a dark page, under black text. */
   accent: string;
   lit: string;
+  /** What it does where it's thin, on the lip: lighter or darker. */
+  thin: number;
+  /** Iron spots, as a share of the surface. */
+  speck: number;
 };
 
-const glaze = (name: string, accent: string, lit: string, ...hex: string[]): Glaze => ({ name, accent, lit, hex, tones: hex.map(pack) });
+/** Colours are packed the way canvas pixels are stored, so drawing a pixel is one write. */
+export const packed = (...hex: string[]) =>
+  Uint32Array.from(hex, (h) => {
+    const n = parseInt(h.slice(1), 16);
+    return (255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16);
+  });
+
+const glaze = (name: string, accent: string, lit: string, thin: number, speck: number, ...hex: string[]): Glaze => ({ name, accent, lit, thin, speck, hex, tones: packed(...hex) });
 
 export const GLAZES: Glaze[] = [
-  glaze("Kaki", "#a8451f", "#e8935f", "#4a1c10", "#8a3a20", "#c05a33", "#e08a5c", "#f9d0ae"),
-  glaze("Celadon", "#2c6350", "#9acbb1", "#12352c", "#2c6350", "#5b9a80", "#9acbb1", "#e2f5e6"),
-  glaze("Cobalt", "#2f49cf", "#93a6ff", "#0c1550", "#1d2fa0", "#3b57e0", "#8297f7", "#dfe5ff"),
-  glaze("Tenmoku", "#5c2e1c", "#d0844a", "#0d0807", "#2c1712", "#5c2e1c", "#a35a2c", "#efb067"),
+  glaze("Kaki", "#a8451f", "#e8935f", -0.24, 0.012, "#4a1c10", "#8a3a20", "#c05a33", "#e08a5c", "#f9d0ae"),
+  glaze("Celadon", "#2c6350", "#9acbb1", 0.2, 0.004, "#12352c", "#2c6350", "#5b9a80", "#9acbb1", "#e2f5e6"),
+  glaze("Cobalt", "#2f49cf", "#93a6ff", 0.24, 0, "#0c1550", "#1d2fa0", "#3b57e0", "#8297f7", "#dfe5ff"),
+  glaze("Tenmoku", "#5c2e1c", "#d0844a", 0.42, 0, "#0d0807", "#2c1712", "#5c2e1c", "#a35a2c", "#efb067"),
 ];
-const RAW = ["#5b4335", "#8d6c58", "#b99480", "#d9bca9", "#f3e2d5"].map(pack);
-const WHEEL = { light: ["#5c5c5c", "#b0b0b0", "#ececec"].map(pack), dark: ["#262626", "#5c5c5c", "#a8a8a8"].map(pack) };
-const INK = { light: pack("#171717"), dark: pack("#fafafa") };
-const FAINT = { light: pack("#a3a3a3"), dark: pack("#737373") };
-
-// ─── Drawing ──────────────────────────────────────────────────────────────
-
-// The same 8 by 8 dither the light and dark switch uses, as thresholds from 0 to 1.
-const DITHER = Float32Array.from(
-  [
-    0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26,
-    12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
-    3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25,
-    15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21,
-  ],
-  (n) => (n + 0.5) / 64,
-);
-const ditherAt = (x: number, y: number) => DITHER[((y & 7) << 3) | (x & 7)];
-
-/** A shade between two tones, made by mixing pixels of both. */
-function tone(tones: number[], x: number, y: number, light: number) {
-  const last = tones.length - 1;
-  if (light <= 0) return tones[0];
-  if (light >= 1) return tones[last];
-  const v = light * last;
-  const k = v | 0;
-  return v - k > ditherAt(x, y) ? tones[k + 1] : tones[k];
-}
-
-// A sine from a table. The pot asks for a few per pixel, and this keeps it quick on phones.
-const SINE = Float32Array.from({ length: 256 }, (_, i) => Math.sin((i / 256) * Math.PI * 2));
-const sine = (a: number) => SINE[Math.floor(a * 40.743665) & 255];
-
-/** How far the camera looks down on the wheel. */
-export const TILT = 0.2;
-/** How much of the foot the glaze leaves bare. */
-const BARE = 0.13;
-
-/** Where the pot stands in a picture of this size, all in picture pixels. `top` is kept clear for the rim's measurement. */
-export function standing(width: number, height: number, top: number) {
-  const reach = Math.min(width * 0.34, (height - top) * 0.4);
-  const floor = height - reach * TILT * 1.35 - 5;
-  return { cx: width / 2, floor, reach, tallest: floor - reach * TILT - 3 - top };
-}
-
-/** Where it lies when it's on its side. */
-export function lying(width: number, height: number) {
-  const left = Math.round(width * 0.06);
-  return { left, wide: width - left * 2, base: Math.round(height * 0.66), high: height * 0.5 };
-}
-
-export type Scene = {
-  pot: Pot;
-  /** The angle it has turned. */
-  spin: number;
-  glaze: Glaze;
-  /** What was on it before this glaze. Nothing means bare clay. */
-  under: Glaze | null;
-  /** How far the glaze has run down, from 0 to 1. */
-  pour: number;
-  dark: boolean;
-  top: number;
-};
-
-/** Draw the pot on its wheel. */
-export function drawPot(px: Uint32Array, width: number, height: number, { pot, spin, glaze, under, pour, dark, top }: Scene) {
-  px.fill(0);
-  const { cx, floor, reach, tallest } = standing(width, height, top);
-  const metal = dark ? WHEEL.dark : WHEEL.light;
-  const put = (x: number, y: number, c: number) => {
-    if (x >= 0 && y >= 0 && x < width && y < height) px[y * width + x] = c;
-  };
-
-  // The wheel: a disc with a thick edge, and grooves that catch the light as it turns.
-  const wheel = reach * 1.08;
-  const thick = Math.max(3, Math.round(reach * 0.07));
-  const foot = pot.r[0] * reach;
-  for (let y = Math.floor(floor - wheel * TILT); y <= floor + wheel * TILT + thick; y++) {
-    for (let x = Math.floor(cx - wheel); x <= cx + wheel; x++) {
-      const dx = (x + 0.5 - cx) / wheel;
-      const dy = (y + 0.5 - floor) / (wheel * TILT);
-      const d = Math.sqrt(dx * dx + dy * dy);
-      if (d <= 1) {
-        const groove = sine(d * 34) * 0.12;
-        const glint = Math.cos((Math.atan2(dy, dx) - spin) * 2) * 0.12;
-        // The pot's shadow falls to the right, away from the light.
-        const shadow = Math.hypot((x - cx - foot * 0.55) / (foot * 1.35), (y - floor - 1) / (foot * TILT * 1.5)) < 1 ? 0.5 : 0;
-        put(x, y, tone(metal, x, y, 0.62 + groove + glint - dx * 0.16 - shadow));
-      } else if (dx > -1 && dx < 1 && y > floor && y - floor <= Math.sqrt(1 - dx * dx) * wheel * TILT + thick) {
-        put(x, y, tone(metal, x, y, 0.2 - dx * 0.2));
-      }
-    }
-  }
-
-  // The clay, one column at a time, foot to rim. Higher clay covers what's behind it.
-  const tall = pot.h * tallest;
-  const steps = Math.ceil(tall);
-  const rows = Array.from({ length: steps + 1 }, (_, s) => {
-    const share = s / steps;
-    const k = Math.min(TOP - 1, Math.floor(share * TOP));
-    const slope = ((pot.r[k + 1] - pot.r[k]) * reach * TOP) / tall;
-    const flat = 1 / Math.sqrt(1 + slope * slope);
-    return { share, r: (pot.r[k] + (pot.r[k + 1] - pot.r[k]) * (share * TOP - k)) * reach, up: share * tall, flat, ny: -slope * flat };
-  });
-  const edge = 1.25 + (BARE - 1.25) * pour; // how low the glaze has got
-  const runs = 1 + (1 - pour) * 3; // it runs unevenly on the way down
-  const widest = Math.max(...pot.r) * reach;
-  for (let x = Math.floor(cx - widest); x <= cx + widest; x++) {
-    const sx = x + 0.5 - cx;
-    let above = -1;
-    for (const { share, r, up, flat, ny } of rows) {
-      if (sx >= r || sx <= -r) {
-        above = -1;
-        continue;
-      }
-      const front = Math.sqrt(r * r - sx * sx);
-      const y = Math.round(floor - up + front * TILT);
-      const nx = (sx / r) * flat;
-      const nz = (front / r) * flat;
-      const angle = Math.atan2(sx, front) - spin;
-      const drip = sine(angle * 3) * 0.022 + sine(angle * 7 + 1) * 0.024;
-      const line = edge + drip * runs;
-      const on = share >= line ? glaze : under && share >= BARE + drip ? under : null;
-      // Finger marks climb round the pot, so you can see it turn.
-      const marks = sine(up * 0.62 + angle) * 0.045 + sine(angle * 5 + up * 0.09) * 0.025;
-      const light = Math.max(0, nx * -0.56 + ny * 0.5 + nz * 0.66);
-      const back = nx > 0.55 ? (nx - 0.55) * 0.35 : 0; // light bouncing up off the wheel
-      let v = 0.1 + light * 0.74 + marks + back;
-      if (on) {
-        let shine = Math.max(0, nx * -0.42 + ny * 0.34 + nz * 0.84);
-        shine *= shine;
-        shine *= shine;
-        shine *= shine;
-        shine *= shine;
-        v += shine * shine * 0.4;
-        if (on === glaze && share < line + 0.025) v -= 0.22; // the thick lip where it stopped running
-      }
-      const tones = on ? on.tones : RAW;
-      const from = above === -1 || y >= above ? y : above - 1;
-      for (let yy = from; yy >= y; yy--) put(x, yy, tone(tones, x, yy, v));
-      above = y;
-    }
-  }
-
-  // The rim, and the dark inside it.
-  const rim = pot.r[TOP] * reach;
-  const lip = Math.max(1.6, reach * 0.035);
-  const mouth = floor - tall;
-  const wet = edge < 1 ? glaze.tones : under ? under.tones : RAW;
-  for (let y = Math.floor(mouth - rim * TILT) - 1; y <= mouth + rim * TILT + 1; y++) {
-    for (let x = Math.floor(cx - rim); x <= cx + rim; x++) {
-      const dx = (x + 0.5 - cx) / rim;
-      const dy = (y + 0.5 - mouth) / (rim * TILT);
-      if (dx * dx + dy * dy > 1) continue;
-      const inside = Math.hypot((x + 0.5 - cx) / (rim - lip), (y + 0.5 - mouth) / Math.max(1, rim * TILT - Math.max(1, lip * 0.5))) <= 1;
-      put(x, y, tone(wet, x, y, inside ? 0.05 + Math.max(0, dx * 0.4 - dy * 0.22) : 0.8 - dx * 0.3));
-    }
-  }
-}
-
-/** Break a picture up into the dither pattern: 0 leaves it alone, 1 clears it. */
-export function dissolve(px: Uint32Array, width: number, amount: number) {
-  if (amount <= 0) return;
-  for (let i = 0; i < px.length; i++) {
-    if (px[i] && ditherAt(i % width, (i / width) | 0) < amount) px[i] = 0;
-  }
-}
-
-export const smooth = (t: number) => t * t * (3 - 2 * t);
-
-/** One side of the pot as it tips over: 0 is standing on the wheel, 1 is lying down, foot to the left. */
-export function tipped(pot: Pot, width: number, height: number, top: number, amount: number): [number, number][] {
-  const up = standing(width, height, top);
-  const down = lying(width, height);
-  const turn = (smooth(amount) * Math.PI) / 2;
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return pot.r.map((r, i) => {
-    const out = -r * up.reach;
-    const high = (i / TOP) * pot.h * up.tallest;
-    const x = up.cx + out * cos + high * sin;
-    const y = up.floor + out * sin - high * cos;
-    const settle = smooth(amount);
-    return [x + (down.left + (i / TOP) * down.wide - x) * settle, y + (down.base - r * down.high - y) * settle];
-  });
-}
-
-/**
- * Draw the pot on its side. Its outline is now a graph of speed over time. Under it, a square moves
- * at that speed, past marks that are one even beat apart: far apart where it's quick, close where it's slow.
- */
-export function drawSide(px: Uint32Array, width: number, height: number, { pot, glaze, dark, top }: Scene, curve: number[], amount: number, beat: number) {
-  if (amount <= 0) return;
-  const ink = dark ? INK.dark : INK.light;
-  const faint = dark ? FAINT.dark : FAINT.light;
-  const dot = (x: number, y: number, size: number, c: number) => {
-    for (let yy = Math.round(y); yy < Math.round(y) + size; yy++) {
-      for (let xx = Math.round(x); xx < Math.round(x) + size; xx++) {
-        if (xx >= 0 && yy >= 0 && xx < width && yy < height) px[yy * width + xx] = c;
-      }
-    }
-  };
-  const { left, wide, base, high } = lying(width, height);
-  const here = clamp((amount - 0.55) / 0.45, 0, 1);
-
-  // The body, filling in once the outline has nearly settled.
-  if (here > 0) {
-    for (let x = left; x < left + wide; x++) {
-      const share = (x + 0.5 - left) / wide;
-      const at = share * TOP;
-      const k = Math.min(TOP - 1, Math.floor(at));
-      const r = (pot.r[k] + (pot.r[k + 1] - pot.r[k]) * (at - k)) * high;
-      const bare = share < BARE + sine(share * 90) * 0.004;
-      for (let y = Math.round(base - r); y < base; y++) {
-        if (ditherAt(x, y) > here) continue;
-        const n = (base - y) / r;
-        px[y * width + x] = tone(bare ? RAW : glaze.tones, x, y, 0.1 + n * 0.62 + (n > 0.68 && n < 0.8 && !bare ? 0.22 : 0));
-      }
-    }
-  }
-
-  // The outline.
-  const points = tipped(pot, width, height, top, amount);
-  for (let i = 1; i < points.length; i++) {
-    const [x1, y1] = points[i - 1];
-    const [x2, y2] = points[i];
-    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1))));
-    for (let s = 0; s <= n; s++) dot(x1 + ((x2 - x1) * s) / n - 1, y1 + ((y2 - y1) * s) / n - 1, 2, ink);
-  }
-  if (amount < 1) return;
-
-  // The marks, the square that runs past them, and the line that shows the moment on the pot.
-  const track = base + Math.round(height * 0.075);
-  for (const v of curve) for (let i = 0; i < 4; i++) dot(left + v * (wide - 1), track + i, 1, faint);
-  const now = clamp(beat, 0, 1);
-  const at = left + now * (wide - 1);
-  const r = pot.r[Math.round(now * TOP)] * high;
-  for (let y = Math.round(base - r) - 4; y < base + 2; y++) dot(at, y, 1, ink);
-  dot(left + along(curve, now) * (wide - 1) - 4, track - 2, 8, dark ? glaze.tones[3] : glaze.tones[2]);
-}

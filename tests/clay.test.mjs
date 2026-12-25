@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TOP, along, bellyOf, copy, drawPot, drawSide, press, swell, tokensOf } from "../app/lib/clay.ts";
+import { readFileSync } from "node:fs";
+import { FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TOP, along, bellyOf, copy, press, swell, tokensOf } from "../app/lib/clay.ts";
+import { PICTURE, catLife, drawCat, noseAt, onCat, readCat, sizeFor } from "../app/lib/clay-cat.ts";
+import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
+import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
+import { drawSide, lying } from "../app/lib/clay-side.ts";
 
 const pot = (name) => FORMS.find((f) => f.name === name).pot;
 
@@ -81,17 +86,110 @@ test("every glaze can be read as an accent, in light and in dark", () => {
   }
 });
 
-test("drawing works at any size", () => {
-  for (const [w, h] of [[170, 160], [186, 173], [40, 40]]) {
-    for (const { pot: p } of FORMS) {
+// ─── Making it ────────────────────────────────────────────────────────────
+
+test("it goes from a block to a ball to a pot, one step after another", () => {
+  STEPS.forEach((_, i) => assert.equal(making(STARTS[i] + 1).step, i));
+  for (let ms = 0; ms < LANDS; ms += 20) assert.ok(making(ms).lumps.length > 0, `clay at ${ms} ms`);
+  for (let ms = LANDS; ms <= MADE; ms += 20) assert.equal(making(ms).lumps.length, 0, `on the wheel at ${ms} ms`);
+  for (const { name, pot: to } of FORMS) assert.deepEqual(making(MADE, to).pot, to, name);
+});
+
+test("the clay never jumps while it's being made", () => {
+  const far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  let was = making(0);
+  for (let ms = 8; ms <= MADE; ms += 8) {
+    const now = making(ms);
+    if (ms >= LANDS + 8) assert.ok(far([...now.pot.r, now.pot.h], [...was.pot.r, was.pot.h]) < 0.09, `the pot at ${ms} ms`);
+    // Pieces come and go when it's cut. The one that gets used is always the first.
+    else if (now.lumps.length && was.lumps.length === now.lumps.length) {
+      const [a, b] = [was.lumps[0], now.lumps[0]];
+      assert.ok(far([...a.core, ...a.at, a.round, a.tall], [...b.core, ...b.at, b.round, b.tall]) < 0.12, `the clay at ${ms} ms`);
+    }
+    was = now;
+  }
+});
+
+// ─── The cat ──────────────────────────────────────────────────────────────
+
+/** A stand-in for the photo: a plain gray oval, clear in the corners like the real one. */
+const standIn = (size) => {
+  const [w, h] = [Math.round(PICTURE.width * size), Math.round(PICTURE.height * size)];
+  const rgba = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const inside = (((i % w) / w - 0.5) * 2) ** 2 + ((Math.floor(i / w) / h - 0.5) * 2) ** 2 < 0.9;
+    rgba.set([120, 120, 120, inside ? 255 : 0], i * 4);
+  }
+  return readCat(rgba, w, h, size);
+};
+
+test("the cat's picture is the size the code thinks it is, and quick to load", () => {
+  const file = readFileSync(new URL("../public/cats/shelf.webp", import.meta.url));
+  assert.equal(file.toString("latin1", 12, 16), "VP8X"); // the kind of WebP that can be see-through
+  assert.deepEqual([file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1], [PICTURE.width, PICTURE.height]);
+  assert.ok(file.length < 25_000, `${file.length} bytes`);
+});
+
+test("no cat when the browser hands back noise instead of the picture", () => {
+  assert.equal(readCat(new Uint8ClampedArray(64).fill(200), 4, 4, 1), null);
+});
+
+test("the cat sleeps, wakes up at the thud, and nods off again", () => {
+  const { mood, asleep, startle, live } = catLife(() => 0.5);
+  const pass = (ms, sees) => {
+    for (let t = 0; t < ms; t += 16) {
+      live(16, { x: 0, y: 0, petted: false, bored: false, ...sees });
+      for (const v of [mood.x, mood.y, mood.tail, mood.paw]) assert.ok(Math.abs(v) <= 1.001);
+      for (const v of [mood.breath, mood.lids, mood.flick]) assert.ok(v >= -0.001 && v <= 1.001);
+    }
+  };
+  pass(3000, { bored: true });
+  assert.ok(asleep() && mood.lids > 0.95);
+  startle();
+  pass(400, {});
+  assert.ok(!asleep() && mood.lids < 0.1);
+  pass(3000, { petted: true });
+  assert.ok(!asleep() && mood.lids > 0.95); // its eyes shut when it's stroked
+  pass(3000, { bored: true });
+  assert.ok(asleep());
+});
+
+test("you can only stroke the cat where the cat is", () => {
+  const spot = standing(322, 236, 6, 32);
+  const cat = standIn(sizeFor(spot.reach));
+  const nose = noseAt(spot, cat.size);
+  assert.ok(onCat(cat, spot, nose.x, nose.y));
+  assert.ok(!onCat(cat, spot, 2, 2));
+  assert.ok(!onCat(cat, spot, -50, 1000));
+});
+
+// ─── Drawing ──────────────────────────────────────────────────────────────
+
+test("everything can be drawn, in any size", () => {
+  for (const [w, h] of [[322, 236], [234, 167], [40, 40], [9, 12]]) {
+    const spot = standing(w, h, 6, Math.round(w / 10));
+    const drawn = (what, draw) => {
       const px = new Uint32Array(w * h);
-      const scene = { pot: p, spin: 1, glaze: GLAZES[0], under: null, pour: 1, dark: false, top: 8 };
-      drawPot(px, w, h, scene);
-      assert.ok(px.some(Boolean));
-      px.fill(0);
-      drawSide(px, w, h, scene, tokensOf(p).curve, 1, 0.5);
-      assert.ok(px.some(Boolean));
-      assert.equal(px.length, w * h);
+      draw(px);
+      assert.ok(px.some(Boolean), `${what} at ${w} by ${h}`);
+      assert.ok(px.every((p) => !p || p >>> 24 === 255), `${what} has see-through pixels`);
+    };
+    const scene = { pot: LUMP, spin: 1, glaze: GLAZES[0], under: null, pour: 1, rubbed: 0, wet: 0, rings: 1, open: 1, off: 0, gone: 0, dark: false, spot };
+    for (const [i, { name, pot: p }] of FORMS.entries()) {
+      drawn(name, (px) => drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] }));
+      drawn(`${name} on its side`, (px) => drawSide(px, w, h, p, GLAZES[i], true, spot, lying(w, h, spot, 10), tokensOf(p).curve, 1, 0.5));
+    }
+    drawn("the cat", (px) => drawCat(px, w, h, standIn(sizeFor(spot.reach)), catLife().mood, true, spot, null));
+    for (let ms = 200; ms < MADE; ms += 240) {
+      const now = making(ms);
+      drawn(STEPS[now.step].say, (px) => {
+        drawBoard(px, w, h, spot, now.lumps, now.wheel, false);
+        drawWheel(px, w, h, { ...scene, pot: now.pot, open: now.open, off: now.off, gone: 1 - now.wheel }, now.lumps[0] && shadeOf(now.lumps[0]));
+        if (now.wire) drawWire(px, w, h, spot, now.wire, true, false);
+        for (const lump of now.lumps) drawLump(px, w, h, spot, lump);
+        if (!now.lumps.length) drawPot(px, w, h, { ...scene, pot: now.pot, pour: 0, wet: now.wet, rings: now.rings, open: now.open, off: now.off });
+        drawSplash(px, w, h, spot, now.landed);
+      });
     }
   }
 });
