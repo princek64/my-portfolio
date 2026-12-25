@@ -69,7 +69,7 @@ const EYES = [
 ];
 
 // What a pixel belongs to.
-const NOTHING = 0, BODY = 1, FACE = 2, EAR = 3, TAIL = 4, PAW = 5;
+const NOTHING = 0, BODY = 1, FACE = 2, EAR = 3, TAIL = 4;
 
 /** What's been built so far: how near you each pixel is, which way it faces and what it's part of. */
 type Slab = Record<"z" | "nx" | "ny" | "nz" | "along", Float32Array> & { w: number; h: number; part: Uint8Array };
