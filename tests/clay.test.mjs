@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TOP, along, bellyOf, copy, press, swell, tokensOf } from "../app/lib/clay.ts";
-import { PICTURE, catLife, drawCat, noseAt, onCat, readCat, sizeFor } from "../app/lib/clay-cat.ts";
+import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
+import { SITTING, drawCat, mouthOf, onCat, putCat, roomFor } from "../app/lib/clay-cat.ts";
+import { catLife } from "../app/lib/clay-cat-life.ts";
 import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
 import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
 import { drawSide, lying } from "../app/lib/clay-side.ts";
@@ -43,12 +43,44 @@ test("clay stays on the wheel however hard you pull", () => {
   }
 });
 
-test("holding still doesn't keep moving the clay", () => {
+test("holding still doesn't keep moving the clay, even when it can't go as far as your hand", () => {
+  const still = (what, hold) => {
+    const p = copy(pot("Vase"));
+    for (let i = 0; i < 90; i++) hold(p);
+    const settled = copy(p);
+    for (let i = 0; i < 600; i++) hold(p);
+    p.r.forEach((r, i) => assert.ok(Math.abs(r - settled.r[i]) < 0.005, `${what}, row ${i}`));
+  };
+  for (const [row, r] of [[20, 0.85], [45, 0.2], [4, 0.9], [10, 0.15], [TOP, 0.9]]) still(`${r} at row ${row}`, (p) => pull(p, row, r, 0.15));
+  const { r } = pot("Vase");
+  const shape = bellyOf(pot("Vase"), 22);
+  for (const to of [0.96, 0.14]) {
+    still(`the belly at ${to}`, (p) => {
+      const now = swellAt(p, 22);
+      swell(p, shape, now + (clamp(to - (p.r[22] - now), 0, 0.52) - now) * 0.2);
+      settle(p);
+    });
+  }
+  assert.deepEqual(pot("Vase").r, r);
+});
+
+test("wet clay won't stick out like a shelf, stand on a thin stem or lie flat on the wheel", () => {
+  for (const { name, pot: ready } of [...FORMS, { name: "The lump", pot: LUMP }, { name: "The tube", pot: TUBE }]) {
+    const p = copy(ready);
+    settle(p);
+    p.r.forEach((v, i) => assert.ok(Math.abs(v - ready.r[i]) < 0.001, `${name}, row ${i}`));
+  }
   const p = copy(pot("Vase"));
-  for (let i = 0; i < 60; i++) press(p, 20, 0.85, 0.2);
-  const settled = copy(p);
-  for (let i = 0; i < 600; i++) press(p, 20, 0.85, 0.2);
-  p.r.forEach((r, i) => assert.ok(Math.abs(r - settled.r[i]) < 0.005, `row ${i}`));
+  for (let i = 0; i < 400; i++) {
+    p.h = MIN_H + ((i * 7) % 11) / 20;
+    for (let k = 0; k < 20; k++) pull(p, (i * 23) % ROWS, ((i * 17) % 12) / 11, 0.2);
+    const step = (p.h * TALL) / TOP;
+    assert.ok(p.r[0] >= FOOT[0] - 1e-9 && p.r[0] <= FOOT[1] + 1e-9, `the foot is ${p.r[0]}`);
+    p.r.forEach((v, row) => {
+      assert.ok(v >= 0.28 * Math.max(...p.r.slice(row)), `row ${row} is too thin for what's on it`);
+      if (row) assert.ok(Math.abs(v - p.r[row - 1]) < step * 1.6, `row ${row} is a shelf`);
+    });
+  }
 });
 
 test("letting the belly out rounds the corners, and taking it in squares them", () => {
@@ -110,57 +142,111 @@ test("the clay never jumps while it's being made", () => {
   }
 });
 
-// ─── The cat ──────────────────────────────────────────────────────────────
+// ─── The kitten ───────────────────────────────────────────────────────────
 
-/** A stand-in for the photo: a plain gray oval, clear in the corners like the real one. */
-const standIn = (size) => {
-  const [w, h] = [Math.round(PICTURE.width * size), Math.round(PICTURE.height * size)];
-  const rgba = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0; i < w * h; i++) {
-    const inside = (((i % w) / w - 0.5) * 2) ** 2 + ((Math.floor(i / w) / h - 0.5) * 2) ** 2 < 0.9;
-    rgba.set([120, 120, 120, inside ? 255 : 0], i * 4);
+/** The same dice every time. */
+const dice = (seed) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const QUIET = { place: "up", yaw: 0, pitch: 0, lively: false, petted: false, bored: false, dark: false, rim: 180, above: 60 };
+const spend = (life, ms, sees, look = () => {}) => {
+  let news = 0;
+  for (let t = 0; t < ms; t += 16) {
+    if (life.live(16, { ...QUIET, ...sees })) news++;
+    look(life.pose, t);
   }
-  return readCat(rgba, w, h, size);
+  return news;
 };
 
-test("the cat's picture is the size the code thinks it is, and quick to load", () => {
-  const file = readFileSync(new URL("../public/cats/shelf.webp", import.meta.url));
-  assert.equal(file.toString("latin1", 12, 16), "VP8X"); // the kind of WebP that can be see-through
-  assert.deepEqual([file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1], [PICTURE.width, PICTURE.height]);
-  assert.ok(file.length < 25_000, `${file.length} bytes`);
+test("the kitten stays out of sight until there's a pot, then has a look before it comes up", () => {
+  for (let seed = 1; seed < 20; seed++) {
+    const life = catLife(dice(seed));
+    assert.equal(spend(life, 3000, { place: "in" }), 0);
+    assert.ok(!life.out());
+    let peeking = 0;
+    spend(life, 2500, {}, ({ y, paws }) => {
+      if (y > -13 && y < -5) peeking += 16;
+      if (y < -8) assert.deepEqual(paws, [0, 0]); // no paws on the rim before its head's out
+    });
+    assert.ok(peeking > 500 && peeking < 900, `it looked round for ${peeking} ms`);
+    assert.ok(Math.abs(life.pose.y) < 2 && life.pose.paws.every((p) => p === 1));
+    assert.ok(life.out());
+    spend(life, 1000, { place: "in" });
+    assert.ok(!life.out());
+  }
 });
 
-test("no cat when the browser hands back noise instead of the picture", () => {
-  assert.equal(readCat(new Uint8ClampedArray(64).fill(200), 4, 4, 1), null);
+test("the kitten nods off, wakes up, and shuts its eyes when it's stroked", () => {
+  const life = catLife(dice(3));
+  life.sit();
+  spend(life, 8000, { bored: true });
+  assert.ok(life.asleep() && life.pose.lids > 0.95 && !life.pose.happy);
+  spend(life, 900, { lively: true });
+  assert.ok(!life.asleep() && life.pose.lids < 0.3);
+  spend(life, 900, { petted: true });
+  assert.ok(!life.asleep() && life.pose.lids > 0.95 && life.pose.happy);
 });
 
-test("the cat sleeps, wakes up at the thud, and nods off again", () => {
-  const { mood, asleep, startle, live } = catLife(() => 0.5);
-  const pass = (ms, sees) => {
-    for (let t = 0; t < ms; t += 16) {
-      live(16, { x: 0, y: 0, petted: false, bored: false, ...sees });
-      for (const v of [mood.x, mood.y, mood.tail, mood.paw]) assert.ok(Math.abs(v) <= 1.001);
-      for (const v of [mood.breath, mood.lids, mood.flick]) assert.ok(v >= -0.001 && v <= 1.001);
+test("whatever happens to it, the kitten moves smoothly", () => {
+  const random = dice(11);
+  const life = catLife(random);
+  let sees = QUIET;
+  let y = life.pose.y;
+  for (let i = 0; i < 9000; i++) {
+    if (random() < 0.04) {
+      const place = ["in", "peek", "up", "up", "up"][Math.floor(random() * 5)];
+      sees = { place, yaw: random() * 3 - 1.5, pitch: random() * 2 - 1, lively: random() < 0.5, petted: random() < 0.2, bored: random() < 0.2, dark: random() < 0.5, rim: 180, above: random() * 60 };
+      [life.boop, life.notice, life.shakeOff, () => {}][Math.floor(random() * 4)]();
     }
-  };
-  pass(3000, { bored: true });
-  assert.ok(asleep() && mood.lids > 0.95);
-  startle();
-  pass(400, {});
-  assert.ok(!asleep() && mood.lids < 0.1);
-  pass(3000, { petted: true });
-  assert.ok(!asleep() && mood.lids > 0.95); // its eyes shut when it's stroked
-  pass(3000, { bored: true });
-  assert.ok(asleep());
+    const ms = 1 + random() * 49;
+    life.live(ms, sees);
+    const { pose } = life;
+    for (const v of [pose.yaw, pose.pitch, pose.roll, pose.lookX, pose.lookY, ...pose.ears, pose.back, ...pose.drag, ...pose.tail]) assert.ok(Number.isFinite(v));
+    assert.ok(Math.abs(pose.yaw) < 1.3 && Math.abs(pose.pitch) < 0.7 && Math.abs(pose.roll) < 0.6, "its head is on right");
+    assert.ok(pose.y > -60 && pose.y < 14 && Math.abs(pose.x) < 7 && Math.abs(pose.stretch) < 0.25, "it's in the pot");
+    for (const v of [pose.lids, pose.pupil, ...pose.paws]) assert.ok(v >= 0 && v <= 1);
+    assert.ok(Math.abs(pose.y - y) < 1 + ms * 0.75, `it jumped from ${y} to ${pose.y} in ${ms} ms`);
+    y = pose.y;
+  }
 });
 
-test("you can only stroke the cat where the cat is", () => {
-  const spot = standing(322, 236, 6, 32);
-  const cat = standIn(sizeFor(spot.reach));
-  const nose = noseAt(spot, cat.size);
-  assert.ok(onCat(cat, spot, nose.x, nose.y));
-  assert.ok(!onCat(cat, spot, 2, 2));
-  assert.ok(!onCat(cat, spot, -50, 1000));
+/** A pot with the kitten in it, and the same without. */
+function withKitten(w, h, p, pose, glaze = 0) {
+  const spot = standing(w, h, 30, 30);
+  const [room, mouth] = [roomFor(spot.reach), mouthOf(p, spot)];
+  const pic = new Uint32Array(room.w * room.h);
+  const before = new Uint32Array(w * h);
+  drawPot(before, w, h, { pot: p, spin: 1, glaze: GLAZES[glaze], under: null, pour: 1, rubbed: 0, wet: 0, rings: 1, open: 1, off: 0, gone: 0, dark: false, spot });
+  const after = before.slice();
+  drawCat(pic, room, pose, glaze, mouth.hole / room.unit);
+  putCat(after, w, h, pic, room, pose, mouth, false);
+  return { before, after, room, mouth, pic };
+}
+
+test("the pot hides the kitten, all but its paws", () => {
+  for (const { name, pot: p } of FORMS) {
+    for (const pose of [SITTING, { ...SITTING, y: -8, paws: [0, 0] }]) {
+      const { before, after, room, mouth } = withKitten(322, 236, p, pose);
+      let seen = 0;
+      after.forEach((c, i) => {
+        if (c === before[i]) return;
+        const [x, y] = [i % 322, Math.floor(i / 322)];
+        if (y < mouth.front) return seen++;
+        const paw = pose.paws[0] && Math.abs(Math.abs(x + 0.5 - mouth.cx) - Math.min(mouth.hole * 0.8, 11.5 * room.unit)) < 8 * room.unit && y < mouth.front + 9 * room.unit;
+        assert.ok(paw, `${name}: there's kitten on the front of the pot at ${x}, ${y}`);
+      });
+      assert.ok(seen > 300, `${name}: ${seen} pixels of kitten`);
+    }
+  }
+});
+
+test("you can only stroke the kitten where the kitten is", () => {
+  const { room, mouth, pic } = withKitten(322, 236, pot("Vase"), SITTING);
+  const on = (dx, dy) => onCat(pic, room, SITTING, mouth, mouth.cx + dx, mouth.front + dy);
+  assert.ok(on(0, -14 * room.unit)); // between the eyes
+  assert.ok(on(11 * room.unit, 2)); // a paw
+  assert.ok(!on(0, 40) && !on(60, -14) && !on(0, -80) && !on(-500, 900));
 });
 
 // ─── Drawing ──────────────────────────────────────────────────────────────
@@ -179,7 +265,19 @@ test("everything can be drawn, in any size", () => {
       drawn(name, (px) => drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] }));
       drawn(`${name} on its side`, (px) => drawSide(px, w, h, p, GLAZES[i], true, spot, lying(w, h, spot, 10), tokensOf(p).curve, 1, 0.5));
     }
-    drawn("the cat", (px) => drawCat(px, w, h, standIn(sizeFor(spot.reach)), catLife().mood, true, spot, null));
+    for (const [i, { name, pot: p }] of FORMS.entries()) {
+      const [room, mouth] = [roomFor(spot.reach), mouthOf(p, spot)];
+      const pic = new Uint32Array(room.w * room.h);
+      for (const change of [{}, { lids: 1, happy: true, yaw: -0.6, roll: 0.2 }, { yaw: 0.6, pitch: -0.3, lids: 0.5 }, { y: 9, stretch: 0.14, back: 0.6, paws: [0.4, 0.7] }]) {
+        const pose = { ...SITTING, ...change };
+        drawn(`the kitten in the ${name}`, (px) => {
+          drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] });
+          drawCat(pic, room, pose, i, mouth.hole / room.unit);
+          putCat(px, w, h, pic, room, pose, mouth, true, 0);
+          putCat(px, w, h, pic, room, pose, mouth, false, 0.5);
+        });
+      }
+    }
     for (let ms = 200; ms < MADE; ms += 240) {
       const now = making(ms);
       drawn(STEPS[now.step].say, (px) => {

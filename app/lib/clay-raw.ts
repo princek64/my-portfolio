@@ -138,7 +138,7 @@ export function making(ms: number, to: Pot = FORMS[0].pot): Moment {
     now.wheel = 0;
     now.lumps.push(piece({ core, round, tall: 1 - pat, at: [0, (core[1] + round) * (1 - pat), 0], roll: ((3 + u * 1.5) * Math.PI) / 2, wound: 1 - u }));
   } else if (step === 3) {
-    // Up, over the cat's back, and down hard.
+    // Up, and down hard.
     const crouch = Math.sin(part(t, 0, 0.22) * Math.PI) * 0.14;
     const air = part(t, 0.18, 1);
     const up = air < 0.55 ? 1 - (1 - air / 0.55) ** 2 : 1 - ((air - 0.55) / 0.45) ** 2;

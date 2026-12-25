@@ -10,13 +10,14 @@ import type { Shown } from "app/lib/clay-wheel";
 import { clearView, publishView } from "app/lib/view";
 
 // The top of the home page: a pot on a wheel, and the design tokens it makes. It starts as a block of
-// clay and goes through the steps a real one does. The cat's there to watch.
+// clay and goes through the steps a real one does. When it's done, a kitten moves in.
 //
 // Design view: drag the clay, or one of the three handles, and the page follows. The belly sets the
 // corners, the height sets the headline, the rim sets the gaps and the glaze sets the colour.
 // Code view: the pot tips onto its side and its outline is the motion curve, next to the real CSS.
 // The shape and its tokens are in app/lib/clay.ts and the dragging in clay-wheel.ts. What it looks like
-// is in clay-paint.ts (the pot), clay-raw.ts (the steps before it), clay-cat.ts and clay-side.ts (Code view).
+// is in clay-paint.ts (the pot), clay-raw.ts (the steps before it), clay-side.ts (Code view) and
+// clay-cat.ts (the kitten). How the kitten moves is in clay-cat-life.ts.
 
 const VIEWS = [
   { label: "Design", icon: "design" },
@@ -91,8 +92,8 @@ function Handle({ kind, label, value, word, upright, className }: { kind: keyof 
 
 function Measure({ value, word, className = "" }: { value: number; word: string; className?: string }) {
   return (
-    <span aria-hidden="true" className={`block bg-white px-1 text-xs leading-4 text-neutral-600 dark:bg-[#121212] dark:text-neutral-400 ${className}`}>
-      <b className="font-display text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">{value}px</b> {word}
+    <span aria-hidden="true" className={`absolute text-xs leading-4 text-neutral-600 dark:text-neutral-400 ${className}`}>
+      <b className="block font-display text-sm font-semibold leading-4 tabular-nums text-neutral-900 dark:text-white">{value}px</b> {word}
     </span>
   );
 }
@@ -240,20 +241,19 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
             </span>{" "}
             {MAKING[shown.step] ?? MAKING[MAKING.length - 1]}
           </p>
-          <div data-line="corner" data-inspect-skip className="clay-line flex h-0 items-center">
-            <Measure value={tokens.corner} word="corners" className="-ml-1 w-min shrink-0" />
-            <span className="h-px flex-1 bg-current" />
-            <Handle kind="corner" label="Belly, sets the corners" value={tokens.corner} word="corners" className="relative -mr-1 shrink-0 cursor-ew-resize" />
-          </div>
-          <div data-line="gap" data-inspect-skip className="clay-line border-t">
-            <Measure value={tokens.gap} word="gaps" className="absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap" />
-            <i className="absolute -top-1 right-0 h-[7px] w-px bg-current" />
-            <Handle kind="gap" label="Rim, sets the gaps" value={tokens.gap} word="gaps" className="absolute -left-1 -top-[5px] cursor-ew-resize" />
-          </div>
+          {/* The height is on the left. The rim and the belly are on the right, one above the other. */}
           <div data-line="type" data-inspect-skip className="clay-line border-l">
-            <Measure value={tokens.type} word="type" className="absolute right-1 top-3 w-min text-right" />
+            <Measure value={tokens.type} word="type" className="right-2.5 top-1/2 -translate-y-1/2 text-right" />
             <i className="absolute -left-1 bottom-0 h-px w-[7px] bg-current" />
             <Handle kind="type" label="Height, sets the type" upright value={tokens.type} word="type" className="absolute -left-[5px] -top-1 cursor-ns-resize" />
+          </div>
+          <div data-line="gap" data-inspect-skip className="clay-line border-t">
+            <Measure value={tokens.gap} word="gaps" className="-top-2 left-full pl-2" />
+            <Handle kind="gap" label="Rim, sets the gaps" value={tokens.gap} word="gaps" className="absolute -left-1 -top-[5px] cursor-ew-resize" />
+          </div>
+          <div data-line="corner" data-inspect-skip className="clay-line border-t">
+            <Measure value={tokens.corner} word="corners" className="-top-2 left-full pl-2" />
+            <Handle kind="corner" label="Belly, sets the corners" value={tokens.corner} word="corners" className="absolute -left-1 -top-[5px] cursor-ew-resize" />
           </div>
           <p aria-hidden={view !== 1} className="clay-motion font-display text-sm font-medium text-neutral-900 dark:text-white">
             {motionOf(shown)} <span className="font-normal text-neutral-600 dark:text-neutral-400">Wide is fast, narrow is slow.</span>

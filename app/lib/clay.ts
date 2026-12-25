@@ -9,6 +9,8 @@ export const MIN_R = 0.14;
 export const MAX_R = 0.96;
 export const MIN_H = 0.5;
 export const MAX_H = 1;
+/** How tall the tallest pot is, in radii of the widest. */
+export const TALL = 2.18;
 
 /** `h` is the height. 1 is as tall as it goes. */
 export type Pot = { r: number[]; h: number };
@@ -78,6 +80,70 @@ export function bellyOf(pot: Pot, row: number) {
 export function swell(pot: Pot, belly: number[], full: number) {
   const side = pot.r.map((_, i) => straight(pot, i));
   belly.forEach((b, i) => (pot.r[i] = clamp(side[i] + b * full, MIN_R, MAX_R)));
+}
+
+/** The steepest a side can go outwards on the way up, and inwards. Near the wheel it can only flare a little. */
+const OUT = 1.25;
+const inAt = (row: number) => 0.35 + 1.05 * clamp((row / TOP - 0.15) / 0.3, 0, 1);
+/** How sharp a corner in the side can be. */
+const BEND = 1.25;
+export const FOOT = [0.26, 0.62] as const;
+/** The thinnest a stem can be, as a share of what it holds up. */
+const STEM = 0.3;
+
+/**
+ * What wet clay won't do: stick out like a shelf, balance on a thin stem or lie flat on the wheel. Past that,
+ * the pull is shared with the clay next to it, so a hard one brings more along. The ready-made pots
+ * are all inside these limits, so it leaves them alone.
+ */
+export function settle(pot: Pot) {
+  const { r } = pot;
+  const step = (pot.h * TALL) / TOP;
+  // It all has to stand on the foot, and there's only so far you can get from there.
+  let [least, most]: readonly number[] = FOOT;
+  for (let i = 0; i < ROWS; i++) {
+    r[i] = clamp(r[i], least, most);
+    least -= inAt(i) * step;
+    most += OUT * step;
+  }
+  // The smallest side that covers this one and keeps to the limits, and the largest that fits inside it.
+  const over = [...r];
+  const under = [...r];
+  for (let i = 1; i < ROWS; i++) {
+    over[i] = Math.max(over[i], over[i - 1] - inAt(i - 1) * step);
+    under[i] = Math.min(under[i], under[i - 1] + OUT * step);
+  }
+  for (let i = TOP - 1; i >= 0; i--) {
+    over[i] = Math.max(over[i], over[i + 1] - OUT * step);
+    under[i] = Math.min(under[i], under[i + 1] + inAt(i) * step);
+  }
+  for (let i = 0; i < ROWS; i++) r[i] = clamp((over[i] + under[i]) / 2, MIN_R, MAX_R);
+  let load = 0;
+  for (let i = TOP; i >= 0; i--) {
+    load = Math.max(load, r[i]);
+    r[i] = Math.max(r[i], load * STEM);
+  }
+  // Fingers don't leave sharp corners.
+  for (let pass = 0; pass < 6; pass++) {
+    for (let i = 1; i < TOP; i++) {
+      const bend = (r[i - 1] + r[i + 1]) / 2 - r[i];
+      const most = (BEND * step) / 2;
+      if (Math.abs(bend) > most) r[i] += (bend - Math.sign(bend) * most) * 0.6;
+    }
+  }
+}
+
+/** One frame of a hand on the clay. When the clay under it can't come any closer, all of it holds still. */
+export function pull(pot: Pot, row: number, target: number, force: number, spread?: number) {
+  const before = [...pot.r];
+  const at = Math.round(clamp(row, 0, TOP));
+  const off = () => Math.abs(clamp(target, MIN_R, MAX_R) - pot.r[at]);
+  const was = off();
+  press(pot, row, target, force, spread);
+  settle(pot);
+  if (was - off() > 0.0004) return;
+  pot.r = before;
+  settle(pot);
 }
 
 /** Set a pot part of the way from one to another. */

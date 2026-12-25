@@ -1,10 +1,11 @@
 // Turns the wheel, listens to your hands, and gives the page the pot's tokens.
 // No React in here. app/components/clay-hero.tsx puts the words and buttons around it.
-import { FORMS, GLAZES, MAX_H, MIN_H, MIN_R, TOP, bellyOf, clamp, copy, mix, press, swell, swellAt, tokensOf } from "./clay.ts";
+import { FORMS, GLAZES, MAX_H, MIN_H, MIN_R, TOP, bellyOf, clamp, copy, mix, press, pull, settle, swell, swellAt, tokensOf } from "./clay.ts";
 import type { Glaze, Pot, Tokens } from "./clay.ts";
-import { CHILLING, PICTURE, catLife, drawCat, noseAt, onCat, readCat, sizeFor } from "./clay-cat.ts";
-import type { Cat } from "./clay-cat.ts";
-import { TILT, ditherAt, drawPot, drawWheel, standing } from "./clay-paint.ts";
+import { drawCat, mouthOf, onCat, putCat, roomFor } from "./clay-cat.ts";
+import { catLife } from "./clay-cat-life.ts";
+import type { Sees } from "./clay-cat-life.ts";
+import { drawPot, drawWheel, standing } from "./clay-paint.ts";
 import type { Scene } from "./clay-paint.ts";
 import { LANDS, MADE, READY, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "./clay-raw.ts";
 import type { Moment } from "./clay-raw.ts";
@@ -30,7 +31,7 @@ const LAPS = 3;
 const FULL = 0.52; // the most a belly can swell
 const FULL_SPEED = 0.1; // radians a frame
 const WEAR_MS = 80; // how often the page picks up new tokens while the clay is moving
-const NAP_MS = 24000; // the cat goes back to sleep
+const NAP_MS = 24000; // the kitten falls asleep
 const STOP_MS = 45000; // and a while later nothing moves any more
 
 /** Your pot, kept while you look at other pages, so it's still there when you come back. */
@@ -105,9 +106,9 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   let spin = 0.6;
   let speed = 0;
-  let over = false;
+  let over = ""; // what the pointer is on
   let grip: Grip | null = null;
-  let belly = tokens.belly;
+  let belly = clamp(tokens.belly, TOP * 0.22, TOP * 0.62);
 
   let lie = 0; // 0 standing, 1 on its side
   let lieTo = 0;
@@ -117,56 +118,37 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   let W = 0;
   let H = 0;
   let cell = 2; // css px per clay pixel
-  let margin = 0; // css px between the edge of the screen and the first label, on phones
   let spot = standing(1, 1, 0, 0);
   let down = lying(1, 1, spot, 0);
   let image: ImageData | null = null;
   let px = new Uint32Array(0);
+  let base = new Uint32Array(0); // the same without the kitten, so it can move without drawing the pot again
   let raf = 0;
   let before = 0;
   let drawn = 0;
+  let behind = false; // the picture is behind the clay
   let seen = true;
   let begun = false; // enough of the picture is in view to start making it
 
+  // The kitten moves in once there's a pot. It's drawn on its own first, and then put in.
   const life = catLife();
-  let photo: HTMLImageElement | null = null;
-  let cat: Cat | null = null;
-  let behind = new Uint32Array(0); // the cat and its shelf, kept so they're only drawn when something moves
-  let hidden = calm ? 0 : 1; // how much of the cat hasn't settled yet
-  let edge = new Float32Array(0);
-  let catStale = true;
+  const { pose } = life;
+  let room = roomFor(1);
+  let pic = new Uint32Array(0);
+  let eyes = glaze; // they match the pot
   let touched = performance.now();
   let petted = 0;
-  let look: { x: number; y: number; at: number } | null = null;
+  let stroking = false; // a finger is on it
+  let look: { x: number; y: number; at: number } | null = null; // where the pointer is, in picture pixels
 
   const dark = () => root.classList.contains("dark");
   const step = () => (made >= 0 ? (moment?.step ?? 0) : ready ? -1 : STEPS.length);
 
   // ─── Drawing ──────────────────────────────────────────────────────────
 
-  function drawBehind() {
-    catStale = false;
-    behind.fill(0);
-    if (!cat) return;
-    const shape = made >= 0 && moment ? moment.pot : pot;
-    const bare = lie > 0 || (made >= 0 && made < LANDS) || swap < 1;
-    edge.fill(-99);
-    if (!bare) {
-      const tall = shape.h * spot.tallest;
-      for (let y = 0; y < H; y++) {
-        const t = (spot.floor - y) / tall;
-        if (t >= 0 && t <= 1) edge[y] = spot.cx + shape.r[Math.round(t * TOP)] * spot.reach;
-      }
-    }
-    drawCat(behind, W, H, cat, life.mood, dark(), spot, edge, hidden);
-    // In the Code view the pot lies in front of the hanging paw, so none of it comes out underneath.
-    if (lie > 0) for (let i = down.base * W; i < behind.length; i++) if (ditherAt(i % W, (i / W) | 0) < lie * 2) behind[i] = 0;
-  }
-
-  function draw() {
-    if (!image) return;
-    if (catStale) drawBehind();
-    px.set(behind);
+  /** The wheel and whatever's on it. */
+  function drawClay() {
+    base.fill(0);
     const night = dark();
     const scene: Scene = { pot, spin, glaze: GLAZES[glaze], under, pour: smooth(pour), rubbed, wet, rings: 1, open: 1, off: 0, gone: 0, dark: night, spot };
     const now = moment;
@@ -176,44 +158,70 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       const raw = { ...scene, pot: now.pot, pour: 0, under: null, rubbed: 0, wet: now.wet, rings: now.rings, open: now.open, off: now.off };
       if (last && live && made < SWAP_MS) {
         const gone = made / SWAP_MS;
-        drawWheel(px, W, H, { ...scene, pot: last, gone });
-        drawPot(px, W, H, { ...scene, pot: last, gone });
+        drawWheel(base, W, H, { ...scene, pot: last, gone });
+        drawPot(base, W, H, { ...scene, pot: last, gone });
       }
-      if (on < 1) drawBoard(px, W, H, spot, now.lumps, Math.max(on, live ? 1 - made / READY : 0), night);
+      if (on < 1) drawBoard(base, W, H, spot, now.lumps, Math.max(on, live ? 1 - made / READY : 0), night);
       if (now.lumps.length) {
-        drawWheel(px, W, H, { ...raw, gone: 1 - on }, shadeOf(now.lumps[0]));
-        if (now.wire && live) drawWire(px, W, H, spot, now.wire, false, night);
-        for (const lump of now.lumps) drawLump(px, W, H, spot, live ? lump : { ...lump, gone: Math.max(lump.gone, swap) });
-        if (now.wire && live) drawWire(px, W, H, spot, now.wire, true, night);
-        if (!live) drawPot(px, W, H, { ...scene, gone: 1 - swap });
+        drawWheel(base, W, H, { ...raw, gone: 1 - on }, shadeOf(now.lumps[0]));
+        if (now.wire && live) drawWire(base, W, H, spot, now.wire, false, night);
+        for (const lump of now.lumps) drawLump(base, W, H, spot, live ? lump : { ...lump, gone: Math.max(lump.gone, swap) });
+        if (now.wire && live) drawWire(base, W, H, spot, now.wire, true, night);
+        if (!live) drawPot(base, W, H, { ...scene, gone: 1 - swap });
       } else {
-        drawWheel(px, W, H, raw);
-        drawPot(px, W, H, raw);
+        drawWheel(base, W, H, raw);
+        drawPot(base, W, H, raw);
       }
-      if (live) drawSplash(px, W, H, spot, now.landed);
+      if (live) drawSplash(base, W, H, spot, now.landed);
     } else {
       const gone = clamp(lie * 1.7, 0, 1);
-      drawWheel(px, W, H, { ...scene, gone });
-      drawPot(px, W, H, { ...scene, gone });
-      drawSide(px, W, H, pot, GLAZES[glaze], night, spot, down, tokens.curve, lie, beat);
+      drawWheel(base, W, H, { ...scene, gone });
+      drawPot(base, W, H, { ...scene, gone });
+      drawSide(base, W, H, pot, GLAZES[glaze], night, spot, down, tokens.curve, lie, beat);
+    }
+  }
+
+  /** The kitten, on its own. Its eyes only change colour while it's out of sight. */
+  function drawKitten() {
+    if (calm || !life.out()) eyes = glaze;
+    if (life.out()) drawCat(pic, room, pose, eyes, mouthOf(pot, spot).hole / room.unit);
+  }
+
+  /** Put the kitten in the pot and the picture on the page. */
+  function show() {
+    if (!image) return;
+    px.set(base);
+    if (life.out()) {
+      const gone = made >= 0 ? made / SWAP_MS : lie * 1.7;
+      putCat(px, W, H, pic, room, pose, mouthOf((made >= 0 && last) || pot, spot), dark(), gone);
     }
     ctx.putImageData(image, 0, 0);
   }
 
-  /** Move the measurements to where the clay is. */
+  function draw() {
+    if (!image) return;
+    drawClay();
+    drawKitten();
+    show();
+  }
+
+  /** Move the measurements to where the clay is: the height on the left, the rim and the belly on the right. */
   function place() {
     if (!W) return;
     const { cx, floor, reach, tallest } = spot;
-    const at = (el: HTMLElement, x: number, y: number) => (el.style.transform = `translate(${Math.round(x * cell)}px, ${Math.round(y * cell)}px)`);
+    const css = (v: number) => Math.round(v * cell);
+    const at = (el: HTMLElement, x: number, y: number) => (el.style.transform = `translate(${css(x)}px, ${css(y)}px)`);
     const tall = pot.h * tallest;
-    const rim = pot.r[TOP] * reach;
+    const out = reach * 1.17; // clear of the wheel
     const row = Math.round(belly);
-    at(lines.corner, margin / cell, floor - (row / TOP) * tall);
-    lines.corner.style.width = `${Math.round((cx - pot.r[row] * reach) * cell - margin)}px`;
-    at(lines.gap, cx - rim, floor - tall - rim * TILT - 12 / cell);
-    lines.gap.style.width = `${Math.round(rim * 2 * cell)}px`;
-    at(lines.type, cx - reach * 1.17 - 8 / cell, floor - tall);
-    lines.type.style.height = `${Math.round(tall * cell)}px`;
+    const across = (el: HTMLElement, from: number, up: number) => {
+      at(el, cx + from, floor - up);
+      el.style.width = `${css(cx + out) - css(cx + from)}px`;
+    };
+    across(lines.corner, pot.r[row] * reach, (row / TOP) * tall);
+    across(lines.gap, Math.max(pot.r[TOP] * reach, 24 * room.unit), tall); // round the kitten, if the neck's narrower than it is
+    at(lines.type, cx - out, floor - tall);
+    lines.type.style.height = `${css(tall)}px`;
   }
 
   /** Give the page what the pot is now. */
@@ -225,27 +233,29 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     tell({ tokens, form, glaze, ready, step: step() });
   }
 
+  /** Which row the belly's label is on. Not too near the rim's or the wheel. */
+  const bellyRow = () => (grip?.kind === "corner" ? grip.row : clamp(tokens.belly, TOP * 0.22, TOP * 0.62));
+
   /** The shape changed: read it again. */
   function shaped() {
     tokens = tokensOf(pot);
-    const row = grip?.kind === "corner" ? grip.row : tokens.belly;
-    belly += (row - belly) * (calm ? 1 : 0.25);
+    belly += (bellyRow() - belly) * (calm ? 1 : 0.25);
     place();
     stale = true;
-    catStale = true;
   }
 
   function hold(f: number) {
     if (!grip?.moved) return;
     const firm = 1 - 0.78 ** f;
     if (grip.kind === "type" || grip.rim) pot.h += (clamp(grip.up, MIN_H, MAX_H) - pot.h) * firm;
-    if (grip.kind === "clay") press(pot, clamp(grip.up / pot.h, 0, 1) * TOP, grip.r, firm * 0.7);
+    if (grip.kind === "clay") pull(pot, clamp(grip.up / pot.h, 0, 1) * TOP, grip.r, firm * 0.7);
     if (grip.kind === "corner") {
       const now = swellAt(pot, grip.row);
       const want = clamp(grip.r - (pot.r[grip.row] - now), 0, FULL);
       swell(pot, grip.belly, now + (want - now) * firm);
     }
-    if (grip.kind === "gap") press(pot, TOP, grip.r, firm, 8);
+    if (grip.kind === "gap") pull(pot, TOP, grip.r, firm, 8);
+    settle(pot);
     shaped();
   }
 
@@ -253,20 +263,15 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   const lapping = () => lie === 1 && lieTo === 1 && laps > 0;
   const shaping = () => !!goal || !!grip?.moved;
-  const busy = () => made >= 0 || swap < 1 || shaping() || pour < 1 || rubbed > 0 || !!grip || over;
-  const awake = (now: number) => !calm && !!cat && (hidden > 0 || now - touched < STOP_MS);
-  const moving = (now: number) => busy() || speed > 0 || wet > 0 || lie !== lieTo || lapping() || stale || awake(now);
+  const busy = () => made >= 0 || swap < 1 || shaping() || pour < 1 || rubbed > 0 || !!grip;
+  const awake = (now: number) => !calm && now - touched < STOP_MS;
+  const moving = (now: number) => busy() || speed > 0 || wet > 0 || lie !== lieTo || lapping() || stale || behind || awake(now);
 
   /** One step of making it. */
   function make(ms: number) {
-    const was = made;
     made = begun ? made + ms : Math.min(made + ms, READY);
     const from = moment?.step;
     moment = making(made, aim);
-    if (was < 480 && made >= 480) life.flick(); // the wire
-    if (was < LANDS && made >= LANDS) life.startle(); // the thud
-    if (made < LANDS || was < LANDS) touched = before;
-    if (made >= LANDS) catStale = true;
     if (made > SWAP_MS) last = null;
     if (made >= MADE) {
       made = -1;
@@ -299,6 +304,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
         stale = true;
       }
       if (pour === 1) {
+        if (under) life.shakeOff(); // it was in there when the new one went on
         under = null;
         ready = true;
         stale = true;
@@ -307,17 +313,28 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     wet = shaping() || rubbed > 0 ? 1 : Math.max(0, wet - ms / 900);
   }
 
-  /** Where the cat should be looking: at your hand, or at the clay. */
-  function watch(now: number) {
-    const nose = noseAt(spot, sizeFor(spot.reach));
-    let [x, y] = [spot.cx, spot.floor - pot.h * spot.tallest * 0.8];
-    if (made >= 0 && moment) y = spot.floor - (moment.lumps[0]?.at[1] ?? moment.pot.h * 2) * spot.reach;
-    else if (lie > 0.5) x = W * (0.05 + 0.9 * clamp(beat, 0, 1));
+  /** What the kitten notices: the wheel, the glaze and your hand. */
+  function sees(now: number): Sees {
+    const { front } = mouthOf(pot, spot);
+    // It stays inside until there's a pot with glaze on it, and the wheel has nearly stopped.
+    const inside = made >= 0 || swap < 1 || !!goal || pour < 1 || (rubbed > 0 && !grip) || lie > 0 || lieTo > 0 || (speed > 0.06 && !grip && !life.out());
+    let [yaw, pitch] = [0, 0];
     if (look && now - look.at < 5000) {
-      const box = canvas.getBoundingClientRect();
-      [x, y] = [(look.x - box.left) / cell, (look.y - box.top) / cell];
+      const [x, y] = [look.x - spot.cx, front - 14 * room.unit - look.y];
+      yaw = Math.atan2(x, spot.reach);
+      pitch = Math.atan2(y, Math.hypot(x, spot.reach));
     }
-    return { x: clamp((x - nose.x) / (spot.reach * 1.5), -1, 1), y: clamp((y - nose.y) / spot.reach, -1, 1), petted: now < petted, bored: (made >= 0 && made < LANDS) || now - touched > NAP_MS };
+    return {
+      place: inside ? "in" : grip?.moved || speed > 0.015 ? "peek" : "up",
+      yaw,
+      pitch,
+      lively: !!grip?.moved || (!!look && now - look.at < 900),
+      petted: now < petted,
+      bored: now - touched > NAP_MS,
+      dark: dark(),
+      rim: (spot.floor - front) / room.unit,
+      above: front / room.unit,
+    };
   }
 
   function frame(now: number) {
@@ -326,14 +343,13 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     const ms = clamp(now - before, 0, 50);
     const f = ms / 16.7;
     before = now;
-    let still = !busy() && speed === 0 && lie === lieTo && !lapping() && wet === 0;
+    if (busy() || speed > 0 || lie !== lieTo || lapping() || wet > 0) behind = true;
 
     if (made >= 0) make(ms);
     else {
       if (swap < 1) {
         swap = Math.min(1, swap + ms / SWAP_MS);
         if (swap === 1) moment = null;
-        catStale = true;
       }
       coat(ms);
     }
@@ -347,7 +363,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       shaped();
     }
     hold(f);
-    if (Math.abs(belly - (grip?.kind === "corner" ? grip.row : tokens.belly)) > 0.5) shaped();
+    if (Math.abs(belly - bellyRow()) > 0.5) shaped();
 
     if (!calm) {
       const want = made >= 0 && moment ? moment.speed : busy() ? 1 : 0;
@@ -357,7 +373,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     }
     if (lie !== lieTo) {
       lie = lieTo ? Math.min(1, lie + ms / TIP_MS) : Math.max(0, lie - ms / TIP_MS);
-      catStale = true;
     } else if (lapping()) {
       beat += ms / LAP_MS;
       if (beat > 1.3) {
@@ -365,21 +380,17 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
         beat = laps ? 0 : 1;
       }
     }
-    if (cat && !calm) {
-      if (hidden > 0) {
-        hidden = Math.max(0, hidden - ms / 420);
-        catStale = true;
-      }
-      if (life.live(ms, watch(now))) catStale = true;
-      if (catStale) still = false;
-    }
-
     // Just turning looks right at half the frames, in an old game sort of way, and saves battery.
     const turning = !grip && !goal && made < 0 && swap === 1 && pour === 1 && lie === lieTo && lie < 1;
-    if (!still && (!turning || now - drawn > 30)) {
+    const repaint = behind && (!turning || now - drawn > 30);
+    if (repaint) {
       drawn = now;
-      draw();
+      behind = false;
+      drawClay();
     }
+    const stirred = !calm && life.live(ms, sees(now));
+    if (stirred || (repaint && calm)) drawKitten();
+    if (repaint || stirred) show();
     if (stale && (now - wornAt > WEAR_MS || (!grip && !goal))) wear();
     if (seen && moving(now)) raf = requestAnimationFrame(frame);
   }
@@ -392,7 +403,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   function touch() {
     touched = performance.now();
-    if (made < 0 || made >= LANDS) life.wake();
     wake();
   }
 
@@ -437,24 +447,32 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     return up > -0.05 && up < pot.h + 0.08 && r < pot.r[Math.round(clamp(up / pot.h, 0, 1) * TOP)] + 0.14;
   }
 
+  /** Whether the pointer is on the kitten. */
   function onFur(e: PointerEvent) {
-    if (!cat || onClay(e)) return false;
+    if (made >= 0 || lie || !life.out()) return false;
     const box = canvas.getBoundingClientRect();
-    return onCat(cat, spot, (e.clientX - box.left) / cell, (e.clientY - box.top) / cell);
+    return onCat(pic, room, pose, mouthOf(pot, spot), (e.clientX - box.left) / cell, (e.clientY - box.top) / cell);
+  }
+
+  /** Which of the two the pointer is over, for the cursor. */
+  function hover(what: "clay" | "cat" | "") {
+    if (what !== over) stage.dataset.over = over = what;
   }
 
   function onDown(e: PointerEvent) {
     if (grip || e.button) return;
     touch();
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-grip]");
-    if (!el && !onClay(e)) {
-      if (onFur(e)) petted = performance.now() + 1800;
-      return;
+    if (!el && onFur(e)) {
+      stroking = true;
+      petted = performance.now() + 1500;
+      return life.boop();
     }
+    if (!el && !onClay(e)) return;
     if (made >= 0) return hurry(aim);
     if (goal) return;
     const kind = (el ? el.dataset.grip : "clay") as Kind;
-    const at = clayAt(e, kind === "corner" || kind === "gap" ? -1 : 0);
+    const at = clayAt(e, kind === "corner" || kind === "gap" ? 1 : 0);
     const rim = kind === "clay" && at.up > pot.h - 0.06;
     const row = rim || kind === "gap" ? TOP : kind === "corner" ? Math.round(belly) : Math.round(clamp(at.up / pot.h, 0, 1) * TOP);
     const slip = { r: pot.r[row] - at.r, up: rim || kind === "type" ? pot.h - at.up : 0 };
@@ -465,14 +483,11 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   function onMove(e: PointerEvent) {
     if (!grip) {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" && !stroking) return;
       touch();
-      const near = onClay(e);
-      if (near !== over) {
-        over = near;
-        stage.dataset.over = String(near);
-      }
-      if (!near && onFur(e)) petted = performance.now() + 900;
+      const fur = stroking || onFur(e);
+      if (fur) petted = Math.max(petted, performance.now() + 700);
+      hover(fur ? "cat" : onClay(e) ? "clay" : "");
       return;
     }
     if (!grip.moved) {
@@ -489,20 +504,19 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   }
 
   function onUp() {
+    stroking = false;
     if (!grip) return;
     grip = null;
     delete stage.dataset.held;
     touch();
   }
 
-  function onLeave() {
-    over = false;
-    stage.dataset.over = "false";
-  }
+  const onLeave = () => hover("");
 
-  /** The cat keeps an eye on the pointer, wherever it is on the page. */
+  /** The kitten keeps an eye on the pointer, wherever it is on the page. */
   function onLook(e: PointerEvent) {
-    look = { x: e.clientX, y: e.clientY, at: performance.now() };
+    const box = canvas.getBoundingClientRect();
+    look = { x: (e.clientX - box.left) / cell, y: (e.clientY - box.top) / cell, at: performance.now() };
   }
 
   function onKey(e: KeyboardEvent) {
@@ -517,6 +531,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     if (kind === "type") pot.h = clamp(to(pot.h, 0.036, MIN_H, MAX_H), MIN_H, MAX_H);
     else if (kind === "gap") press(pot, row, to(pot.r[row], 0.05, MIN_R, 0.75), 1, 8);
     else swell(pot, bellyOf(pot, row), clamp(to(swellAt(pot, row), 0.045, 0, FULL), 0, FULL));
+    for (let i = 0; i < 8; i++) settle(pot);
     shaped();
     draw();
     touch();
@@ -524,44 +539,26 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   // ─── Setting up ───────────────────────────────────────────────────────
 
-  /** Read the cat's photo at the size it's drawn. */
-  function readPhoto() {
-    cat = null;
-    if (!photo || !W) return;
-    const size = sizeFor(spot.reach);
-    const [w, h] = [Math.round(PICTURE.width * size), Math.round(PICTURE.height * size)];
-    const paper = document.createElement("canvas");
-    paper.width = w;
-    paper.height = h;
-    const pen = paper.getContext("2d", { willReadFrequently: true });
-    if (!pen) return;
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(photo, 0, 0, w, h);
-    cat = readCat(pen.getImageData(0, 0, w, h).data, w, h, size);
-    catStale = true;
-  }
-
   function size() {
     const wide = stage.clientWidth;
-    const phone = wide < 440 || wide === window.innerWidth;
-    margin = phone ? 12 : 0;
     // Clay pixels are a whole number of screen pixels, so they're all the same size.
     const dpr = window.devicePixelRatio || 1;
     cell = Math.max(1, Math.round((wide >= 440 ? 2 : 1.7) * dpr)) / dpr;
     W = Math.floor(wide / cell);
     H = Math.floor(stage.clientHeight / cell);
     if (!W || !H) return;
-    spot = standing(W, H, Math.round(12 / cell), Math.round((phone ? 66 : 64) / cell));
-    down = lying(W, H, spot, 10 + 56 / cell);
+    const side = Math.round(60 / cell); // for the labels
+    spot = standing(W, H, side, side);
+    down = lying(W, H, spot, 10 + 64 / cell);
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${W * cell}px`;
     canvas.style.height = `${H * cell}px`;
     image = ctx.createImageData(W, H);
     px = new Uint32Array(image.data.buffer);
-    behind = new Uint32Array(W * H);
-    edge = new Float32Array(H);
-    readPhoto();
+    base = new Uint32Array(W * H);
+    room = roomFor(spot.reach);
+    pic = new Uint32Array(room.w * room.h);
     place();
     draw();
   }
@@ -569,7 +566,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   const resized = new ResizeObserver(size);
   resized.observe(stage);
   const themed = new MutationObserver(() => {
-    catStale = true;
+    life.notice();
     draw();
   });
   themed.observe(root, { attributes: true, attributeFilter: ["class"] });
@@ -593,28 +590,13 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   stage.addEventListener("keydown", onKey);
   window.addEventListener("pointermove", onLook, { passive: true });
 
-  let stopped = false;
-  const img = new Image();
-  img.src = PICTURE.src;
-  img.decode().then(
-    () => {
-      if (stopped) return;
-      photo = img;
-      readPhoto();
-      if (calm) draw();
-      wake();
-    },
-    () => {}, // no cat, then
-  );
-
-  size();
   if (!fresh) stage.dataset.touched = "";
   if (made < 0) {
-    life.wake();
-    Object.assign(life.mood, CHILLING);
+    life.sit();
     worn = true;
     wear();
   } else stale = true;
+  size();
   wake();
 
   return {
@@ -656,7 +638,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       beat = calm ? 0.3 : 0;
       if (calm) {
         lie = lieTo;
-        catStale = true;
         draw();
       }
       wake();
@@ -682,7 +663,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       touch();
     },
     stop() {
-      stopped = true;
       if (made > 300 || (made < 0 && !ready)) kept = { pot: copy(aim), form, glaze };
       cancelAnimationFrame(raf);
       raf = 0;

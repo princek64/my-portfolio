@@ -9,11 +9,11 @@ const FAINT = { light: packed("#a3a3a3")[0], dark: packed("#737373")[0] };
 
 export const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/** Where it lies: under the shelf, with `below` kept clear under it for the marks and the words. */
-export function lying(width: number, height: number, { floor, reach, shelf }: Spot, below: number) {
+/** Where it lies, with `below` kept clear under it for the marks and the words. */
+export function lying(width: number, height: number, { floor, reach }: Spot, below: number) {
   const left = Math.round(width * 0.05);
   const base = Math.round(Math.min(floor - reach * 0.12, height - below));
-  return { left, wide: width - left * 2, base, high: (base - shelf - reach * 0.15) / 0.96 };
+  return { left, wide: width - left * 2, base, high: Math.min(base - reach * 0.3, reach * 1.5) / 0.96 };
 }
 type Lying = ReturnType<typeof lying>;
 

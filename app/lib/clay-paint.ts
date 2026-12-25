@@ -1,6 +1,6 @@
 // Draws the wheel, the pot and the light on them, one pixel at a time. No DOM in here, so it can be
-// tested on its own. The steps before the wheel are in clay-raw.ts, and the cat is in clay-cat.ts.
-import { TOP, clamp, packed } from "./clay.ts";
+// tested on its own. The steps before the wheel are in clay-raw.ts, and the kitten is in clay-cat.ts.
+import { TALL, TOP, clamp, packed } from "./clay.ts";
 import type { Glaze, Pot } from "./clay.ts";
 
 export const RAW = packed("#3f2e25", "#735847", "#a68872", "#d2b8a4", "#f3e4d6");
@@ -81,16 +81,17 @@ export function windowAt(nx: number, ny: number, nz: number, blur: number) {
   return pane * bars;
 }
 
-export type Spot = { cx: number; floor: number; reach: number; tallest: number; shelf: number };
+/** How thick the lip is, as a share of the rim. */
+export const lipOf = (reach: number, rim: number) => clamp((reach * 0.05) / rim, 0.03, 0.5);
 
-/**
- * Where things stand in a picture of this size, all in picture pixels. `side` is kept clear on the left
- * for two of the measurements, and `top` above the cat's ears.
- */
-export function standing(width: number, height: number, top: number, side: number): Spot {
-  const reach = Math.max(8, Math.min((width - side) / 3.37, (height - top - 2) / 2.68));
-  const floor = height - reach * 0.31 - 2;
-  return { cx: Math.round(side + reach * 1.17), floor, reach, tallest: reach * 2.18, shelf: Math.round(floor - reach * 1.3) };
+export type Spot = { cx: number; floor: number; reach: number; tallest: number };
+
+/** Where things stand in a picture of this size, in picture pixels. `left` and `right` are kept clear for the labels. */
+export function standing(width: number, height: number, left: number, right: number): Spot {
+  const room = width - left - right;
+  // Up to the ears of the kitten in most pots. In the very tallest it keeps its head down.
+  const reach = Math.max(8, Math.min(room / 2.26, (height - 4) / 2.92));
+  return { cx: Math.round(left + room / 2), floor: height - reach * 0.31 - 2, reach, tallest: reach * TALL };
 }
 
 export type Scene = {
@@ -202,9 +203,16 @@ export function drawPot(px: Uint32Array, width: number, height: number, { pot, s
   for (let x = Math.max(0, Math.floor(cx - widest)); x <= cx + widest && x < width; x++) {
     const sx = x + 0.5 - cx;
     let above = -1;
+    let v = 0;
+    let tones = RAW;
+    const fill = (from: number, to: number) => {
+      for (let y = Math.min(from, height - 1); y >= to && y >= 0; y--) if (!gone || ditherAt(x, y) >= gone) px[y * width + x] = tone(tones, x, y, v);
+    };
     for (let s = 0; s <= steps; s++) {
       const r = R[s];
       if (sx >= r || sx <= -r) {
+        // The side went in past this column somewhere between two steps. Go on to right there, or the edge gets teeth.
+        if (above !== -1) fill(above - 1, Math.round(floor - s + (Math.abs(sx) - r) / (R[s - 1] - r)));
         above = -1;
         continue;
       }
@@ -231,8 +239,6 @@ export function drawPot(px: Uint32Array, width: number, height: number, { pot, s
       const facing = nx * LX + ny * LY + nz * LZ;
       const day = facing > -0.2 ? (facing + 0.2) / 1.2 : 0;
       const rim = 1 - nz;
-      let v: number;
-      let tones: Uint32Array;
       if (on) {
         tones = on.tones;
         v = 0.1 + day * day * 0.3 + day * 0.32;
@@ -256,8 +262,7 @@ export function drawPot(px: Uint32Array, width: number, height: number, { pot, s
       // It gets dark where the pot meets the wheel.
       if (s < reach * 0.07) v -= 0.3 * (1 - s / (reach * 0.07));
 
-      const from = above === -1 || y >= above ? y : above - 1;
-      for (let yy = Math.min(from, height - 1); yy >= y && yy >= 0; yy--) if (!gone || ditherAt(x, yy) >= gone) px[yy * width + x] = tone(tones, x, yy, v);
+      fill(above === -1 || y >= above ? y : above - 1, y);
       above = y;
     }
   }
@@ -265,7 +270,7 @@ export function drawPot(px: Uint32Array, width: number, height: number, { pot, s
   // The top: a rounded lip, and the inside. A lump that hasn't been opened yet is solid.
   const rim = R[steps];
   const mouth = floor - tall;
-  const lip = clamp((reach * 0.05) / rim, 0.03, 0.5);
+  const lip = lipOf(reach, rim);
   const hole = open >= 1 ? 1 - lip : (1 - lip) * open;
   const top = edge < 1 ? glaze : under;
   for (let y = Math.floor(mouth - rim * TILT) - 1; y <= mouth + rim * TILT + 1; y++) {
