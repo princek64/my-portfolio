@@ -65,7 +65,7 @@ export function ProjectShowcase({
       <Anchor
         aria-hidden="true"
         tabIndex={-1}
-        className={`relative block w-full overflow-hidden rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
+        className={`relative block w-full overflow-hidden rounded-card border border-neutral-200 transition-[transform,border-color] duration-500 motion-safe:group-hover:-translate-y-2 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600 ${aspect} ${background}`}
         style={{ containerType: "inline-size" }}
       >
         {images.map((image) => (
@@ -104,7 +104,7 @@ export function ProjectShowcase({
 
       <div className="flex justify-between items-start gap-3 mt-4">
         <Anchor
-          className="text-neutral-900 dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-[#47a3f3] dark:hover:text-[#4c97f8] transition-colors duration-200"
+          className="text-neutral-900 dark:text-white font-display font-semibold tracking-[-0.025em] text-xl leading-tight hover:text-link transition-colors duration-200"
         >
           {title}
           {external && <span className="sr-only"> (opens in a new tab)</span>}

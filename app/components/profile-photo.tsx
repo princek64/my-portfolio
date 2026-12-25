@@ -207,7 +207,7 @@ export function ProfilePhoto({ href, className = "" }: { href: string; className
           unoptimized
           width={160}
           height={160}
-          preload
+          loading="eager"
         />
         <span className="pp-cat" aria-hidden="true" onTransitionEnd={onTransitionEnd}>
           <Image

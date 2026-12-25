@@ -67,6 +67,32 @@ body::after {
   --sh-entity: #e25a1c;
 }
 
+/* ─── The pot's tokens ───────────────────────────────────────────────────
+   The pot on the home page sets these on <html> (app/lib/clay-wheel.ts), and they stay while you
+   look round. These are the values without it. */
+:root {
+  --corner: 20px;
+  --gap: 80px;
+  --accent: #171717;
+  --on-accent: #ffffff;
+  --link: #47a3f3;
+}
+.dark {
+  --accent: #ffffff;
+  --on-accent: #171717;
+  --link: #4c97f8;
+}
+:root[data-glazed] {
+  --accent: var(--glaze);
+  --on-accent: #ffffff;
+  --link: var(--glaze);
+}
+.dark[data-glazed] {
+  --accent: var(--glaze-lit);
+  --on-accent: #171717;
+  --link: var(--glaze-lit);
+}
+
 html {
   min-width: 360px;
 }
@@ -519,50 +545,11 @@ html.menu-open main > :not(nav) * {
 }
 
 
-/* ─── Hero headline: drawn like a layer in a design tool ──────────────────── */
-@keyframes hd-drag { from { right: 100%; bottom: 100%; } }
-@keyframes hd-pop { from { transform: scale(0); } }
+/* ─── The clay hero ─────────────────────────────────────────────────────────
+   The pot is drawn on the canvas by app/lib/clay-wheel.ts, which also moves the three
+   measurements to where the clay is. */
 @keyframes hd-fade { from { opacity: 0; } }
 @keyframes hd-ring { from { box-shadow: 0 0 0 0 rgba(128, 128, 128, 0.65); } to { box-shadow: 0 0 0 11px rgba(128, 128, 128, 0); } }
-@keyframes hd-nudge { 50% { transform: translateX(-30px); } }
-@keyframes hd-flash { from { background-color: rgba(71, 163, 243, 0.4); } }
-@keyframes hd-reveal {
-  from { clip-path: inset(-0.2em 100% -0.2em -0.1em); }
-  to { clip-path: inset(-0.2em -0.1em -0.2em -0.1em); }
-}
-
-/* Sizes follow the width on phones (column = viewport minus 48px), fixed from sm up. */
-/* Whole pixels only, so a design tool's inspect panel shows clean numbers. round() is the
-   refinement; browsers without it keep the plain line above it. */
-.hd-head {
-  font-size: clamp(32px, calc((100vw - 48px) / 7.5), 48px);
-  font-size: clamp(32px, round(down, calc((100vw - 48px) / 7.5), 1px), 48px);
-  line-height: 1.02;
-  line-height: round(nearest, 1.02em, 1px);
-}
-.hd-sq {
-  margin-left: 0.1em;
-  width: 0.36em;
-  height: 0.36em;
-  margin-left: round(nearest, 0.1em, 2px);
-  width: round(nearest, 0.36em, 1px);
-  height: round(nearest, 0.36em, 1px);
-}
-.hd-code {
-  font-size: calc((100vw - 48px) / 20.6);
-  font-size: round(down, calc((100vw - 48px) / 20.6), 1px);
-  line-height: 1.55;
-  line-height: round(nearest, 1.55em, 1px);
-}
-@media (min-width: 640px) {
-  .hd-code { font-size: 20px; line-height: 28px; }
-}
-
-/* Switching views: the old one fades out fast, the new one fades in as its own motion starts. */
-.hd-view { opacity: 0; visibility: hidden; }
-.hd-view[data-on="true"] { opacity: 1; visibility: visible; }
-.hd-thumb { transition: none; }
-
 @keyframes hd-pencil {
   30% { transform: rotate(-20deg) translateY(-1px); }
   65% { transform: rotate(10deg); }
@@ -571,24 +558,102 @@ html.menu-open main > :not(nav) * {
   40% { transform: scaleX(1.4); }
 }
 
+/* Switching views: the old one fades out fast, the new one fades in as its own motion starts. */
+.hd-view { opacity: 0; visibility: hidden; }
+.hd-view[data-on="true"] { opacity: 1; visibility: visible; }
+
+.clay-hero { display: grid; }
+/* The headline sits in a box as tall as it can ever get, so the clay never moves under your finger. */
+.clay-headline {
+  --most: min(72px, calc((100vw - 48px) / 4.65));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(var(--most) * 2);
+  font-size: min(var(--type, 64px), var(--most));
+  line-height: 1;
+}
+.clay-square {
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-left: 0.1em;
+  background: var(--accent);
+  transition: background-color 0.5s;
+}
+.clay-stage {
+  position: relative;
+  max-width: 440px;
+  aspect-ratio: 20 / 19;
+  margin-inline: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.clay-stage canvas { display: block; image-rendering: pixelated; touch-action: pan-y; }
+.clay-stage[data-over="true"] canvas { cursor: grab; }
+.clay-stage[data-held="clay"] canvas { cursor: grabbing; }
+
+.clay-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-color: currentColor;
+  color: #a3a3a3;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+}
+.dark .clay-line { color: #737373; }
+/* The one you're holding takes the glaze. */
+.clay-stage[data-held="corner"] [data-line="corner"],
+.clay-stage[data-held="gap"] [data-line="gap"],
+.clay-stage[data-held="type"] [data-line="type"] { color: var(--accent); }
+.clay-stage[data-ready="true"][data-side="false"] .clay-line { opacity: 1; visibility: visible; transition-delay: 0.1s, 0s; }
+.clay-grip {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #171717;
+  background: #fff;
+  pointer-events: auto;
+  touch-action: none;
+}
+.dark .clay-grip { border-color: #fff; background: #121212; }
+.clay-grip::before { content: ""; position: absolute; width: 44px; height: 44px; margin: -18px; }
+
+.clay-motion {
+  position: absolute;
+  top: 85%;
+  left: 6%;
+  right: 6%;
+  opacity: 0;
+  visibility: hidden;
+}
+.clay-stage[data-side="true"] .clay-motion { opacity: 1; visibility: visible; transition: opacity 0.3s 0.5s; }
+.clay-picks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
+.clay-actions { margin-top: 28px; }
+
+/* Next to each other from tablets up. The words keep to the page's column and the pot leans out of
+   it on the right, as far as there's room. */
+@media (min-width: 768px) {
+  .clay-hero { grid-template-columns: 336px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; margin-top: -48px; }
+  .clay-words { grid-row: 2; }
+  .clay-actions { grid-row: 3; }
+  .clay-side { grid-area: 1 / 2 / -1 / 3; margin-right: calc(-1 * clamp(0px, (100vw - 640px) / 2 - 32px, 260px)); }
+  .clay-stage { max-width: none; aspect-ratio: 1; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hd-view { transition: opacity 0.16s ease, visibility 0s linear 0.16s; }
   .hd-view[data-on="true"] { transition: opacity 0.22s ease 0.06s, visibility 0s; }
-  .hd-thumb { transition: transform 0.38s cubic-bezier(0.34, 1.2, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.2s; }
+  /* It slides the way your pot says. */
+  .hd-thumb { transition: transform 0.5s, width 0.5s, opacity 0.2s; transition-timing-function: var(--ease, cubic-bezier(0.34, 1.2, 0.64, 1)); }
   .hd-icon-design { animation: hd-pencil 0.55s ease-out; }
   .hd-icon-code { animation: hd-brackets 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .hat-in { animation: hd-fade 0.6s ease-out; }
-  .hd-box { animation: hd-drag 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s backwards; }
-  .hd-cursor { animation: hd-fade 0.2s ease-out 0.1s backwards; }
-  .hd-handle { animation: hd-pop 0.2s ease-out 0.85s backwards; }
-  .hd-l1 { animation: hd-reveal 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) 0.95s backwards; }
-  .hd-l2 { animation: hd-reveal 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) 1.25s backwards; }
-  .hd-sq { animation: hd-pop 0.2s ease-out 1.7s backwards; }
-  .hd-handle.hd-hint { animation: hd-pop 0.2s ease-out 0.85s backwards, hd-ring 1.1s ease-out 2.4s 3; }
-  .hd-cursor.hd-nudge { animation: hd-fade 0.2s ease-out 0.1s backwards, hd-nudge 1.1s ease-in-out 2.4s 2; }
-  .hd-head[data-drag="false"] { transition: width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .hd-flash { animation: hd-flash 1s ease-out; border-radius: 2px; }
-  .hd-tag { animation: hd-fade 0.25s ease-out 1.55s backwards; }
+  .clay-stage[data-ready="true"]:not([data-touched]) .clay-grip { animation: hd-ring 1.1s ease-out 0.5s 3; }
 }
 
 /* ─── Profile photo: it breaks into pixels and settles into a cat ───────────

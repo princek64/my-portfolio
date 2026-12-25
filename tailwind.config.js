@@ -13,6 +13,18 @@ module.exports = {
         display: ["var(--font-space)"],
         pixel: ["var(--font-pixelify)", "var(--font-geist-mono)"],
       },
+      // These read the tokens the pot on the home page sets (app/lib/clay-wheel.ts). Until someone shapes
+      // it, the corners are Tailwind's own sizes and the easing is Tailwind's own curve.
+      borderRadius: {
+        DEFAULT: "calc(var(--corner) * 0.2)", // 4px
+        md: "calc(var(--corner) * 0.3)", // 6px
+        lg: "calc(var(--corner) * 0.4)", // 8px
+        xl: "calc(var(--corner) * 0.6)", // 12px
+        "2xl": "calc(var(--corner) * 0.8)", // 16px
+        card: "var(--corner)", // 20px
+      },
+      transitionTimingFunction: { DEFAULT: "var(--ease, cubic-bezier(0.4, 0, 0.2, 1))" },
+      colors: { accent: "var(--accent)", "on-accent": "var(--on-accent)", link: "var(--link)" },
       typography: {
         quoteless: {
           css: {

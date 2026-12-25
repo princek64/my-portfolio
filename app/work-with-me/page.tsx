@@ -125,7 +125,7 @@ export default function WorkWithMe() {
           {services.map((service) => (
             <li
               key={service.name}
-              className="flex flex-col rounded-[20px] border border-neutral-200 p-5 dark:border-neutral-800"
+              className="flex flex-col rounded-card border border-neutral-200 p-5 dark:border-neutral-800"
             >
               <span className="font-pixel text-sm text-neutral-500 dark:text-neutral-400">{service.n}</span>
               <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-neutral-900 dark:text-white">
@@ -169,7 +169,7 @@ export default function WorkWithMe() {
         <SectionLabel id="how-it-works" className="mb-6">how it works</SectionLabel>
         <ol className="grid gap-3 sm:grid-cols-2">
           {steps.map((step) => (
-            <li key={step.title} className="rounded-[20px] border border-neutral-200 p-5 dark:border-neutral-800">
+            <li key={step.title} className="rounded-card border border-neutral-200 p-5 dark:border-neutral-800">
               <span className="font-pixel text-sm text-neutral-500 dark:text-neutral-400">step {step.n}</span>
               <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-neutral-900 dark:text-white">
                 {step.title}
@@ -223,7 +223,7 @@ export default function WorkWithMe() {
       </section>
 
       {/* ── Ask ─────────────────────────────────────────────────────── */}
-      <section aria-labelledby="start" className="mt-20 rounded-[20px] border border-neutral-200 p-6 dark:border-neutral-800">
+      <section aria-labelledby="start" className="mt-20 rounded-card border border-neutral-200 p-6 dark:border-neutral-800">
         <h2 id="start" className="font-display text-2xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
           Have a project in mind?
         </h2>

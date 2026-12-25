@@ -81,14 +81,14 @@ function PlayCard({
     );
   return (
     <article className="mt-16 grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <Anchor className="group block rounded-[20px]">
+      <Anchor className="group block rounded-card">
         <Image
           src={preview}
           alt=""
           width={1200}
           height={630}
           sizes="(max-width: 680px) 100vw, 400px"
-          className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
+          className="h-auto w-full rounded-card border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
         />
         <span className="sr-only">
           {title}

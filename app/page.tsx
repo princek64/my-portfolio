@@ -5,7 +5,7 @@ import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
 import { SectionLabel } from "./components/pixel-ui";
-import { HeroHeadline } from "./components/hero-headline";
+import { ClayHero } from "./components/clay-hero";
 import { ProfilePhoto } from "./components/profile-photo";
 import { GridToggle } from "./components/grid-toggle";
 import { InspectToggle } from "./components/inspect-toggle";
@@ -21,34 +21,60 @@ export default function Page() {
   return (
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-start sm:gap-x-8 sm:gap-y-0">
-        {/* Hover and one of my cats spreads in from where the pointer entered. */}
-        <ProfilePhoto
-          href={socialLinks.linkedin}
-          className="mb-10 sm:col-start-2 sm:row-start-1 sm:mb-0"
-        />
-
-        <div className="sm:col-start-1 sm:row-start-1">
-          {/* Status indicator */}
-          <div className="mb-5 flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+      <ClayHero
+        status={
+          <>
             <InspectToggle />
             <GridToggle />
-            <p className="[text-wrap:balance]">Design Engineer in London, open to full-time roles</p>
-          </div>
-
-          <HeroHeadline />
+            <p className="[text-wrap:balance] md:whitespace-nowrap">Design Engineer in London, open to full-time roles</p>
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a
+            href={socialLinks.email}
+            className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-accent text-on-accent hover:opacity-85 transition-[opacity,background-color] duration-200"
+          >
+            Say hello
+          </a>
+          <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
+            {[
+              { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
+              { href: socialLinks.github, label: "GitHub", Icon: FaGithub },
+              { href: "https://x.com/pixelprincedev", label: "X", Icon: FaXTwitter },
+              { href: socialLinks.dribbble, label: "Dribbble", Icon: FaDribbble },
+            ].map(({ href, label, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={label}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:text-neutral-900 dark:hover:text-white"
+                >
+                  <Icon aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+      </ClayHero>
 
-        {/* The bio and buttons run the full width under the photo, so no space is left empty. */}
-        <div className="sm:col-span-2 sm:row-start-2">
-          <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-base leading-[26px] prose-p:my-5">
+      <div className="mt-12 md:mt-14">
+        <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-center sm:gap-x-8">
+          {/* Hover and one of my cats spreads in from where the pointer entered. */}
+          <ProfilePhoto href={socialLinks.linkedin} className="mb-8 sm:col-start-2 sm:mb-0" />
+          <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-[26px] prose-p:my-0 sm:col-start-1 sm:row-start-1">
             <p>
               I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
               behind the screens, so I did an MA in Digital Media Design. Now I get involved earlier: I talk to users,
               find where they get stuck, and design and build a simpler way to do what they came to do.
             </p>
           </div>
+        </div>
 
+        <div className="mt-8">
           {/* What I bring, in three short columns. */}
           <ul className="mb-6 grid gap-x-6 gap-y-4 sm:grid-cols-3">
             {[
@@ -65,7 +91,7 @@ export default function Page() {
             ))}
           </ul>
 
-          <div className="prose prose-neutral dark:prose-invert mb-8 max-w-none text-base leading-[26px] prose-p:my-5 lg:mb-5">
+          <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-[26px] prose-p:my-5">
             <p>
               Currently building{" "}
               <a
@@ -82,40 +108,11 @@ export default function Page() {
             </p>
           </div>
 
-          <div className="mb-12 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a
-              href={socialLinks.email}
-              className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:opacity-85 transition-opacity duration-200"
-            >
-              Say hello
-            </a>
-            <ul className="flex items-center gap-1 text-lg text-neutral-500 dark:text-neutral-400">
-              {[
-                { href: socialLinks.linkedin, label: "LinkedIn", Icon: FaLinkedinIn },
-                { href: socialLinks.github, label: "GitHub", Icon: FaGithub },
-                { href: "https://x.com/pixelprincedev", label: "X", Icon: FaXTwitter },
-                { href: socialLinks.dribbble, label: "Dribbble", Icon: FaDribbble },
-              ].map(({ href, label, Icon }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener"
-                    aria-label={label}
-                    className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200 before:absolute before:-inset-0.5 before:content-[''] hover:text-neutral-900 dark:hover:text-white"
-                  >
-                    <Icon aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
 
       {/* ── Selected work ────────────────────────────────────────────── */}
-      <section aria-labelledby="selected-work" className="mt-8">
+      <section aria-labelledby="selected-work" className="mt-[var(--gap)]">
         <SectionLabel id="selected-work">recent work</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {homeFeatured.map((project, index) => (
@@ -131,17 +128,17 @@ export default function Page() {
         </div>
       </section>
 
-      <section aria-labelledby="experience" className="mt-20">
+      <section aria-labelledby="experience" className="mt-[var(--gap)]">
         <SectionLabel id="experience">experience</SectionLabel>
         <Experience />
       </section>
 
-      <section aria-labelledby="kind-words" className="mt-20">
+      <section aria-labelledby="kind-words" className="mt-[var(--gap)]">
         <SectionLabel id="kind-words">what people say</SectionLabel>
         <TestimonialCarousel items={testimonials} />
       </section>
 
-      <section aria-labelledby="playground" className="mt-20">
+      <section aria-labelledby="playground" className="mt-[var(--gap)]">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
           Things I make out of curiosity.
@@ -154,7 +151,7 @@ export default function Page() {
                 <a
                   href={href}
                   {...(external ? { target: "_blank", rel: "noopener" } : {})}
-                  className="group block rounded-[20px]"
+                  className="group block rounded-card"
                 >
                   <Image
                     src={preview}
@@ -162,7 +159,7 @@ export default function Page() {
                     width={1200}
                     height={630}
                     sizes="(max-width: 680px) 100vw, 308px"
-                    className="w-full h-auto rounded-[20px] border border-neutral-200 dark:border-neutral-800 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
+                    className="w-full h-auto rounded-card border border-neutral-200 dark:border-neutral-800 transition-colors duration-200 group-hover:border-neutral-400 dark:group-hover:border-neutral-600"
                   />
                   <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                     {title}{" "}

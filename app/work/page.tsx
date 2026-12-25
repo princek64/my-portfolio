@@ -66,7 +66,7 @@ export default function Work() {
                   width={1200}
                   height={630}
                   sizes="(max-width: 680px) 100vw, 640px"
-                  className="w-full h-auto rounded-[20px] border border-neutral-200 dark:border-neutral-800"
+                  className="w-full h-auto rounded-card border border-neutral-200 dark:border-neutral-800"
                 />
                 <h3 className="mt-4 font-semibold tracking-tight text-lg group-hover:underline">
                   {title} {href.startsWith("/") ? <ArrowRight className="ml-1 inline-block align-[-1px]" /> : <ArrowUpRight className="ml-1 inline-block align-[-1px]" />}
