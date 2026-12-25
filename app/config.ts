@@ -33,7 +33,7 @@ export const socialLinks = {
 };
 
 // The CV lives in Google Drive, so there is one copy to keep up to date.
-export const RESUME_URL = "https://drive.google.com/file/d/1QEwz7bUCWFSGm8zxo9FZ14FUf7A3FqHv/view?usp=sharing";
+export const RESUME_URL = "https://docs.google.com/document/d/10PeAm_QCQhoRMxDZF8ON1by4sOrP_C2iYyobbxHHvCY/edit?tab=t.0";
 
 // "Book a call" opens this. It is a public link, so it lives here, not in secrets.
 export const bookingLink = "https://cal.com/prince-kukreja-c1r80q/30min";
