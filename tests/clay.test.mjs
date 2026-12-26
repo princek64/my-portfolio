@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
-import { PAW, SITTING, bodyAt, headAt, mouthOf, onCat, pawAt, roomFor } from "../app/lib/clay-cat.ts";
+import { SITTING, armAt, bodyAt, headAt, mouthOf, onCat, roomFor } from "../app/lib/clay-cat.ts";
 import { catLife } from "../app/lib/clay-cat-life.ts";
 import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
 import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
@@ -166,7 +166,7 @@ test("the cat stays out of sight until there's a pot, then has a look before it 
     assert.ok(!life.out());
     let peeking = 0;
     spend(life, 2500, {}, ({ y, paws }) => {
-      if (y > -13 && y < -5) peeking += 16;
+      if (y > -24 && y < -15) peeking += 16;
       if (y < -8) assert.deepEqual(paws, [0, 0]); // no paws on the rim before its head's out
     });
     assert.ok(peeking > 500 && peeking < 900, `it looked round for ${peeking} ms`);
@@ -182,6 +182,7 @@ test("the cat nods off, wakes up, and shuts its eyes when it's stroked", () => {
   life.sit();
   spend(life, 8000, { bored: true });
   assert.ok(life.asleep() && life.pose.lids > 0.95);
+  assert.deepEqual(life.pose.paws, [1, 1]); // it sleeps on its arms, so they stay where they are
   spend(life, 900, { lively: true });
   assert.ok(!life.asleep() && life.pose.lids < 0.3);
   spend(life, 900, { petted: true });
@@ -204,8 +205,8 @@ test("whatever happens to it, the cat moves smoothly", () => {
     const { pose } = life;
     for (const v of [pose.yaw, pose.pitch, pose.roll, pose.lookX, pose.lookY, ...pose.ears, pose.back, pose.breath]) assert.ok(Number.isFinite(v));
     assert.ok(Math.abs(pose.yaw) < 1.3 && Math.abs(pose.pitch) < 0.7 && Math.abs(pose.roll) < 0.6, "its head is on right");
-    assert.ok(pose.y > -60 && pose.y < 14 && Math.abs(pose.x) < 7 && Math.abs(pose.stretch) < 0.25, "it's in the pot");
-    for (const v of [pose.lids, pose.pupil, ...pose.paws]) assert.ok(v >= 0 && v <= 1);
+    assert.ok(pose.y > -72 && pose.y < 14 && Math.abs(pose.x) < 7 && Math.abs(pose.stretch) < 0.25, "it's in the pot");
+    for (const v of [pose.lids, pose.pupil, ...pose.paws, ...pose.knead]) assert.ok(v >= 0 && v <= 1);
     assert.ok(Math.abs(pose.y - y) < 1 + ms * 0.75, `it jumped from ${y} to ${pose.y} in ${ms} ms`);
     y = pose.y;
   }
@@ -234,24 +235,39 @@ test("the pictures of the head line up, whichever way it's facing", () => {
   assert.ok(at({ yaw: 0.4 })[0] > at({})[0] && at({ pitch: 0.3 })[1] > at({})[1]);
 });
 
-test("its paws go over the rim of any pot", () => {
-  for (const { name, pot: p } of FORMS) {
+test("it leans on the rim of any pot, elbows and all", () => {
+  const narrow = pot("Vase");
+  const pots = [...FORMS, { name: "A narrow neck", pot: { ...narrow, r: narrow.r.map((r) => r * 0.5) } }];
+  for (const { name, pot: p } of pots) {
     const { room, mouth } = inPot(p);
-    const [left, right] = [pawAt(SITTING, 0, mouth, room), pawAt(SITTING, 1, mouth, room)];
-    assert.ok(Math.abs(left.x + right.x) < 1e-9 && right.x > 4 && right.x < mouth.rim / room.unit, name);
-    const toes = left.y - PAW.h / 2;
-    assert.ok(toes > -18 && toes < -5, `${name}: its toes are ${toes} from the rim`);
-    const body = bodyAt(SITTING, mouth, room);
-    assert.ok(body.wide * 18 < mouth.hole / room.unit + 4, `${name}: it fits`);
+    const [r, h] = [mouth.rim / room.unit, mouth.hole / room.unit];
+    const [left, right] = [armAt(SITTING, 0, mouth, room), armAt(SITTING, 1, mouth, room)];
+    for (const [x, y] of [[8, -6], [13, 2], [24, 5]]) {
+      const [[lx, ly], [rx, ry]] = [left(-x, y), right(x, y)];
+      assert.ok(Math.abs(lx + rx) < 1e-9 && Math.abs(ly - ry) < 1e-9, `${name}: both arms do the same`);
+      assert.ok(rx > 4 && rx < r + 2, `${name}: its arm is ${rx} out`);
+    }
+    const toes = right(8, -6)[1];
+    assert.ok(toes > -9 && toes < -4, `${name}: its toes are ${toes} from the rim`);
+    const [ex, ey] = right(22, 0);
+    const clay = (h - Math.sqrt(Math.max(0, r * r - ex * ex))) * 0.2;
+    assert.ok(Math.abs(ey - clay) < 2.5, `${name}: its elbow is ${ey - clay} off the clay`);
+    assert.ok(bodyAt(SITTING, mouth, room)(20, 0)[0] < h + 1, `${name}: it fits`);
+    // The shoulder goes where the chest goes, so there's never a gap between them.
+    for (const pose of [SITTING, { ...SITTING, y: -9.5, x: 3 }, { ...SITTING, knead: [0, 1] }]) {
+      const [a, b] = [armAt(pose, 1, mouth, room)(18, 15.4), bodyAt(pose, mouth, room)(18, 15.4)];
+      assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01, name);
+    }
   }
 });
 
 test("you can only stroke the cat where the cat is", () => {
   const { room, mouth } = inPot(pot("Vase"));
   const on = (dx, up) => onCat(room, SITTING, mouth, mouth.cx + dx * room.unit, mouth.front - up * room.unit);
-  assert.ok(on(0, 22)); // between the eyes
-  assert.ok(on(pawAt(SITTING, 1, mouth, room).x, -4)); // a paw
-  assert.ok(!on(0, -40) && !on(60, 14) && !on(0, 80) && !on(-500, -900));
+  assert.ok(on(0, 34)); // between the eyes
+  assert.ok(on(8, -4) && on(-8, -4) && on(20, 5)); // its paws and an elbow
+  assert.ok(on(-20, 16)); // a shoulder
+  assert.ok(!on(0, -40) && !on(60, 14) && !on(0, 90) && !on(-500, -900));
 });
 
 // ─── Drawing ──────────────────────────────────────────────────────────────

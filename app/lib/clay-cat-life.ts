@@ -21,8 +21,8 @@ const smooth = (t: number) => {
 const spell = (t: number, come: number, stay: number, go: number) => (t < 0 ? 0 : smooth(t / come) * (1 - smooth((t - come - stay) / go)));
 
 const STEP = 1 / 240;
-/** How high its head is: out of sight, only the eyes over the rim, chin on the rim, and asleep on its paws. */
-const HEIGHT = { in: -54, peek: -8.5, up: 0, nap: -3.5 };
+/** How high its head is: out of sight, only the eyes over the rim, up on its arms, and asleep with its chin on them. */
+const HEIGHT = { in: -66, peek: -20, up: 0, nap: -9.5 };
 /** How far it can turn its head, and how far its eyes go on their own. Radians. */
 const NECK = { side: 0.6, down: -0.2, up: 0.32 };
 const EYES = 0.4;
@@ -50,10 +50,10 @@ export function catLife(random = Math.random) {
   const between = (a: number, b: number) => a + random() * (b - a);
   const s = {
     yaw: spring(), pitch: spring(), roll: spring(), x: spring(), y: spring(HEIGHT.in), stretch: spring(),
-    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.72), earL: spring(), earR: spring(), back: spring(),
+    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.72), earL: spring(), earR: spring(), back: spring(), knead: spring(),
   };
   const paws = [{ at: 0, wait: 0 }, { at: 0, wait: 0 }];
-  const pose: Pose = { ...SITTING, ears: [0, 0], paws: [0, 0], y: HEIGHT.in };
+  const pose: Pose = { ...SITTING, ears: [0, 0], paws: [0, 0], knead: [0, 0], y: HEIGHT.in };
 
   let asleep = false;
   let sleepy = 0; // 0 is wide awake. It goes up slowly, so it nods off instead of dropping off.
@@ -72,6 +72,7 @@ export function catLife(random = Math.random) {
   let shake = 9; // seconds since it began to shake its head
   let dripping = false; // there's glaze on it
   let ear = 2;
+  let press = 0; // which paw is up, when it kneads the rim
   let rim: number | null = null;
   let drawn = "";
 
@@ -84,7 +85,7 @@ export function catLife(random = Math.random) {
   function step(dt: number, sees: Sees) {
     // ─── In, eyes over the rim, or up ─────────────────────────────────────
     const out = sees.place !== "in";
-    const low = Math.min(0, sees.above - 43); // under a low ceiling it keeps its head down
+    const low = Math.min(0, sees.above - 57); // under a low ceiling it keeps its head down
     if (!out) [peeking, risen] = [0, false];
     else if (sees.place === "peek") risen = s.y.at > HEIGHT.peek - 3;
     else if (!risen && s.y.at > HEIGHT.peek - 3) {
@@ -114,13 +115,17 @@ export function catLife(random = Math.random) {
     pull(s.stretch, clamp(s.y.speed * 0.0018, -0.12, 0.14), 26, 0.4, dt);
 
     paws.forEach((paw, i) => {
-      if (up && s.y.at > low - 5) {
-        if ((paw.wait -= dt) < 0 && paw.at < 1 && (paw.at = Math.min(1, paw.at + dt / 0.17)) === 1) s.y.speed -= 9; // its weight comes down on them
+      // It reaches for the rim when its head is out, and holds on until it goes back in. It naps on its arms too.
+      if (up && (paw.at > 0 || s.y.at > low - 5)) {
+        if ((paw.wait -= dt) < 0 && paw.at < 1 && (paw.at = Math.min(1, paw.at + dt / 0.36)) === 1) s.y.speed -= 11; // its weight comes down on them
       } else {
-        paw.at = Math.max(0, paw.at - dt / 0.1);
-        paw.wait = i === first ? 0.02 : 0.13;
+        paw.at = Math.max(0, paw.at - dt / 0.16);
+        paw.wait = i === first ? 0 : 0.15;
       }
     });
+    // Stroke it and it kneads the clay, one paw and then the other.
+    pull(s.knead, petted && paws[0].at === 1 && paws[1].at === 1 ? 1 : 0, 7, 1, dt);
+    press = s.knead.at > 0.01 ? (press + dt * 1.05) % 1 : 0;
     if (dripping && paws[0].at === 1 && paws[1].at === 1) [dripping, shake] = [false, -0.12];
 
     // ─── Where it looks ───────────────────────────────────────────────────
@@ -185,6 +190,8 @@ export function catLife(random = Math.random) {
     pose.pupil = clamp(s.pupil.at, 0, 1);
     pose.ears = [s.earL.at, s.earR.at];
     pose.paws = [paws[0].at, paws[1].at];
+    const wave = Math.sin(press * 2 * Math.PI) * clamp(s.knead.at, 0, 1);
+    pose.knead = [Math.max(0, wave), Math.max(0, -wave)];
   }
 
   return {
@@ -221,7 +228,7 @@ export function catLife(random = Math.random) {
       show();
       if (!was && !out()) return false;
       // Everything that shows, in steps too small to see. The same steps mean the same picture.
-      const now = [pose.yaw * 90, pose.pitch * 90, pose.roll * 90, pose.x * 5, pose.y * 5, pose.stretch * 80, pose.lookX * 16, pose.lookY * 16, pose.lids * 24, pose.pupil * 16, pose.back * 40, ...pose.ears.map((e) => e * 40), ...pose.paws.map((p) => p * 24), pose.breath * 5].map(Math.round).join();
+      const now = [pose.yaw * 90, pose.pitch * 90, pose.roll * 90, pose.x * 5, pose.y * 5, pose.stretch * 80, pose.lookX * 16, pose.lookY * 16, pose.lids * 24, pose.pupil * 16, pose.back * 40, ...pose.ears.map((e) => e * 40), ...pose.paws.map((p) => p * 40), ...pose.knead.map((p) => p * 12), pose.breath * 5].map(Math.round).join();
       if (now === drawn) return false;
       drawn = now;
       return true;

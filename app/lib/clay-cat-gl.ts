@@ -1,15 +1,21 @@
 // Puts the cat on the screen. Its pictures are bent into place on the graphics card, on a canvas of its
 // own that sits over the pot. The eyes are drawn here, not photographed, so they can look anywhere.
-import { BALL, BODY, CELL, GRID, LIDS, PAW, PITCHES, STRIP, YAWS, bodyAt, headAt, pawAt, stripAt } from "./clay-cat.ts";
-import type { Mouth, Pose, Room } from "./clay-cat.ts";
+import { ARM, BALL, BODY, CELL, GRID, LIDS, NECKLINE, PITCHES, SHADE, STRIP, YAWS, armAt, bodyAt, headAt, stripAt } from "./clay-cat.ts";
+import type { Mouth, Move, Pose, Room } from "./clay-cat.ts";
 import { TILT } from "./clay-paint.ts";
 import sheet from "./clay-cat-sheet.webp";
 import eyes from "./clay-cat-eyes.webp";
 
-/** The sheet: heads at the top, five across. Under them the eyes with lower lids, ten across. Then the chest and paws. */
-const SHEET = { w: CELL.w * CELL.px * YAWS.length, h: 0, strips: CELL.h * CELL.px * PITCHES.length, rest: 0 };
-SHEET.rest = SHEET.strips + 5 * STRIP.h * CELL.px;
+/**
+ * The sheet: heads at the top, five across. Under them the eyes with lower lids, ten across. Then the chest,
+ * the arms, one under the other, and next to each arm the shadow it leaves on the pot.
+ */
+const GAP = 12; // between one kind of picture and the next, so nothing leaks across when they're drawn small
+const SHEET = { w: CELL.w * CELL.px * YAWS.length, h: 0, strips: CELL.h * CELL.px * PITCHES.length + GAP, rest: 0 };
+SHEET.rest = SHEET.strips + 5 * STRIP.h * CELL.px + GAP;
 SHEET.h = SHEET.rest + BODY.h * CELL.px;
+const ARMS = BODY.w * CELL.px;
+const SHADES = ARMS + ARM.w * CELL.px + 10;
 
 const VERT = `#version 300 es
 in vec2 at; in vec2 from; uniform vec4 box; out vec2 uv; out vec2 p;
@@ -22,22 +28,22 @@ uniform sampler2D sheet, eyes, head;
 uniform int kind; uniform float much, fade, pupil; uniform vec2 sheetSize;
 uniform vec4 strip, lower, upper; uniform float lids;   // where the eyes are in this picture, and the two sets of lids to mix
 uniform vec2 eyeAt[2]; uniform mat3 eyeUndo[2];
-uniform vec4 mouth; uniform bool clip;                   // middle, height, hole, and one clay pixel
+uniform vec4 mouth; uniform bool clip; uniform vec3 sides; // middle, height, hole, one clay pixel, and how wide the pot is
 
-/** One eye: gold-green, darker round the outside, with threads running out from the pupil. */
+/** One eye: pale green, darker round the outside, with threads running out from the pupil. */
 vec3 eye(vec2 q, mat3 undo) {
   vec3 n = vec3(q / ${BALL.toFixed(2)}, 0.); float d = dot(n.xy, n.xy); n.z = sqrt(max(0., 1. - d));
   vec3 e = undo * n; float r = length(e.xy) * ${BALL.toFixed(2)}, a = atan(e.y, e.x);
-  vec3 col = mix(vec3(.60, .55, .33), vec3(.42, .38, .19), smoothstep(1.4, 2.7, r));
+  vec3 col = mix(vec3(.63, .61, .39), vec3(.46, .45, .27), smoothstep(1.2, 2.6, r));
   col *= .92 + .07 * sin(a * 23. + sin(a * 7.) * 3.) + .28 * smoothstep(-.6, 1., dot(normalize(e.xy + 1e-4), vec2(.35, -.9)));
-  col = mix(col, vec3(.08, .06, .04), smoothstep(2.45, 3.05, r));
-  vec2 hole = vec2(mix(.4, 2.05, pupil), mix(1.7, 2.1, pupil));
+  col = mix(col, vec3(.08, .06, .04), smoothstep(2.5, 2.9, r));
+  vec2 hole = vec2(mix(.3, 1.72, pupil), mix(1.45, 1.76, pupil));
   float in_ = length(e.xy * ${BALL.toFixed(2)} / hole);
   col = mix(vec3(.045, .04, .038) + .05 * smoothstep(.2, -1., n.y), col, smoothstep(.88, 1.1, in_));
   return e.z > 0. ? col : vec3(.09, .07, .05);
 }
 /** The window, in the eye. */
-float shine(vec2 q) { vec2 s = abs(q - vec2(-.75, .8)); return (1. - smoothstep(.28, .55, s.x)) * (1. - smoothstep(.36, .66, s.y)) * .9 + .12 * (1. - smoothstep(.2, .9, length(q - vec2(.9, -1.)))); }
+float shine(vec2 q) { vec2 s = abs(q - vec2(-.68, .74)); return (1. - smoothstep(.26, .5, s.x)) * (1. - smoothstep(.32, .6, s.y)) * .92 + .12 * (1. - smoothstep(.2, .9, length(q - vec2(.9, -1.)))); }
 
 void main() {
   if (kind == 0) {
@@ -61,9 +67,10 @@ void main() {
     vec2 c = (floor(p / mouth.w) + .5) * mouth.w; float u = (c.x - mouth.x) / mouth.z;
     if (c.y < mouth.y - (abs(u) < 1. ? sqrt(1. - u * u) * mouth.z * ${TILT.toFixed(3)} : 0.)) discard;
   }
-  if (kind == 1) ink = texture(head, uv) * fade;
-  else if (kind == 2) ink = texture(sheet, uv / sheetSize) * fade;
-  else ink = vec4(0., 0., 0., .42 * (1. - smoothstep(.35, 1., length(uv))) * fade);
+  // A shadow can't fall further out than the clay.
+  float down = clamp(-p.y / ${NECKLINE.toFixed(1)}, 0., 2.);
+  if (kind == 3 && abs(p.x - mouth.x) > (down < 1. ? mix(sides.x, sides.y, down) : mix(sides.y, sides.z, down - 1.)) - mouth.w) discard;
+  ink = (kind == 1 ? texture(head, uv) : texture(sheet, uv / sheetSize)) * fade;
 }`;
 
 const load = (src: string) =>
@@ -118,7 +125,7 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
     });
     const canvasOf = texture(2);
     const frame = g.createFramebuffer();
-    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip"];
+    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip", "sides"];
     const u = Object.fromEntries(names.map((n) => [n, g.getUniformLocation(program, n)]));
     [u.sheet, u.eyes, u.head].forEach((where, i) => g.uniform1i(where, i));
     g.uniform2f(u.sheetSize, SHEET.w, SHEET.h);
@@ -195,6 +202,7 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
       g.uniform4f(u.box, ...box);
       // In the cat's steps from the front of the mouth. `mouth.y` is the middle of the hole.
       g.uniform4f(u.mouth, 0, (mouth.front - mouth.y) / unit, mouth.hole / unit, 1 / unit);
+      g.uniform3f(u.sides, mouth.sides[0] / unit, mouth.sides[1] / unit, mouth.sides[2] / unit);
       g.enable(g.BLEND);
       g.clearColor(0, 0, 0, 0);
 
@@ -238,25 +246,40 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
       g.bindTexture(g.TEXTURE_2D, canvasOf);
       g.clear(g.COLOR_BUFFER_BIT);
       g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-      g.uniform1f(u.fade, Math.max(0, 1 - gone));
-      const quad = (kind: number, clip: boolean, x: number, y: number, qw: number, qh: number, [a, b, c, d]: readonly number[], angle = 0) => {
-        const [co, si] = [Math.cos(angle), Math.sin(angle)];
-        const at = [[-1, 1], [1, 1], [-1, -1], [1, -1]].flatMap(([k, l]) => [x + ((k * qw) / 2) * co - ((l * qh) / 2) * si, y + ((k * qw) / 2) * si + ((l * qh) / 2) * co]);
+      const shown = Math.max(0, 1 - gone);
+      g.uniform1f(u.fade, shown);
+      // One of the pictures under the heads, bent into place.
+      const at = new Float32Array(from.length);
+      const picture = (kind: number, clip: boolean, { left, top, w, h }: typeof BODY, x: number, y: number, move: Move) => {
+        for (let k = 0; k < uv.length; k += 2) {
+          const [across, along] = [from[k] / (CELL.w * CELL.px), from[k + 1] / (CELL.h * CELL.px)];
+          [at[k], at[k + 1]] = move(left + across * w, top - along * h);
+          [uv[k], uv[k + 1]] = [x + across * w * CELL.px, y + along * h * CELL.px];
+        }
         g.uniform1i(u.kind, kind);
         g.uniform1i(u.clip, clip ? 1 : 0);
-        feed(new Float32Array(at), new Float32Array([a, b, c, b, a, d, c, d]));
-        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+        feed(at, uv);
+        g.drawElements(g.TRIANGLES, faces, g.UNSIGNED_SHORT, 0);
       };
-      const piece = (x: number, pw: number, ph: number) => [x + 1, SHEET.rest + 1, x + pw * CELL.px - 1, SHEET.rest + ph * CELL.px - 1];
-      const body = bodyAt(pose, mouth, room);
-      quad(2, true, body.x, body.y, BODY.w * body.wide, BODY.h * body.tall, piece(0, BODY.w, BODY.h));
-      for (const k of [0, 1] as const) {
-        const paw = pawAt(pose, k, mouth, room);
-        if (paw.over <= 0) continue;
-        if (paw.over > 0.6) quad(3, false, paw.x + 1.6, paw.y - 6.5, 17, 19, [-1, 1, 1, -1]);
-        quad(2, paw.over < 0.5, paw.x, paw.y, PAW.w, PAW.h, piece((BODY.w + k * PAW.w) * CELL.px, PAW.w, PAW.h), paw.turn);
-      }
-      quad(1, true, box[0] + 0.5 / box[2], box[1] + 0.5 / box[3], 1 / box[2], 1 / box[3], [0, 1, 1, 0]);
+      const mirrored = (box: typeof ARM, k: 0 | 1) => (k ? box : { ...box, left: -box.left - box.w });
+      const arm = (k: 0 | 1) => {
+        const over = pose.paws[k];
+        const [move, y] = [armAt(pose, k, mouth, room), SHEET.rest + k * ARM.h * CELL.px];
+        g.uniform1f(u.fade, shown * Math.min(1, Math.max(0, (over - 0.7) / 0.3)));
+        if (over > 0.7) picture(3, false, mirrored(SHADE, k), SHADES, y, move);
+        g.uniform1f(u.fade, shown);
+        picture(2, over < 0.5, mirrored(ARM, k), ARMS, y, move);
+      };
+      const both = [0, 1] as const;
+      picture(2, true, BODY, 0, SHEET.rest, bodyAt(pose, mouth, room));
+      // An arm that's on its way over passes in front of the chin. After that the chin can lie on it.
+      for (const k of both) if (pose.paws[k] >= 1) arm(k);
+      const [l, t, r, d] = [box[0], box[1] + 1 / box[3], box[0] + 1 / box[2], box[1]];
+      g.uniform1i(u.kind, 1);
+      g.uniform1i(u.clip, 1);
+      feed(new Float32Array([l, t, r, t, l, d, r, d]), new Float32Array([0, 1, 1, 1, 0, 0, 1, 0]));
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      for (const k of both) if (pose.paws[k] > 0 && pose.paws[k] < 1) arm(k);
     },
     stop() {
       gone = true;

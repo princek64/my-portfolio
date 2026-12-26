@@ -1,9 +1,9 @@
-// My cat, who moves into the pot. The head was sculpted and furred in Blender, with the real one's coat
-// projected onto it, and photographed from fifteen sides. The paws and chest are the real ones, cut out.
-// The page bends those pictures into whatever way the cat is facing. This file is the sums: where every
-// bit of it goes, and what the pot hides. clay-cat-gl.ts puts it on the screen and clay-cat-life.ts
-// decides what it does.
-import { TOP } from "./clay.ts";
+// My cat, who moves into the pot. It was sculpted in Blender from photos of the real one, with the real
+// coat laid over it: a chest with shoulders, two arms with elbows that lean on the rim, and a head that was
+// photographed from fifteen sides. The page bends those pictures into whatever the cat is doing. This file
+// is the sums: where every bit of it goes, and what the pot hides. clay-cat-gl.ts puts it on the screen and
+// clay-cat-life.ts decides what it does.
+import { TOP, clamp } from "./clay.ts";
 import type { Pot } from "./clay.ts";
 import { TILT, lipOf } from "./clay-paint.ts";
 import type { Spot } from "./clay-paint.ts";
@@ -15,7 +15,7 @@ export type Pose = {
   yaw: number;
   pitch: number;
   roll: number;
-  /** How far the head is to the side, and how high it is. 0 is chin on the rim. */
+  /** How far the head is to the side, and how high it is. 0 is sitting up, leaning on its arms. */
   x: number;
   y: number;
   /** The eyes, from -1 to 1 each way. */
@@ -32,10 +32,12 @@ export type Pose = {
   stretch: number;
   /** Each paw: 0 is inside the pot, 1 is over the rim. */
   paws: [number, number];
+  /** And how far it has lifted off the rim again, to knead. */
+  knead: [number, number];
   /** 0 breathed out, 1 breathed in. */
   breath: number;
 };
-export const SITTING: Pose = { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, lookX: 0, lookY: 0, lids: 0, pupil: 0.72, ears: [0, 0], back: 0, stretch: 0, paws: [1, 1], breath: 0 };
+export const SITTING: Pose = { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, lookX: 0, lookY: 0, lids: 0, pupil: 0.72, ears: [0, 0], back: 0, stretch: 0, paws: [1, 1], knead: [0, 0], breath: 0 };
 
 /** The cat is measured in its own small steps, about 3 mm each on the real one. This is half its head, in reaches. */
 const WIDE = 0.24;
@@ -46,15 +48,25 @@ export function roomFor(reach: number) {
 }
 export type Room = ReturnType<typeof roomFor>;
 /** The box around it, in its own steps, from the front of the pot's mouth. */
-const BOX = { left: -36, right: 36, up: 48, down: 20 };
+const BOX = { left: -36, right: 36, up: 62, down: 18 };
 
 /** The pot's mouth, in clay pixels: its middle, how far out the clay goes, and how far out the hole does. */
 export function mouthOf(pot: Pot, { cx, floor, reach, tallest }: Spot) {
   const rim = pot.r[TOP] * reach;
   const hole = rim * (1 - lipOf(reach, rim));
   const y = floor - pot.h * tallest;
-  return { cx, y, rim, hole, front: Math.round(y + hole * TILT) };
+  const front = Math.round(y + hole * TILT);
+  // How wide the pot is level with the front of the rim, and a bit and a bit more below that. Shadows stop there.
+  const sides = [0, 1, 2].map((k) => {
+    const down = front + k * NECKLINE * ((reach * WIDE) / HALF);
+    const row = clamp(((floor - down) / (pot.h * tallest)) * TOP, 0, TOP);
+    const i = Math.min(TOP - 1, Math.floor(row));
+    return (pot.r[i] + (pot.r[i + 1] - pot.r[i]) * (row - i)) * reach;
+  });
+  return { cx, y, rim, hole, front, sides };
 }
+/** How many of the cat's steps there are between those. */
+export const NECKLINE = 6;
 export type Mouth = ReturnType<typeof mouthOf>;
 /** Where the front of the rim starts to cover the cat, at some place across. */
 export function edgeAt({ cx, y, hole }: Mouth, x: number) {
@@ -79,7 +91,7 @@ const RAD = Math.PI / 180;
 export const YAWS = [-44, -22, 0, 22, 44];
 export const PITCHES = [-18, 3, 24];
 /** How wide and tall each picture is, in its own steps, and how many pixels a step is. */
-export const CELL = { w: 56, h: 46, px: 4 };
+export const CELL = { w: 56, h: 46, px: 5 };
 /** The strip with the eyes in it, again with the lids lower: 0 is open and 1 is shut. */
 export const STRIP = { w: 28, h: 13 };
 export const LIDS = [0, 0.38, 0.72, 1];
@@ -89,12 +101,12 @@ export const GRID = { w: 21, h: 17 };
 const CAMERA = rx(11.5 * RAD);
 const NECK: V3 = [0, -6, -6]; // the head turns about this
 const MIDDLE: V3 = [0, 0.3, 3.5]; // and this is in the middle of every picture
-const ARM: V3 = [MIDDLE[0] - NECK[0], MIDDLE[1] - NECK[1], MIDDLE[2] - NECK[2]];
-const EYE: V3 = [6.55, -0.35, 10];
-const EYEBALL: V3 = [6.7, -0.34, 10.6]; // a bit nearer than the lids, so they wrap round it
-export const BALL = 3.45;
+const LEVER: V3 = [MIDDLE[0] - NECK[0], MIDDLE[1] - NECK[1], MIDDLE[2] - NECK[2]];
+const EYE: V3 = [6.2, -0.35, 10.1];
+const EYEBALL: V3 = [6.35, -0.34, 10.7]; // a bit nearer than the lids, so they wrap round it
+export const BALL = 3.3;
 /** Where the neck is on the page when it's sitting, up from the front of the pot's mouth. */
-const NECK_UP = 18.6;
+const NECK_UP = 30;
 const facing = (yaw: number, pitch: number) => times(CAMERA, times(ry(yaw), rx(-pitch)));
 
 /** Where the middle of the eyes is in a picture, in pixels from its corner. */
@@ -133,7 +145,7 @@ function between(row: number[], v: number) {
   while (i < row.length - 2 && v > row[i + 1]) i++;
   return [i, Math.min(1, Math.max(0, (v - row[i]) / (row[i + 1] - row[i])))];
 }
-const EAR: V3 = [11.3, 6.5, 1]; // the root of an ear
+const EAR: V3 = [10.9, 5.8, 1.2]; // the root of an ear
 /** Which way the ear goes back: about the line across its root. */
 function earTurn(side: number, out: number, laid: number) {
   return times(rz(-side * out * 0.55), times(ry(side * (out * 0.9 + laid * 0.5)), rx(-laid * 0.9)));
@@ -154,7 +166,7 @@ export function headAt(pose: Pose) {
   const [ox, oy] = [pose.x, NECK_UP + pose.y];
   const [wide, tall] = [1 - pose.stretch * 0.6, 1 + pose.stretch];
   const put = (p: V3): [number, number, number] => {
-    const [x, y, z] = turn(now, [p[0] + ARM[0], p[1] + ARM[1], p[2] + ARM[2]]);
+    const [x, y, z] = turn(now, [p[0] + LEVER[0], p[1] + LEVER[1], p[2] + LEVER[2]]);
     return [ox + x * wide, oy + y * tall, z];
   };
   const ears = [earTurn(-1, pose.ears[0], pose.back), earTurn(1, pose.ears[1], pose.back)];
@@ -193,35 +205,81 @@ export function headAt(pose: Pose) {
 
 // ─── The rest of it ───────────────────────────────────────────────────────
 
-/** The chest and the paws, each one picture: its middle in the cat's steps from the mouth, and its size. */
-export const BODY = { w: 56, h: 42, y: 3.6 };
-export const PAW = { w: 24, h: 30, y: -1.9 };
-/** The pot it was photographed in. On any other, the paws go where that rim is. */
-const POT = { rim: 31.5, out: 10.4, drop: 0.45 };
+/** The pictures of the chest, the right arm and its shadow: the box each one covers, in the cat's steps from the mouth. */
+export const BODY = { left: -28, top: 39, w: 56, h: 48 };
+export const ARM = { left: 0, top: 15.5, w: 28, h: 24 };
+export const SHADE = { left: -4, top: 3, w: 36, h: 17 };
+/** The pot it was photographed in, and where the right elbow was. */
+const VASE = { rim: 31.7, hole: 27.5 };
+const ELBOW = [19, 5.9];
+/** Where some spot in one of those pictures goes. */
+export type Move = (x: number, y: number) => [number, number];
+const ease = (from: number, to: number, v: number) => {
+  const k = clamp((v - from) / (to - from), 0, 1);
+  return k * k * (3 - 2 * k);
+};
 
-/** Where the chest is. Cats are liquid: it goes thin to get down a narrow neck. */
-export function bodyAt(pose: Pose, { hole }: Mouth, { unit }: Room) {
-  const thin = Math.min(1, (hole / unit + 3) / 27);
+/** The chest hangs from the head while the cat climbs, and from the shoulders once its arms are over the rim. */
+export function bodyAt(pose: Pose, { hole }: Mouth, { unit }: Room): Move {
+  const held = ease(0.25, 1, Math.max(...pose.paws));
+  const down = pose.y * (1 - 0.65 * held) - (1 - held) * 6 + pose.breath * 0.35;
   const swell = 1 + pose.breath * 0.012;
-  return { x: pose.x * 0.35, y: BODY.y + pose.y * 0.9 + pose.breath * 0.25, wide: thin * swell * (1 - pose.stretch * 0.5), tall: swell };
+  // Cats are liquid: it goes thin to get down a narrow neck. Its own neck stays as it is, or you'd see past the head.
+  const thin = Math.min(1, (hole / unit + 1) / 27);
+  return (x, y) => {
+    const wide = (thin + (1 - thin) * ease(0, 30, y)) * swell * (1 - pose.stretch * 0.5);
+    return [x * wide + pose.x * (0.15 + 0.45 * ease(8, 34, y)), y * swell + down];
+  };
 }
-/** Where a paw is: it comes up inside, goes over the top and lands on the outside. */
-export function pawAt(pose: Pose, k: 0 | 1, { rim, hole }: Mouth, { unit }: Room) {
-  const over = pose.paws[k];
-  const [r, h] = [rim / unit, hole / unit];
-  const out = Math.min(h * 0.72, POT.out);
-  // How much further round the rim it is than the middle, so it always sits on the clay.
-  const drop = (h - Math.sqrt(Math.max(0, r * r - out * out))) * TILT;
-  return { over, x: (k ? 1 : -1) * out, y: PAW.y + drop + POT.drop + Math.sin(over * Math.PI) * 6 - (1 - over) * 9, turn: (k ? 1 : -1) * (1 - over) * 0.25 };
+
+/** An arm. It comes up inside, goes over the top and lands with its elbow on the rim. */
+export function armAt(pose: Pose, k: 0 | 1, mouth: Mouth, room: Room): Move {
+  const [side, over] = [k ? 1 : -1, pose.paws[k]];
+  const [r, h] = [mouth.rim / room.unit, mouth.hole / room.unit];
+  const shoulder = bodyAt(pose, mouth, room);
+  // The paw is up while it comes over the edge, and drops onto the outside.
+  const lift = -30 * (1 - ease(0, 0.55, over)) + 3.5 * ease(0.2, 0.5, over) * (1 - ease(0.6, 1, over)) + pose.knead[k] * 0.9;
+  const bend = -side * (1.2 * (1 - ease(0.5, 1, over)) + pose.knead[k] * 0.13);
+  const [co, si] = [Math.cos(bend), Math.sin(bend)];
+  // How far the outside of the rim has curved up by some place across, here and on the pot it was photographed in.
+  const curve = (x: number, out: number, hole: number) => (hole - Math.sqrt(Math.max(0, out * out - x * x))) * TILT;
+  // On a narrower pot the paws go closer together, and the elbows come in as far as they need to.
+  const small = Math.min(1, r / VASE.rim);
+  const tuck = (x: number) => {
+    const a = side * x;
+    const paw = Math.min(a, 14) - 2.5 * (1 - small) * ease(0, 6, a);
+    return side * (paw + Math.max(0, a - 14) * Math.max(0.3, 1 - (1 - small) * 2.2));
+  };
+  return (x, y) => {
+    const [ax, ay] = [x - side * ELBOW[0], y - ELBOW[1]];
+    const [bx, by] = [side * ELBOW[0] + ax * co - ay * si, ELBOW[1] + ax * si + ay * co + lift];
+    const near = Math.min(Math.abs(bx), 26);
+    const on: [number, number] = [tuck(bx), by + curve(Math.abs(tuck(side * near)), r, h) - curve(near, VASE.rim, VASE.hole)];
+    // Its top end is part of the shoulder, so that goes where the chest goes.
+    const [sx, sy] = shoulder(x, y);
+    const up = ease(7, 15, y) * ease(0.6, 1, over);
+    return [on[0] + (sx - on[0]) * up, on[1] + (sy - on[1]) * up];
+  };
 }
 
 /** Whether a point in the big picture is on the cat, give or take a finger. */
 export function onCat(room: Room, pose: Pose, mouth: Mouth, x: number, y: number) {
   const { unit } = room;
   const [dx, up] = [(x - mouth.cx) / unit, (mouth.front - y) / unit];
-  if (up <= 0) return [0, 1].some((k) => pose.paws[k] > 0.8 && Math.hypot(dx - pawAt(pose, k as 0 | 1, mouth, room).x, (up + 6) / 1.5) < 8);
+  const onArm = [0, 1].some((k) => {
+    if (pose.paws[k] < 0.8) return false;
+    const move = armAt(pose, k as 0 | 1, mouth, room);
+    return [[8.3, 0.5], [13, 3.5], [19, 5]].some(([ax, ay]) => {
+      const [px, py] = move(k ? ax : -ax, ay);
+      return Math.hypot(dx - px, up - py) < 8;
+    });
+  });
+  if (onArm) return true;
+  if (up <= 0) return false;
   const [hx, hy] = turn(times(rz(-pose.roll), facing(pose.yaw, pose.pitch)), [0, 5, 9]);
   const [ex, ey] = [dx - pose.x - hx, up - NECK_UP - pose.y - hy];
   if (Math.hypot(ex / 19, ey / 16) < 1) return true;
-  return (Math.hypot((Math.abs(ex) - 13) / 7, (ey - 14) / 8) < 1) || (up < 14 && Math.abs(dx) < 20);
+  if (Math.hypot((Math.abs(ex) - 13) / 7, (ey - 14) / 8) < 1) return true;
+  const [sx, sy] = bodyAt(pose, mouth, room)(24, 20);
+  return up < sy && Math.abs(dx) < sx;
 }

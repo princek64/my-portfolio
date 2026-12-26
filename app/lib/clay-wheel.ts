@@ -318,7 +318,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     const inside = !cat?.ready() || made >= 0 || swap < 1 || !!goal || pour < 1 || (rubbed > 0 && !grip) || lie > 0 || lieTo > 0 || (speed > 0.06 && !grip && !life.out());
     let [yaw, pitch] = [0, 0];
     if (look && now - look.at < 5000) {
-      const [x, y] = [look.x - spot.cx, front - 14 * room.unit - look.y];
+      const [x, y] = [look.x - spot.cx, front - 30 * room.unit - look.y];
       yaw = Math.atan2(x, spot.reach);
       pitch = Math.atan2(y, Math.hypot(x, spot.reach));
     }
