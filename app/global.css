@@ -591,6 +591,7 @@ html.menu-open main > :not(nav) * {
   -webkit-touch-callout: none;
 }
 .clay-stage canvas { display: block; image-rendering: pixelated; touch-action: pan-y; }
+.clay-stage .clay-cat { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; image-rendering: auto; }
 .clay-stage[data-over="clay"] canvas { cursor: grab; }
 .clay-stage[data-over="cat"] canvas { cursor: pointer; }
 .clay-stage[data-held="clay"] canvas { cursor: grabbing; }

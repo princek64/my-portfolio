@@ -1,0 +1,267 @@
+// Puts the cat on the screen. Its pictures are bent into place on the graphics card, on a canvas of its
+// own that sits over the pot. The eyes are drawn here, not photographed, so they can look anywhere.
+import { BALL, BODY, CELL, GRID, LIDS, PAW, PITCHES, STRIP, YAWS, bodyAt, headAt, pawAt, stripAt } from "./clay-cat.ts";
+import type { Mouth, Pose, Room } from "./clay-cat.ts";
+import { TILT } from "./clay-paint.ts";
+import sheet from "./clay-cat-sheet.webp";
+import eyes from "./clay-cat-eyes.webp";
+
+/** The sheet: heads at the top, five across. Under them the eyes with lower lids, ten across. Then the chest and paws. */
+const SHEET = { w: CELL.w * CELL.px * YAWS.length, h: 0, strips: CELL.h * CELL.px * PITCHES.length, rest: 0 };
+SHEET.rest = SHEET.strips + 5 * STRIP.h * CELL.px;
+SHEET.h = SHEET.rest + BODY.h * CELL.px;
+
+const VERT = `#version 300 es
+in vec2 at; in vec2 from; uniform vec4 box; out vec2 uv; out vec2 p;
+void main() { p = at; uv = from; gl_Position = vec4((at - box.xy) * box.zw * 2. - 1., 0., 1.); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 uv; in vec2 p; out vec4 ink;
+uniform sampler2D sheet, eyes, head;
+uniform int kind; uniform float much, fade, pupil; uniform vec2 sheetSize;
+uniform vec4 strip, lower, upper; uniform float lids;   // where the eyes are in this picture, and the two sets of lids to mix
+uniform vec2 eyeAt[2]; uniform mat3 eyeUndo[2];
+uniform vec4 mouth; uniform bool clip;                   // middle, height, hole, and one clay pixel
+
+/** One eye: gold-green, darker round the outside, with threads running out from the pupil. */
+vec3 eye(vec2 q, mat3 undo) {
+  vec3 n = vec3(q / ${BALL.toFixed(2)}, 0.); float d = dot(n.xy, n.xy); n.z = sqrt(max(0., 1. - d));
+  vec3 e = undo * n; float r = length(e.xy) * ${BALL.toFixed(2)}, a = atan(e.y, e.x);
+  vec3 col = mix(vec3(.66, .63, .40), vec3(.47, .47, .29), smoothstep(1., 2.5, r));
+  col *= .93 + .07 * sin(a * 23. + sin(a * 7.) * 3.) + .3 * smoothstep(-.6, 1., dot(normalize(e.xy + 1e-4), vec2(.5, -.85)));
+  col = mix(col, vec3(.09, .07, .05), smoothstep(2.35, 2.95, r));
+  vec2 hole = vec2(mix(.4, 2.05, pupil), mix(1.7, 2.1, pupil));
+  float in_ = length(e.xy * ${BALL.toFixed(2)} / hole);
+  col = mix(vec3(.035, .03, .03), col, smoothstep(.86, 1.16, in_));
+  return e.z > 0. ? col : vec3(.09, .07, .05);
+}
+/** The window, in the eye. */
+float shine(vec2 q) { vec2 s = abs(q - vec2(-.95, 1.05)); return (1. - smoothstep(.32, .6, s.x)) * (1. - smoothstep(.42, .75, s.y)) * .85 + .22 * (1. - smoothstep(.2, .6, length(q - vec2(.9, -.95)))); }
+
+void main() {
+  if (kind == 0) {
+    vec4 c = texture(sheet, uv / sheetSize); float open = texture(eyes, uv / sheetSize).r;
+    vec2 s = uv - strip.xy, room = min(s, strip.zw - s);
+    if (lids > 0. && room.x > 0. && room.y > 0.) {
+      float k = smoothstep(5., 11., min(room.x, room.y));
+      vec4 a = lower.z > 0. ? texture(sheet, (lower.xy + s) / sheetSize) : c, b = texture(sheet, (upper.xy + s) / sheetSize);
+      float oa = lower.z > 0. ? texture(eyes, (lower.xy + s) / sheetSize).r : open, ob = texture(eyes, (upper.xy + s) / sheetSize).r;
+      c = mix(c, mix(a, b, lids), k); open = mix(open, mix(oa, ob, lids), k);
+    }
+    if (open > .02) {
+      int i = distance(p, eyeAt[0]) < distance(p, eyeAt[1]) ? 0 : 1; vec2 q = p - eyeAt[i];
+      float light = clamp(dot(c.rgb, vec3(.3, .6, .1)) / .74, 0., 1.35);
+      c.rgb = mix(c.rgb, eye(q, eyeUndo[i]) * mix(.45, 1.15, light) + shine(q) * smoothstep(.35, .9, open), clamp(open * 1.15, 0., 1.) * c.a);
+    }
+    ink = c * much; return;
+  }
+  if (clip) {
+    // The same clay pixels the pot is made of, so the edge of the rim fits.
+    vec2 c = (floor(p / mouth.w) + .5) * mouth.w; float u = (c.x - mouth.x) / mouth.z;
+    if (c.y < mouth.y - (abs(u) < 1. ? sqrt(1. - u * u) * mouth.z * ${TILT.toFixed(3)} : 0.)) discard;
+  }
+  if (kind == 1) ink = texture(head, uv) * fade;
+  else if (kind == 2) ink = texture(sheet, uv / sheetSize) * fade;
+  else ink = vec4(0., 0., 0., .42 * (1. - smoothstep(.35, 1., length(uv))) * fade);
+}`;
+
+const load = (src: string) =>
+  new Promise<HTMLImageElement>((yes, no) => {
+    const img = new Image();
+    img.onload = () => yes(img);
+    img.onerror = no;
+    img.fetchPriority = "low"; // it's needed once the pot's done, not before
+    img.src = src;
+  });
+
+/** How many screen pixels one of its own is. 1 is as sharp as the screen goes. */
+export const GRAIN = 1;
+
+/** Get the cat ready. `ready` runs when its pictures are in. Gives back null if this browser can't draw it. */
+export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
+  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
+  if (!gl) return null;
+  let loaded: HTMLImageElement[] | null = null;
+  let gone = false;
+  let kit: ReturnType<typeof build> | null = null;
+
+  function build(images: HTMLImageElement[]) {
+    const g = gl!;
+    const program = g.createProgram()!;
+    for (const [type, code] of [[g.VERTEX_SHADER, VERT], [g.FRAGMENT_SHADER, FRAG]] as const) {
+      const shader = g.createShader(type)!;
+      g.shaderSource(shader, code);
+      g.compileShader(shader);
+      g.attachShader(program, shader);
+    }
+    g.bindAttribLocation(program, 0, "at");
+    g.bindAttribLocation(program, 1, "from");
+    g.linkProgram(program);
+    if (!g.getProgramParameter(program, g.LINK_STATUS)) return null;
+    g.useProgram(program);
+    const texture = (unit: number) => {
+      const t = g.createTexture();
+      g.activeTexture(g.TEXTURE0 + unit);
+      g.bindTexture(g.TEXTURE_2D, t);
+      for (const side of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, side, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+      return t;
+    };
+    g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    images.forEach((img, i) => {
+      texture(i);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      g.generateMipmap(g.TEXTURE_2D);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+    });
+    const canvasOf = texture(2);
+    const frame = g.createFramebuffer();
+    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip"];
+    const u = Object.fromEntries(names.map((n) => [n, g.getUniformLocation(program, n)]));
+    [u.sheet, u.eyes, u.head].forEach((where, i) => g.uniform1i(where, i));
+    g.uniform2f(u.sheetSize, SHEET.w, SHEET.h);
+
+    // Where each grid point is in a picture, and the two triangles between every four of them.
+    const from = new Float32Array(GRID.w * GRID.h * 2);
+    for (let i = 0; i < GRID.w * GRID.h; i++) from.set([((i % GRID.w) / (GRID.w - 1)) * CELL.w * CELL.px, (Math.floor(i / GRID.w) / (GRID.h - 1)) * CELL.h * CELL.px], i * 2);
+    const order: number[] = [];
+    for (let y = 0; y < GRID.h - 1; y++) for (let x = 0; x < GRID.w - 1; x++) { const a = y * GRID.w + x; order.push(a, a + 1, a + GRID.w, a + 1, a + GRID.w + 1, a + GRID.w); }
+    const [spots, froms, faces] = [g.createBuffer(), g.createBuffer(), g.createBuffer()];
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, faces);
+    g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(order), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0);
+    g.enableVertexAttribArray(1);
+    const feed = (at: Float32Array, uv: Float32Array) => {
+      [[spots, at], [froms, uv]].forEach(([buffer, data], i) => {
+        g.bindBuffer(g.ARRAY_BUFFER, buffer as WebGLBuffer);
+        g.bufferData(g.ARRAY_BUFFER, data as Float32Array, g.DYNAMIC_DRAW);
+        g.vertexAttribPointer(i, 2, g.FLOAT, false, 0, 0);
+      });
+    };
+    return { g, u, from, faces: order.length, feed, canvasOf, frame, made: [0, 0] };
+  }
+
+  Promise.all([sheet.src, eyes.src].map(load))
+    .then((images) => {
+      if (gone) return;
+      loaded = images;
+      kit = build(images);
+      if (kit) ready();
+    })
+    .catch(() => {});
+  // The browser can take the graphics card away and give it back.
+  const lost = (e: Event) => {
+    e.preventDefault();
+    kit = null;
+  };
+  const found = () => {
+    if (loaded) kit = build(loaded);
+    if (kit) ready();
+  };
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", found);
+
+  let css = "";
+  return {
+    ready: () => !!kit,
+    clear() {
+      if (kit) kit.g.clear(kit.g.COLOR_BUFFER_BIT);
+    },
+    /** Draw it. `cell` is a clay pixel in css pixels, and `gone` is how much of it has faded. */
+    draw(pose: Pose, room: Room, mouth: Mouth, cell: number, gone = 0) {
+      if (!kit) return;
+      const { g, u, from, faces, feed, canvasOf, frame, made } = kit;
+      const { unit, left, right, up, down } = room;
+      // The box starts on a clay pixel, so both canvases have the same grid.
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const [bx, by] = [Math.floor(mouth.cx + left * unit), Math.floor(mouth.front - up * unit)];
+      const [bw, bh] = [Math.ceil((right - left) * unit), Math.ceil((up + down) * unit)];
+      const [w, h] = [Math.round((bw * cell * dpr) / GRAIN), Math.round((bh * cell * dpr) / GRAIN)];
+      const now = `width:${bw * cell}px;height:${bh * cell}px;transform:translate(${bx * cell}px,${by * cell}px)`;
+      if (now !== css) canvas.style.cssText = css = now;
+      if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
+      if (made[0] !== w || made[1] !== h) {
+        g.activeTexture(g.TEXTURE2);
+        g.bindTexture(g.TEXTURE_2D, canvasOf);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+        g.bindFramebuffer(g.FRAMEBUFFER, frame);
+        g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, canvasOf, 0);
+        [made[0], made[1]] = [w, h];
+      }
+      const box = [(bx - mouth.cx) / unit, (mouth.front - by - bh) / unit, unit / bw, unit / bh] as const;
+      g.viewport(0, 0, w, h);
+      g.uniform4f(u.box, ...box);
+      // In the cat's steps from the front of the mouth. `mouth.y` is the middle of the hole.
+      g.uniform4f(u.mouth, 0, (mouth.front - mouth.y) / unit, mouth.hole / unit, 1 / unit);
+      g.enable(g.BLEND);
+      g.clearColor(0, 0, 0, 0);
+
+      // The head, on its own first: two to four pictures, added up.
+      g.bindFramebuffer(g.FRAMEBUFFER, frame);
+      g.activeTexture(g.TEXTURE2);
+      g.bindTexture(g.TEXTURE_2D, null);
+      g.clear(g.COLOR_BUFFER_BIT);
+      g.blendFunc(g.ONE, g.ONE);
+      const { views, eyes: balls } = headAt(pose);
+      g.uniform1i(u.kind, 0);
+      g.uniform1i(u.clip, 0);
+      g.uniform1f(u.pupil, pose.pupil);
+      g.uniform2fv(u.eyeAt, balls.flatMap((e) => e.at));
+      g.uniformMatrix3fv(u.eyeUndo, true, balls.flatMap((e) => e.undo.flat()));
+      let low = 0;
+      while (low < LIDS.length - 2 && pose.lids > LIDS[low + 1]) low++;
+      g.uniform1f(u.lids, pose.lids < 0.01 ? 0 : Math.max(0.001, (pose.lids - LIDS[low]) / (LIDS[low + 1] - LIDS[low])));
+      const [sw, sh] = [STRIP.w * CELL.px, STRIP.h * CELL.px];
+      const lidAt = (set: number, n: number) => {
+        const k = (set - 1) * YAWS.length * PITCHES.length + n;
+        return [(k % 10) * sw, SHEET.strips + Math.floor(k / 10) * sh, set, 0] as const;
+      };
+      const uv = new Float32Array(from.length);
+      for (const { view: [i, j], much, to } of views) {
+        const [cx, cy] = [i * CELL.w * CELL.px, j * CELL.h * CELL.px];
+        for (let k = 0; k < uv.length; k += 2) [uv[k], uv[k + 1]] = [cx + from[k], cy + from[k + 1]];
+        const [sx, sy] = stripAt(i, j);
+        const n = j * YAWS.length + i;
+        g.uniform4f(u.strip, cx + sx, cy + sy, sw, sh);
+        g.uniform4f(u.lower, ...(low ? lidAt(low, n) : ([0, 0, 0, 0] as const)));
+        g.uniform4f(u.upper, ...lidAt(low + 1, n));
+        g.uniform1f(u.much, much);
+        feed(to, uv);
+        g.drawElements(g.TRIANGLES, faces, g.UNSIGNED_SHORT, 0);
+      }
+
+      // Then the whole cat, back to front.
+      g.bindFramebuffer(g.FRAMEBUFFER, null);
+      g.activeTexture(g.TEXTURE2);
+      g.bindTexture(g.TEXTURE_2D, canvasOf);
+      g.clear(g.COLOR_BUFFER_BIT);
+      g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+      g.uniform1f(u.fade, Math.max(0, 1 - gone));
+      const quad = (kind: number, clip: boolean, x: number, y: number, qw: number, qh: number, [a, b, c, d]: readonly number[], angle = 0) => {
+        const [co, si] = [Math.cos(angle), Math.sin(angle)];
+        const at = [[-1, 1], [1, 1], [-1, -1], [1, -1]].flatMap(([k, l]) => [x + ((k * qw) / 2) * co - ((l * qh) / 2) * si, y + ((k * qw) / 2) * si + ((l * qh) / 2) * co]);
+        g.uniform1i(u.kind, kind);
+        g.uniform1i(u.clip, clip ? 1 : 0);
+        feed(new Float32Array(at), new Float32Array([a, b, c, b, a, d, c, d]));
+        g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      };
+      const piece = (x: number, pw: number, ph: number) => [x + 1, SHEET.rest + 1, x + pw * CELL.px - 1, SHEET.rest + ph * CELL.px - 1];
+      const body = bodyAt(pose, mouth, room);
+      quad(2, true, body.x, body.y, BODY.w * body.wide, BODY.h * body.tall, piece(0, BODY.w, BODY.h));
+      for (const k of [0, 1] as const) {
+        const paw = pawAt(pose, k, mouth, room);
+        if (paw.over <= 0) continue;
+        if (paw.over > 0.6) quad(3, false, paw.x + 1.6, paw.y - 6.5, 17, 19, [-1, 1, 1, -1]);
+        quad(2, paw.over < 0.5, paw.x, paw.y, PAW.w, PAW.h, piece((BODY.w + k * PAW.w) * CELL.px, PAW.w, PAW.h), paw.turn);
+      }
+      quad(1, true, box[0] + 0.5 / box[2], box[1] + 0.5 / box[3], 1 / box[2], 1 / box[3], [0, 1, 1, 0]);
+    },
+    stop() {
+      gone = true;
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", found);
+    },
+  };
+}

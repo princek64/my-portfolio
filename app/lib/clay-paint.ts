@@ -1,5 +1,5 @@
 // Draws the wheel, the pot and the light on them, one pixel at a time. No DOM in here, so it can be
-// tested on its own. The steps before the wheel are in clay-raw.ts, and the kitten is in clay-cat.ts.
+// tested on its own. The steps before the wheel are in clay-raw.ts, and the cat is in clay-cat.ts.
 import { TALL, TOP, clamp, packed } from "./clay.ts";
 import type { Glaze, Pot } from "./clay.ts";
 
@@ -89,7 +89,7 @@ export type Spot = { cx: number; floor: number; reach: number; tallest: number }
 /** Where things stand in a picture of this size, in picture pixels. `left` and `right` are kept clear for the labels. */
 export function standing(width: number, height: number, left: number, right: number): Spot {
   const room = width - left - right;
-  // Up to the ears of the kitten in most pots. In the very tallest it keeps its head down.
+  // Up to the ears of the cat in most pots. In the very tallest it keeps its head down.
   const reach = Math.max(8, Math.min(room / 2.26, (height - 4) / 2.92));
   return { cx: Math.round(left + room / 2), floor: height - reach * 0.31 - 2, reach, tallest: reach * TALL };
 }

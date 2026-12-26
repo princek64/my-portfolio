@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
-import { SITTING, drawCat, mouthOf, onCat, putCat, roomFor } from "../app/lib/clay-cat.ts";
+import { PAW, SITTING, bodyAt, headAt, mouthOf, onCat, pawAt, roomFor } from "../app/lib/clay-cat.ts";
 import { catLife } from "../app/lib/clay-cat-life.ts";
 import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
 import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
@@ -142,7 +142,7 @@ test("the clay never jumps while it's being made", () => {
   }
 });
 
-// ─── The kitten ───────────────────────────────────────────────────────────
+// ─── The cat ───────────────────────────────────────────────────────────
 
 /** The same dice every time. */
 const dice = (seed) => () => {
@@ -159,7 +159,7 @@ const spend = (life, ms, sees, look = () => {}) => {
   return news;
 };
 
-test("the kitten stays out of sight until there's a pot, then has a look before it comes up", () => {
+test("the cat stays out of sight until there's a pot, then has a look before it comes up", () => {
   for (let seed = 1; seed < 20; seed++) {
     const life = catLife(dice(seed));
     assert.equal(spend(life, 3000, { place: "in" }), 0);
@@ -177,18 +177,18 @@ test("the kitten stays out of sight until there's a pot, then has a look before 
   }
 });
 
-test("the kitten nods off, wakes up, and shuts its eyes when it's stroked", () => {
+test("the cat nods off, wakes up, and shuts its eyes when it's stroked", () => {
   const life = catLife(dice(3));
   life.sit();
   spend(life, 8000, { bored: true });
-  assert.ok(life.asleep() && life.pose.lids > 0.95 && !life.pose.happy);
+  assert.ok(life.asleep() && life.pose.lids > 0.95);
   spend(life, 900, { lively: true });
   assert.ok(!life.asleep() && life.pose.lids < 0.3);
   spend(life, 900, { petted: true });
-  assert.ok(!life.asleep() && life.pose.lids > 0.95 && life.pose.happy);
+  assert.ok(!life.asleep() && life.pose.lids > 0.95);
 });
 
-test("whatever happens to it, the kitten moves smoothly", () => {
+test("whatever happens to it, the cat moves smoothly", () => {
   const random = dice(11);
   const life = catLife(random);
   let sees = QUIET;
@@ -202,7 +202,7 @@ test("whatever happens to it, the kitten moves smoothly", () => {
     const ms = 1 + random() * 49;
     life.live(ms, sees);
     const { pose } = life;
-    for (const v of [pose.yaw, pose.pitch, pose.roll, pose.lookX, pose.lookY, ...pose.ears, pose.back, ...pose.drag, ...pose.tail]) assert.ok(Number.isFinite(v));
+    for (const v of [pose.yaw, pose.pitch, pose.roll, pose.lookX, pose.lookY, ...pose.ears, pose.back, pose.breath]) assert.ok(Number.isFinite(v));
     assert.ok(Math.abs(pose.yaw) < 1.3 && Math.abs(pose.pitch) < 0.7 && Math.abs(pose.roll) < 0.6, "its head is on right");
     assert.ok(pose.y > -60 && pose.y < 14 && Math.abs(pose.x) < 7 && Math.abs(pose.stretch) < 0.25, "it's in the pot");
     for (const v of [pose.lids, pose.pupil, ...pose.paws]) assert.ok(v >= 0 && v <= 1);
@@ -211,42 +211,47 @@ test("whatever happens to it, the kitten moves smoothly", () => {
   }
 });
 
-/** A pot with the kitten in it, and the same without. */
-function withKitten(w, h, p, pose, glaze = 0) {
+/** Where everything is when the cat's in some pot. */
+function inPot(p, [w, h] = [322, 236]) {
   const spot = standing(w, h, 30, 30);
-  const [room, mouth] = [roomFor(spot.reach), mouthOf(p, spot)];
-  const pic = new Uint32Array(room.w * room.h);
-  const before = new Uint32Array(w * h);
-  drawPot(before, w, h, { pot: p, spin: 1, glaze: GLAZES[glaze], under: null, pour: 1, rubbed: 0, wet: 0, rings: 1, open: 1, off: 0, gone: 0, dark: false, spot });
-  const after = before.slice();
-  drawCat(pic, room, pose, glaze, mouth.hole / room.unit);
-  putCat(after, w, h, pic, room, pose, mouth, false);
-  return { before, after, room, mouth, pic };
+  return { room: roomFor(spot.reach), mouth: mouthOf(p, spot) };
 }
+const centre = ({ to }) => [0, 1].map((k) => to.filter((_, i) => i % 2 === k).reduce((n, v) => n + v, 0) / (to.length / 2));
 
-test("the pot hides the kitten, all but its paws", () => {
-  for (const { name, pot: p } of FORMS) {
-    for (const pose of [SITTING, { ...SITTING, y: -8, paws: [0, 0] }]) {
-      const { before, after, room, mouth } = withKitten(322, 236, p, pose);
-      let seen = 0;
-      after.forEach((c, i) => {
-        if (c === before[i]) return;
-        const [x, y] = [i % 322, Math.floor(i / 322)];
-        if (y < mouth.front) return seen++;
-        const paw = pose.paws[0] && Math.abs(Math.abs(x + 0.5 - mouth.cx) - Math.min(mouth.hole * 0.8, 11.5 * room.unit)) < 8 * room.unit && y < mouth.front + 9 * room.unit;
-        assert.ok(paw, `${name}: there's kitten on the front of the pot at ${x}, ${y}`);
-      });
-      assert.ok(seen > 300, `${name}: ${seen} pixels of kitten`);
+test("the pictures of the head line up, whichever way it's facing", () => {
+  for (const yaw of [-0.7, -0.4, -0.1, 0, 0.2, 0.55]) {
+    for (const pitch of [-0.25, 0, 0.3]) {
+      const { views, eyes } = headAt({ ...SITTING, yaw, pitch, x: 2 });
+      assert.ok(views.length > 0 && views.length < 5);
+      assert.ok(Math.abs(views.reduce((n, { much }) => n + much, 0) - 1) < 1e-6);
+      for (const { to } of views) assert.ok(to.every((v) => Number.isFinite(v) && Math.abs(v) < 70));
+      for (const one of views) assert.ok(Math.hypot(...centre(one).map((v, k) => v - centre(views[0])[k])) < 3, `turned ${yaw}, ${pitch}`);
+      assert.ok(eyes[0].at[0] < eyes[1].at[0], "its eyes are the right way round");
     }
+  }
+  // Turning right moves the face right, and looking up moves it up.
+  const at = (change) => headAt({ ...SITTING, ...change }).eyes[1].at;
+  assert.ok(at({ yaw: 0.4 })[0] > at({})[0] && at({ pitch: 0.3 })[1] > at({})[1]);
+});
+
+test("its paws go over the rim of any pot", () => {
+  for (const { name, pot: p } of FORMS) {
+    const { room, mouth } = inPot(p);
+    const [left, right] = [pawAt(SITTING, 0, mouth, room), pawAt(SITTING, 1, mouth, room)];
+    assert.ok(Math.abs(left.x + right.x) < 1e-9 && right.x > 4 && right.x < mouth.rim / room.unit, name);
+    const toes = left.y - PAW.h / 2;
+    assert.ok(toes > -18 && toes < -5, `${name}: its toes are ${toes} from the rim`);
+    const body = bodyAt(SITTING, mouth, room);
+    assert.ok(body.wide * 18 < mouth.hole / room.unit + 4, `${name}: it fits`);
   }
 });
 
-test("you can only stroke the kitten where the kitten is", () => {
-  const { room, mouth, pic } = withKitten(322, 236, pot("Vase"), SITTING);
-  const on = (dx, dy) => onCat(pic, room, SITTING, mouth, mouth.cx + dx, mouth.front + dy);
-  assert.ok(on(0, -14 * room.unit)); // between the eyes
-  assert.ok(on(11 * room.unit, 2)); // a paw
-  assert.ok(!on(0, 40) && !on(60, -14) && !on(0, -80) && !on(-500, 900));
+test("you can only stroke the cat where the cat is", () => {
+  const { room, mouth } = inPot(pot("Vase"));
+  const on = (dx, up) => onCat(room, SITTING, mouth, mouth.cx + dx * room.unit, mouth.front - up * room.unit);
+  assert.ok(on(0, 22)); // between the eyes
+  assert.ok(on(pawAt(SITTING, 1, mouth, room).x, -4)); // a paw
+  assert.ok(!on(0, -40) && !on(60, 14) && !on(0, 80) && !on(-500, -900));
 });
 
 // ─── Drawing ──────────────────────────────────────────────────────────────
@@ -264,19 +269,6 @@ test("everything can be drawn, in any size", () => {
     for (const [i, { name, pot: p }] of FORMS.entries()) {
       drawn(name, (px) => drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] }));
       drawn(`${name} on its side`, (px) => drawSide(px, w, h, p, GLAZES[i], true, spot, lying(w, h, spot, 10), tokensOf(p).curve, 1, 0.5));
-    }
-    for (const [i, { name, pot: p }] of FORMS.entries()) {
-      const [room, mouth] = [roomFor(spot.reach), mouthOf(p, spot)];
-      const pic = new Uint32Array(room.w * room.h);
-      for (const change of [{}, { lids: 1, happy: true, yaw: -0.6, roll: 0.2 }, { yaw: 0.6, pitch: -0.3, lids: 0.5 }, { y: 9, stretch: 0.14, back: 0.6, paws: [0.4, 0.7] }]) {
-        const pose = { ...SITTING, ...change };
-        drawn(`the kitten in the ${name}`, (px) => {
-          drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] });
-          drawCat(pic, room, pose, i, mouth.hole / room.unit);
-          putCat(px, w, h, pic, room, pose, mouth, true, 0);
-          putCat(px, w, h, pic, room, pose, mouth, false, 0.5);
-        });
-      }
     }
     for (let ms = 200; ms < MADE; ms += 240) {
       const now = making(ms);

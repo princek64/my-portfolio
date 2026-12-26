@@ -10,14 +10,14 @@ import type { Shown } from "app/lib/clay-wheel";
 import { clearView, publishView } from "app/lib/view";
 
 // The top of the home page: a pot on a wheel, and the design tokens it makes. It starts as a block of
-// clay and goes through the steps a real one does. When it's done, a kitten moves in.
+// clay and goes through the steps a real one does. When it's done, my cat moves in.
 //
 // Design view: drag the clay, or one of the three handles, and the page follows. The belly sets the
 // corners, the height sets the headline, the rim sets the gaps and the glaze sets the colour.
 // Code view: the pot tips onto its side and its outline is the motion curve, next to the real CSS.
 // The shape and its tokens are in app/lib/clay.ts and the dragging in clay-wheel.ts. What it looks like
 // is in clay-paint.ts (the pot), clay-raw.ts (the steps before it), clay-side.ts (Code view) and
-// clay-cat.ts (the kitten). How the kitten moves is in clay-cat-life.ts.
+// clay-cat.ts and clay-cat-gl.ts (the cat). How the cat moves is in clay-cat-life.ts.
 
 const VIEWS = [
   { label: "Design", icon: "design" },
@@ -235,6 +235,7 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
       <div className="clay-side">
         <div ref={stage} className="clay-stage" data-ready={shown.ready} data-side={view === 1}>
           <canvas aria-hidden="true" />
+          <canvas aria-hidden="true" className="clay-cat" />
           <p aria-hidden="true" data-on={shown.step >= 0} className="clay-step font-display text-sm font-medium text-neutral-900 dark:text-white">
             <span className="font-normal tabular-nums text-neutral-600 dark:text-neutral-400">
               {(shown.step < 0 ? MAKING.length - 1 : shown.step) + 1}/{MAKING.length}

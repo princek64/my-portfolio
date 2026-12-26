@@ -1,8 +1,9 @@
-// What the kitten does, and how it moves. Nothing here slides or follows a sine wave: every part is a weight
-// on a spring, so it speeds up, goes a touch too far and settles. The eyes go first and the head follows.
-// clay-cat.ts draws the pose that comes out.
+// What the cat does, and how it moves. Every part is a weight on a spring, and the timings are a real cat's:
+// a head turn takes about a quarter of a second however far it goes, the eyes set off some 40 ms after the
+// head and get there first, and a slow blink narrows before it shuts.
+// clay-cat.ts works out where that puts everything.
 import { clamp } from "./clay.ts";
-import { LINKS, SITTING } from "./clay-cat.ts";
+import { SITTING } from "./clay-cat.ts";
 import type { Pose } from "./clay-cat.ts";
 
 type Spring = { at: number; speed: number };
@@ -39,22 +40,20 @@ export type Sees = {
   /** Nobody has done anything for a while. */
   bored: boolean;
   dark: boolean;
-  /** How high the rim is, and how much there is above it before the picture ends. In the kitten's own steps. */
+  /** How high the rim is, and how much there is above it before the picture ends. In the cat's own steps. */
   rim: number;
   above: number;
 };
 
-/** One kitten. It starts off inside the pot, where you can't see it. */
+/** One cat. It starts off inside the pot, where you can't see it. */
 export function catLife(random = Math.random) {
   const between = (a: number, b: number) => a + random() * (b - a);
   const s = {
     yaw: spring(), pitch: spring(), roll: spring(), x: spring(), y: spring(HEIGHT.in), stretch: spring(),
-    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.6), earL: spring(), earR: spring(), back: spring(),
-    dragX: spring(), dragY: spring(),
+    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.34), earL: spring(), earR: spring(), back: spring(),
   };
-  const tail = SITTING.tail.map((a) => spring(a));
   const paws = [{ at: 0, wait: 0 }, { at: 0, wait: 0 }];
-  const pose: Pose = { ...SITTING, ears: [0, 0], paws: [0, 0], tail: [...SITTING.tail], drag: [0, 0], y: HEIGHT.in };
+  const pose: Pose = { ...SITTING, ears: [0, 0], paws: [0, 0], y: HEIGHT.in };
 
   let asleep = false;
   let sleepy = 0; // 0 is wide awake. It goes up slowly, so it nods off instead of dropping off.
@@ -66,14 +65,17 @@ export function catLife(random = Math.random) {
   let glance = { x: 0, y: 0, next: 1.2 }; // small looks of its own
   let blink = { t: 9, come: 0.065, stay: 0.03, go: 0.13, next: 2.5 };
   let tilt = { to: 0, left: 0 };
-  let swish = { t: 9, long: 1, size: 0, way: 1, next: 1 };
+  let soft = { t: 99, next: 9 }; // a slow blink, for people it likes
+  const first = random() < 0.5 ? 0 : 1; // the paw it leads with
+  const saw = { yaw: 0, pitch: 0 }; // what its eyes are on
+  let late = 0;
   let shake = 9; // seconds since it began to shake its head
   let dripping = false; // there's glaze on it
   let ear = 2;
   let rim: number | null = null;
   let drawn = "";
 
-  const shut = (slow = false) => (blink = slow ? { t: 0, come: 0.3, stay: 0.25, go: 0.45, next: between(2.5, 6) } : { t: 0, come: 0.065, stay: 0.03, go: 0.13, next: random() < 0.15 ? 0.3 : between(2, 6) });
+  const shut = () => (blink = { t: 0, come: 0.065, stay: 0.03, go: 0.13, next: random() < 0.15 ? 0.3 : between(2, 6) });
   const flick = (which = random() > 0.5 ? s.earL : s.earR) => {
     which.speed += 15;
     ear = between(3, 9);
@@ -116,7 +118,7 @@ export function catLife(random = Math.random) {
         if ((paw.wait -= dt) < 0 && paw.at < 1 && (paw.at = Math.min(1, paw.at + dt / 0.17)) === 1) s.y.speed -= 9; // its weight comes down on them
       } else {
         paw.at = Math.max(0, paw.at - dt / 0.1);
-        paw.wait = i === (swish.way > 0 ? 0 : 1) ? 0.02 : 0.11;
+        paw.wait = i === first ? 0.02 : 0.13;
       }
     });
     if (dripping && paws[0].at === 1 && paws[1].at === 1) [dripping, shake] = [false, -0.12];
@@ -129,59 +131,49 @@ export function catLife(random = Math.random) {
     }
     const own = sees.lively || petted ? 0 : 1;
     const want = { yaw: sees.yaw * (petted ? 0.4 : 1) + glance.x * own, pitch: sees.pitch + glance.y * own };
-    // The head holds still until the eyes have been off to one side for a bit. Then it catches up in one go.
-    const off = Math.hypot(want.yaw - aim.yaw, want.pitch - aim.pitch);
-    patience = off > 0.2 ? patience - dt : 0.12;
+    // Anything near is a job for the eyes. Further off, the head goes in one move and the eyes follow a moment later.
+    const off = Math.hypot(want.yaw - aim.yaw / 0.85, want.pitch - aim.pitch / 0.85);
+    patience = off > 0.2 ? patience - dt : 0.09;
     if (patience < 0) {
       if (up && off > 0.6 && random() < 0.4) shut();
       aim.yaw = clamp(want.yaw * 0.85, -NECK.side, NECK.side);
       aim.pitch = clamp(want.pitch * 0.85, NECK.down, NECK.up);
-      patience = 0.12;
+      patience = 0.09;
+      late = 0.04;
     }
+    if ((late -= dt) < 0 && (off <= 0.2 || late > -0.2)) [saw.yaw, saw.pitch] = [want.yaw, want.pitch];
     if ((tilt.left -= dt) < 0) tilt.to = 0;
     shake += dt;
     const shaking = spell(shake, 0.09, 0.25, 0.4);
     const wag = Math.sin(shake * 2 * Math.PI * 7.5) * shaking;
     const steady = alert * (1 - shaking * 0.7); // it shakes its head looking more or less ahead
-    const quick = petted ? 7 : 12.5 - 8 * sleepy;
-    pull(s.yaw, aim.yaw * steady + wag * 0.75, quick + shaking * 47, 0.7, dt);
-    pull(s.pitch, (aim.pitch * (up ? 1 : 0.5) + (petted ? 0.16 : 0)) * steady + shaking * 0.1 - 0.1 * sleepy, quick, 0.7, dt);
+    const quick = petted ? 7 : 16 - 11 * sleepy;
+    pull(s.yaw, aim.yaw * steady + wag * 0.75, quick + shaking * 43, 0.85, dt);
+    pull(s.pitch, (aim.pitch * (up ? 1 : 0.5) + (petted ? 0.16 : 0)) * steady + shaking * 0.1 - 0.16 * sleepy, quick, 0.85, dt);
     pull(s.roll, (petted ? clamp(sees.yaw * 0.7, -0.24, 0.24) : tilt.to - aim.yaw * 0.12) * steady + 0.15 * smooth(sleepy) + wag * 0.16, quick * 0.8 + shaking * 40, 0.62, dt);
     pull(s.x, (petted ? clamp(sees.yaw * 9, -4, 4) : aim.yaw * 4) * alert * (up ? 1 : 0.3), quick * 0.8, 0.75, dt);
-    pull(s.lookX, clamp((want.yaw - s.yaw.at) / EYES, -1, 1) * alert, 38, 0.9, dt);
-    pull(s.lookY, clamp((want.pitch - s.pitch.at) / EYES, -1, 1) * alert, 38, 0.9, dt);
+    pull(s.lookX, clamp((saw.yaw - s.yaw.at) / EYES, -1, 1) * alert, 62, 0.95, dt);
+    pull(s.lookY, clamp((saw.pitch - s.pitch.at) / EYES, -1, 1) * alert, 62, 0.95, dt);
 
     // ─── The rest of the face ─────────────────────────────────────────────
     blink.t += dt;
-    if ((blink.next -= dt) < 0 && up && !asleep) shut(random() < 0.12); // not while it's only eyes
-    const lids = Math.max(petted || shaking > 0.2 ? 1 : 0, smooth(sleepy * 1.25), spell(blink.t, blink.come, blink.stay, blink.go));
+    if ((blink.next -= dt) < 0 && up && !asleep) shut(); // not while it's only eyes
+    soft.t += dt;
+    if (up && !sees.lively && !petted && sleepy === 0 && (soft.next -= dt) < 0) soft = { t: 0, next: between(11, 22) };
+    if (sees.lively) soft.t = Math.max(soft.t, 3.4);
+    // Two half blinks, then they narrow, shut and stay shut for a bit.
+    const fond = Math.max(0.45 * spell(soft.t, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 0.7, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 1.4, 0.7, 1.1, 0.6), spell(soft.t - 2.2, 0.42, 0.5, 0.65));
+    const lids = Math.max(fond, petted || shaking > 0.2 ? 1 : 0, smooth(sleepy * 1.25), spell(blink.t, blink.come, blink.stay, blink.go));
     pull(s.lids, lids, petted || sleepy > 0 ? 16 : 70, 1, dt);
-    pull(s.pupil, clamp((sees.dark ? 0.85 : 0.65) + (sees.lively ? 0.3 : 0) + (up ? 0 : 0.2), 0, 1), 7, 1, dt);
+    pull(s.pupil, clamp((sees.dark ? 0.66 : 0.34) + (sees.lively ? 0.2 : 0) + (up ? 0 : 0.2), 0, 1), 7, 1, dt);
     if ((ear -= dt) < 0) flick();
     // Ears are light, so they bend back when the head goes up and flap when it shakes.
     const wide = (petted ? 0.5 : 0.35 * sleepy) + Math.abs(wag) * 0.3;
     pull(s.earL, wide - want.yaw * 0.12 * alert, 28, 0.28, dt);
     pull(s.earR, wide + want.yaw * 0.12 * alert, 28, 0.28, dt);
     pull(s.back, clamp((petted ? 0.15 : 0) + s.y.speed * 0.005, -0.25, 0.6), 24, 0.35, dt);
-    pull(s.dragX, clamp(-(s.yaw.speed * 16 + s.x.speed) * 0.06, -5, 5), 24, 0.4, dt);
-    pull(s.dragY, clamp(-(s.pitch.speed * 16 + s.y.speed) * 0.05, -5, 5), 24, 0.4, dt);
 
-    // ─── The tail. Each link follows the one below it, a moment later, so a move at the bottom runs up it ─────
-    swish.t += dt;
-    if ((swish.next -= dt) < 0) {
-      const keen = petted || sees.lively;
-      swish = { t: 0, long: keen ? 0.8 : between(1.1, 1.7), size: asleep ? 0.04 : keen ? 0.26 : between(0.12, 0.24), way: -swish.way, next: keen ? 0.75 : between(1.2, 4) };
-    }
-    const sway = swish.size * (swish.way > 0 ? 1 : -0.35) * spell(swish.t, swish.long * 0.45, 0, swish.long * 0.55) - s.x.speed * 0.004 - s.yaw.speed * 0.02;
-    for (let i = 0; i < LINKS; i++) {
-      const t = tail[i];
-      const rest = SITTING.tail[i] - (i ? SITTING.tail[i - 1] : 0);
-      const to = i ? tail[i - 1].at + rest * (1 - 0.3 * sleepy) + sway * 0.12 : rest + sway;
-      t.speed += (900 * (to - t.at) - 44 * t.speed) * dt;
-    }
-    for (const t of tail) t.at += t.speed * dt;
     pose.breath = air * (1 + sleepy);
-    pose.happy = petted || shaking > 0;
   }
 
   /** You can see it, or some of it. */
@@ -193,8 +185,6 @@ export function catLife(random = Math.random) {
     pose.pupil = clamp(s.pupil.at, 0, 1);
     pose.ears = [s.earL.at, s.earR.at];
     pose.paws = [paws[0].at, paws[1].at];
-    pose.drag = [s.dragX.at, s.dragY.at];
-    pose.tail = tail.map((t) => t.at);
   }
 
   return {
@@ -223,7 +213,7 @@ export function catLife(random = Math.random) {
     },
     /** Let some time go by. Says whether there's anything new to draw. */
     live(ms: number, sees: Sees) {
-      // When the rim goes up or down under it, the kitten's own weight keeps it where it was for a moment.
+      // When the rim goes up or down under it, the cat's own weight keeps it where it was for a moment.
       if (sees.place !== "in" && rim !== null) s.y.at = clamp(s.y.at - (sees.rim - rim), Math.min(-20, s.y.at), Math.max(12, s.y.at));
       rim = sees.rim;
       const was = out();
@@ -231,7 +221,7 @@ export function catLife(random = Math.random) {
       show();
       if (!was && !out()) return false;
       // Everything that shows, in steps too small to see. The same steps mean the same picture.
-      const now = [pose.yaw * 24, pose.pitch * 24, pose.roll * 30, pose.x, pose.y, pose.stretch * 24, pose.lookX * 3, pose.lookY * 3, pose.lids * 9, pose.pupil * 5, pose.back * 16, ...pose.ears.map((e) => e * 14), ...pose.paws.map((p) => p * 8), ...pose.drag, ...pose.tail.map((t) => t * 8)].map(Math.round).join();
+      const now = [pose.yaw * 90, pose.pitch * 90, pose.roll * 90, pose.x * 5, pose.y * 5, pose.stretch * 80, pose.lookX * 16, pose.lookY * 16, pose.lids * 24, pose.pupil * 16, pose.back * 40, ...pose.ears.map((e) => e * 40), ...pose.paws.map((p) => p * 24), pose.breath * 5].map(Math.round).join();
       if (now === drawn) return false;
       drawn = now;
       return true;
