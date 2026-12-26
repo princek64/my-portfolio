@@ -28,16 +28,16 @@ uniform vec4 mouth; uniform bool clip;                   // middle, height, hole
 vec3 eye(vec2 q, mat3 undo) {
   vec3 n = vec3(q / ${BALL.toFixed(2)}, 0.); float d = dot(n.xy, n.xy); n.z = sqrt(max(0., 1. - d));
   vec3 e = undo * n; float r = length(e.xy) * ${BALL.toFixed(2)}, a = atan(e.y, e.x);
-  vec3 col = mix(vec3(.66, .63, .40), vec3(.47, .47, .29), smoothstep(1., 2.5, r));
-  col *= .93 + .07 * sin(a * 23. + sin(a * 7.) * 3.) + .3 * smoothstep(-.6, 1., dot(normalize(e.xy + 1e-4), vec2(.5, -.85)));
-  col = mix(col, vec3(.09, .07, .05), smoothstep(2.35, 2.95, r));
+  vec3 col = mix(vec3(.60, .55, .33), vec3(.42, .38, .19), smoothstep(1.4, 2.7, r));
+  col *= .92 + .07 * sin(a * 23. + sin(a * 7.) * 3.) + .28 * smoothstep(-.6, 1., dot(normalize(e.xy + 1e-4), vec2(.35, -.9)));
+  col = mix(col, vec3(.08, .06, .04), smoothstep(2.45, 3.05, r));
   vec2 hole = vec2(mix(.4, 2.05, pupil), mix(1.7, 2.1, pupil));
   float in_ = length(e.xy * ${BALL.toFixed(2)} / hole);
-  col = mix(vec3(.035, .03, .03), col, smoothstep(.86, 1.16, in_));
+  col = mix(vec3(.045, .04, .038) + .05 * smoothstep(.2, -1., n.y), col, smoothstep(.88, 1.1, in_));
   return e.z > 0. ? col : vec3(.09, .07, .05);
 }
 /** The window, in the eye. */
-float shine(vec2 q) { vec2 s = abs(q - vec2(-.95, 1.05)); return (1. - smoothstep(.32, .6, s.x)) * (1. - smoothstep(.42, .75, s.y)) * .85 + .22 * (1. - smoothstep(.2, .6, length(q - vec2(.9, -.95)))); }
+float shine(vec2 q) { vec2 s = abs(q - vec2(-.75, .8)); return (1. - smoothstep(.28, .55, s.x)) * (1. - smoothstep(.36, .66, s.y)) * .9 + .12 * (1. - smoothstep(.2, .9, length(q - vec2(.9, -1.)))); }
 
 void main() {
   if (kind == 0) {
@@ -52,7 +52,7 @@ void main() {
     if (open > .02) {
       int i = distance(p, eyeAt[0]) < distance(p, eyeAt[1]) ? 0 : 1; vec2 q = p - eyeAt[i];
       float light = clamp(dot(c.rgb, vec3(.3, .6, .1)) / .74, 0., 1.35);
-      c.rgb = mix(c.rgb, eye(q, eyeUndo[i]) * mix(.45, 1.15, light) + shine(q) * smoothstep(.35, .9, open), clamp(open * 1.15, 0., 1.) * c.a);
+      c.rgb = mix(c.rgb, eye(q, eyeUndo[i]) * mix(.35, 1., light) + shine(q) * smoothstep(.35, .9, open), clamp(open * 1.15, 0., 1.) * c.a);
     }
     ink = c * much; return;
   }

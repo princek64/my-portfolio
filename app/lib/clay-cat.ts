@@ -1,7 +1,8 @@
-// My cat, who moves into the pot. It was sculpted and furred in Blender from photos of the real one and
-// photographed from fifteen sides. The page bends those pictures into whatever way the cat is facing.
-// This file is the sums: where every bit of it goes, and what the pot hides. clay-cat-gl.ts puts it on
-// the screen and clay-cat-life.ts decides what it does.
+// My cat, who moves into the pot. The head was sculpted and furred in Blender, with the real one's coat
+// projected onto it, and photographed from fifteen sides. The paws and chest are the real ones, cut out.
+// The page bends those pictures into whatever way the cat is facing. This file is the sums: where every
+// bit of it goes, and what the pot hides. clay-cat-gl.ts puts it on the screen and clay-cat-life.ts
+// decides what it does.
 import { TOP } from "./clay.ts";
 import type { Pot } from "./clay.ts";
 import { TILT, lipOf } from "./clay-paint.ts";
@@ -34,7 +35,7 @@ export type Pose = {
   /** 0 breathed out, 1 breathed in. */
   breath: number;
 };
-export const SITTING: Pose = { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, lookX: 0, lookY: 0, lids: 0, pupil: 0.34, ears: [0, 0], back: 0, stretch: 0, paws: [1, 1], breath: 0 };
+export const SITTING: Pose = { yaw: 0, pitch: 0, roll: 0, x: 0, y: 0, lookX: 0, lookY: 0, lids: 0, pupil: 0.72, ears: [0, 0], back: 0, stretch: 0, paws: [1, 1], breath: 0 };
 
 /** The cat is measured in its own small steps, about 3 mm each on the real one. This is half its head, in reaches. */
 const WIDE = 0.24;
@@ -90,6 +91,7 @@ const NECK: V3 = [0, -6, -6]; // the head turns about this
 const MIDDLE: V3 = [0, 0.3, 3.5]; // and this is in the middle of every picture
 const ARM: V3 = [MIDDLE[0] - NECK[0], MIDDLE[1] - NECK[1], MIDDLE[2] - NECK[2]];
 const EYE: V3 = [6.55, -0.35, 10];
+const EYEBALL: V3 = [6.7, -0.34, 10.6]; // a bit nearer than the lids, so they wrap round it
 export const BALL = 3.45;
 /** Where the neck is on the page when it's sitting, up from the front of the pot's mouth. */
 const NECK_UP = 18.6;
@@ -144,7 +146,7 @@ export function headAt(pose: Pose) {
   const [j, v] = between(PITCHES, pose.pitch / RAD);
   // It goes from one picture to the next quickly, and never where the head comes to rest, so you don't see both.
   const lean = (t: number, middle = 0.5) => {
-    const k = Math.min(1, Math.max(0, (t - middle) / 0.24 + 0.5));
+    const k = Math.min(1, Math.max(0, (t - middle) / 0.1 + 0.5));
     return k * k * (3 - 2 * k);
   };
   const [p, q] = [lean(u, [0.68, 0.5, 0.5, 0.32][i]), lean(v)];
@@ -183,7 +185,7 @@ export function headAt(pose: Pose) {
   for (const one of views) one.much /= sum;
   // The eyes turn on their own, so the page draws them. Each has a middle, and a way to undo its turning.
   const eyes = [-1, 1].map((side) => ({
-    at: put([EYE[0] * side - MIDDLE[0], EYE[1] - MIDDLE[1], EYE[2] - MIDDLE[2]]).slice(0, 2) as [number, number],
+    at: put([EYEBALL[0] * side - MIDDLE[0], EYEBALL[1] - MIDDLE[1], EYEBALL[2] - MIDDLE[2]]).slice(0, 2) as [number, number],
     undo: back(times(now, times(ry(side * 13 * RAD + pose.lookX * 0.3), rx(-pose.lookY * 0.24)))),
   }));
   return { views, eyes };

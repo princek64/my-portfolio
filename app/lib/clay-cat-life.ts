@@ -50,7 +50,7 @@ export function catLife(random = Math.random) {
   const between = (a: number, b: number) => a + random() * (b - a);
   const s = {
     yaw: spring(), pitch: spring(), roll: spring(), x: spring(), y: spring(HEIGHT.in), stretch: spring(),
-    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.34), earL: spring(), earR: spring(), back: spring(),
+    lookX: spring(), lookY: spring(), lids: spring(), pupil: spring(0.72), earL: spring(), earR: spring(), back: spring(),
   };
   const paws = [{ at: 0, wait: 0 }, { at: 0, wait: 0 }];
   const pose: Pose = { ...SITTING, ears: [0, 0], paws: [0, 0], y: HEIGHT.in };
@@ -165,7 +165,7 @@ export function catLife(random = Math.random) {
     const fond = Math.max(0.45 * spell(soft.t, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 0.7, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 1.4, 0.7, 1.1, 0.6), spell(soft.t - 2.2, 0.42, 0.5, 0.65));
     const lids = Math.max(fond, petted || shaking > 0.2 ? 1 : 0, smooth(sleepy * 1.25), spell(blink.t, blink.come, blink.stay, blink.go));
     pull(s.lids, lids, petted || sleepy > 0 ? 16 : 70, 1, dt);
-    pull(s.pupil, clamp((sees.dark ? 0.66 : 0.34) + (sees.lively ? 0.2 : 0) + (up ? 0 : 0.2), 0, 1), 7, 1, dt);
+    pull(s.pupil, clamp((sees.dark ? 0.86 : 0.72) + (sees.lively ? 0.14 : 0) + (up ? 0 : 0.1), 0, 1), 7, 1, dt);
     if ((ear -= dt) < 0) flick();
     // Ears are light, so they bend back when the head goes up and flap when it shakes.
     const wide = (petted ? 0.5 : 0.35 * sleepy) + Math.abs(wag) * 0.3;
