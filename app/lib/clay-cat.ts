@@ -88,7 +88,7 @@ const rz = (a: number): M3 => [[Math.cos(a), -Math.sin(a), 0], [Math.sin(a), Mat
 const RAD = Math.PI / 180;
 
 /** The sides it was photographed from, in degrees: turned right, and up. */
-export const YAWS = [-44, -22, 0, 22, 44];
+export const YAWS = [-30, -15, 0, 15, 30];
 export const PITCHES = [-18, 3, 24];
 /** How wide and tall each picture is, in its own steps, and how many pixels a step is. */
 export const CELL = { w: 56, h: 46, px: 6 };
@@ -143,7 +143,7 @@ function between(row: number[], v: number) {
   return [i, Math.min(1, Math.max(0, (v - row[i]) / (row[i + 1] - row[i])))];
 }
 /** How far on from one picture the next one takes over, and over how much of the way you see a bit of both. */
-const SEAMS = { yaw: [0.68, 0.5, 0.5, 0.32], pitch: [0.5, 0.5] };
+const SEAMS = { yaw: [0.5, 0.5, 0.5, 0.5], pitch: [0.5, 0.5] };
 const MIXED = 0.1;
 /** The nearest angle where you only see one picture. The head passes the ones in between, and never stops there. */
 export function clear(way: "yaw" | "pitch", angle: number) {

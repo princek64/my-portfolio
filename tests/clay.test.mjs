@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
-import { SITTING, armAt, bodyAt, headAt, mouthOf, onCat, roomFor } from "../app/lib/clay-cat.ts";
+import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, RIM, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
+import { SITTING, YAWS, armAt, bodyAt, headAt, mouthOf, onCat, roomFor } from "../app/lib/clay-cat.ts";
 import { catLife } from "../app/lib/clay-cat-life.ts";
 import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
 import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
@@ -292,6 +292,29 @@ test("it leans on the rim of any pot, elbows and all", () => {
       const [a, b] = [armAt(pose, 1, mouth, room)(18, 15.4), bodyAt(pose, mouth, room)(18, 15.4)];
       assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01, name);
     }
+  }
+});
+
+test("you can't squeeze the pot so tight that the cat doesn't fit through", () => {
+  for (const { name, pot: ready } of FORMS) {
+    for (const row of [TOP, TOP - 4, TOP - 12]) {
+      const p = copy(ready);
+      for (let i = 0; i < 200; i++) pull(p, row, 0, 0.3);
+      assert.ok(p.r[TOP] >= RIM - 1e-9, `${name}, squeezed at row ${row}: the rim is ${p.r[TOP]}`);
+      const { room, mouth } = inPot(p);
+      assert.ok(mouth.hole / room.unit > 20.5, `${name}: its head is wider than the hole`);
+    }
+  }
+});
+
+test("it never turns so far that part of its face is missing", () => {
+  for (const seed of [2, 5]) {
+    const life = catLife(dice(seed));
+    life.sit();
+    const far = (YAWS.at(-1) * Math.PI) / 180 + 0.06;
+    for (const yaw of [1.5, -1.5, 0.7, -0.7, 1.5]) spend(life, 1500, { yaw, lively: true }, () => assert.ok(Math.abs(life.pose.yaw) < far, `turned ${life.pose.yaw}`));
+    life.shakeOff();
+    spend(life, 1500, { yaw: 1.5 }, () => assert.ok(Math.abs(life.pose.yaw) < far, `shook to ${life.pose.yaw}`));
   }
 });
 

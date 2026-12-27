@@ -23,8 +23,8 @@ const spell = (t: number, come: number, stay: number, go: number) => (t < 0 ? 0 
 const STEP = 1 / 240;
 /** How high its head is: out of sight, only the eyes over the rim, up on its arms, and asleep with its chin on them. */
 const HEIGHT = { in: -66, peek: -20, up: 0, nap: -9.5 };
-/** How far it can turn its head, and how far its eyes go on their own. Radians. */
-const NECK = { side: 0.6, down: -0.2, up: 0.32 };
+/** How far it can turn its head, and how far its eyes go on their own. Radians. Any further round and the far cheek is gone. */
+const NECK = { side: 0.5, down: -0.2, up: 0.32 };
 const EYES = 0.4;
 
 export type Sees = {
@@ -153,7 +153,7 @@ export function catLife(random = Math.random) {
     const wag = Math.sin(shake * 2 * Math.PI * 7.5) * shaking;
     const steady = alert * (1 - shaking * 0.7); // it shakes its head looking more or less ahead
     const quick = petted ? 7 : 16 - 11 * sleepy;
-    pull(s.yaw, clear("yaw", aim.yaw * steady + wag * 0.75), quick + shaking * 43, 0.85, dt);
+    pull(s.yaw, clear("yaw", clamp(aim.yaw * steady + wag * 0.5, -NECK.side, NECK.side)), quick + shaking * 43, 0.85, dt);
     pull(s.pitch, clear("pitch", (aim.pitch * (up ? 1 : 0.5) + (petted ? 0.16 : 0)) * steady + shaking * 0.1 - 0.16 * sleepy), quick, 0.85, dt);
     pull(s.roll, (petted ? clamp(sees.yaw * 0.7, -0.24, 0.24) : tilt.to - aim.yaw * 0.12) * steady + 0.15 * smooth(sleepy) + wag * 0.16, quick * 0.8 + shaking * 40, 0.62, dt);
     pull(s.x, (petted ? clamp(sees.yaw * 9, -4, 4) : aim.yaw * 4) * alert * (up ? 1 : 0.3), quick * 0.8, 0.75, dt);

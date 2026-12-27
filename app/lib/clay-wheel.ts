@@ -1,6 +1,6 @@
 // Turns the wheel, listens to your hands, and gives the page the pot's tokens.
 // No React in here. app/components/clay-hero.tsx puts the words and buttons around it.
-import { FORMS, GLAZES, MAX_H, MIN_H, MIN_R, TOP, bellyOf, clamp, copy, mix, press, pull, settle, swell, swellAt, tokensOf } from "./clay.ts";
+import { FORMS, GLAZES, MAX_H, MIN_H, RIM, TOP, bellyOf, clamp, copy, mix, press, pull, settle, swell, swellAt, tokensOf } from "./clay.ts";
 import type { Glaze, Pot, Tokens } from "./clay.ts";
 import { mouthOf, onCat, roomFor } from "./clay-cat.ts";
 import { startCat } from "./clay-cat-gl.ts";
@@ -253,7 +253,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       swell(pot, grip.belly, now + (want - now) * firm);
     }
     if (grip.kind === "gap") pull(pot, TOP, grip.r, firm, 8);
-    settle(pot);
+    settle(pot, RIM);
     shaped();
   }
 
@@ -527,9 +527,9 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     const row = kind === "gap" ? TOP : Math.round(belly);
     const to = (from: number, step: number, min: number, max: number) => (way ? from + way * step : min + (max - min) * (end ?? 0));
     if (kind === "type") pot.h = clamp(to(pot.h, 0.036, MIN_H, MAX_H), MIN_H, MAX_H);
-    else if (kind === "gap") press(pot, row, to(pot.r[row], 0.05, MIN_R, 0.75), 1, 8);
+    else if (kind === "gap") press(pot, row, to(pot.r[row], 0.05, RIM, 0.75), 1, 8);
     else swell(pot, bellyOf(pot, row), clamp(to(swellAt(pot, row), 0.045, 0, FULL), 0, FULL));
-    for (let i = 0; i < 8; i++) settle(pot);
+    for (let i = 0; i < 8; i++) settle(pot, RIM);
     shaped();
     draw();
     touch();

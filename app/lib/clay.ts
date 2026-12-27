@@ -90,13 +90,15 @@ const BEND = 1.25;
 export const FOOT = [0.26, 0.62] as const;
 /** The thinnest a stem can be, as a share of what it holds up. */
 const STEM = 0.3;
+/** The smallest rim you can leave on a finished pot. Any tighter and the cat's head doesn't fit through. */
+export const RIM = 0.31;
 
 /**
  * What wet clay won't do: stick out like a shelf, balance on a thin stem or lie flat on the wheel. Past that,
  * the pull is shared with the clay next to it, so a hard one brings more along. The ready-made pots
  * are all inside these limits, so it leaves them alone.
  */
-export function settle(pot: Pot) {
+export function settle(pot: Pot, rim = 0) {
   const { r } = pot;
   const step = (pot.h * TALL) / TOP;
   // It all has to stand on the foot, and there's only so far you can get from there.
@@ -123,6 +125,9 @@ export function settle(pot: Pot) {
     load = Math.max(load, r[i]);
     r[i] = Math.max(r[i], load * STEM);
   }
+  // The neck can be thinner than the rim, as long as it opens out in time.
+  const open = () => r.forEach((v, i) => (r[i] = Math.max(v, rim - OUT * step * (TOP - i))));
+  open();
   // Fingers don't leave sharp corners.
   for (let pass = 0; pass < 6; pass++) {
     for (let i = 1; i < TOP; i++) {
@@ -131,6 +136,7 @@ export function settle(pot: Pot) {
       if (Math.abs(bend) > most) r[i] += (bend - Math.sign(bend) * most) * 0.6;
     }
   }
+  open();
 }
 
 /** One frame of a hand on the clay. When the clay under it can't come any closer, all of it holds still. */
@@ -140,10 +146,10 @@ export function pull(pot: Pot, row: number, target: number, force: number, sprea
   const off = () => Math.abs(clamp(target, MIN_R, MAX_R) - pot.r[at]);
   const was = off();
   press(pot, row, target, force, spread);
-  settle(pot);
+  settle(pot, RIM);
   if (was - off() > 0.0004) return;
   pot.r = before;
-  settle(pot);
+  settle(pot, RIM);
 }
 
 /** Set a pot part of the way from one to another. */
@@ -170,7 +176,7 @@ export type Tokens = {
 };
 
 /** The smallest and largest each one can be. */
-export const LIMITS = { corner: [0, 36], type: [44, 72], gap: [48, 128] } as const;
+export const LIMITS = { corner: [0, 36], type: [44, 72], gap: [56, 128] } as const;
 
 const STEPS = 12;
 
@@ -200,7 +206,7 @@ export function tokensOf(pot: Pot): Tokens {
   return {
     corner: Math.round(clamp(full * 71, 0, LIMITS.corner[1])),
     type: Math.round(LIMITS.type[0] + clamp((pot.h - MIN_H) / (MAX_H - MIN_H), 0, 1) * (LIMITS.type[1] - LIMITS.type[0])),
-    gap: Math.round(clamp(LIMITS.gap[0] + (pot.r[TOP] - MIN_R) * 133, ...LIMITS.gap)),
+    gap: Math.round(clamp(80 + (pot.r[TOP] - 0.38) * (pot.r[TOP] < 0.38 ? 343 : 133), ...LIMITS.gap)),
     curve,
     ease: `linear(${curve.join(", ")})`,
     feel: feelOf(curve),
