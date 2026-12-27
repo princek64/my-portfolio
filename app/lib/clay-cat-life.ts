@@ -3,7 +3,7 @@
 // head and get there first, and a slow blink narrows before it shuts.
 // clay-cat.ts works out where that puts everything.
 import { clamp } from "./clay.ts";
-import { SITTING } from "./clay-cat.ts";
+import { SITTING, clear } from "./clay-cat.ts";
 import type { Pose } from "./clay-cat.ts";
 
 type Spring = { at: number; speed: number };
@@ -153,8 +153,8 @@ export function catLife(random = Math.random) {
     const wag = Math.sin(shake * 2 * Math.PI * 7.5) * shaking;
     const steady = alert * (1 - shaking * 0.7); // it shakes its head looking more or less ahead
     const quick = petted ? 7 : 16 - 11 * sleepy;
-    pull(s.yaw, aim.yaw * steady + wag * 0.75, quick + shaking * 43, 0.85, dt);
-    pull(s.pitch, (aim.pitch * (up ? 1 : 0.5) + (petted ? 0.16 : 0)) * steady + shaking * 0.1 - 0.16 * sleepy, quick, 0.85, dt);
+    pull(s.yaw, clear("yaw", aim.yaw * steady + wag * 0.75), quick + shaking * 43, 0.85, dt);
+    pull(s.pitch, clear("pitch", (aim.pitch * (up ? 1 : 0.5) + (petted ? 0.16 : 0)) * steady + shaking * 0.1 - 0.16 * sleepy), quick, 0.85, dt);
     pull(s.roll, (petted ? clamp(sees.yaw * 0.7, -0.24, 0.24) : tilt.to - aim.yaw * 0.12) * steady + 0.15 * smooth(sleepy) + wag * 0.16, quick * 0.8 + shaking * 40, 0.62, dt);
     pull(s.x, (petted ? clamp(sees.yaw * 9, -4, 4) : aim.yaw * 4) * alert * (up ? 1 : 0.3), quick * 0.8, 0.75, dt);
     pull(s.lookX, clamp((saw.yaw - s.yaw.at) / EYES, -1, 1) * alert, 62, 0.95, dt);

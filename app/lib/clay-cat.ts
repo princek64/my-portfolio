@@ -145,26 +145,37 @@ function between(row: number[], v: number) {
   while (i < row.length - 2 && v > row[i + 1]) i++;
   return [i, Math.min(1, Math.max(0, (v - row[i]) / (row[i + 1] - row[i])))];
 }
+/** How far on from one picture the next one takes over, and over how much of the way you see a bit of both. */
+const SEAMS = { yaw: [0.68, 0.5, 0.5, 0.32], pitch: [0.5, 0.5] };
+const MIXED = 0.1;
+/** The nearest angle where you only see one picture. The head passes the ones in between, and never stops there. */
+export function clear(way: "yaw" | "pitch", angle: number) {
+  const row = way === "yaw" ? YAWS : PITCHES;
+  const [i, t] = between(row, angle / RAD);
+  const off = t - SEAMS[way][i];
+  const by = MIXED / 2 + 0.01;
+  return Math.abs(off) < by ? (row[i] + (row[i + 1] - row[i]) * (SEAMS[way][i] + (off < 0 ? -by : by))) * RAD : angle;
+}
 const EAR: V3 = [10.9, 5.8, 1.2]; // the root of an ear
 /** Which way the ear goes back: about the line across its root. */
 function earTurn(side: number, out: number, laid: number) {
   return times(rz(-side * out * 0.55), times(ry(side * (out * 0.9 + laid * 0.5)), rx(-laid * 0.9)));
 }
 
-/** Which pictures to use for a pose, nearest first, how much of each, and where all their points go, in the cat's steps from the mouth. */
+/** Which pictures to use for a pose, how much of each, and where all their points go, in the cat's steps from the mouth. */
 export function headAt(pose: Pose) {
   const all = onHead();
   const [i, u] = between(YAWS, pose.yaw / RAD);
   const [j, v] = between(PITCHES, pose.pitch / RAD);
-  // It goes from one picture to the next quickly, and never where the head comes to rest, so you don't see both.
-  const lean = (t: number, middle = 0.5) => {
-    const k = Math.min(1, Math.max(0, (t - middle) / 0.1 + 0.5));
+  // It goes from one picture to the next quickly, so you don't see both.
+  const lean = (t: number, seam: number) => {
+    const k = Math.min(1, Math.max(0, (t - seam) / MIXED + 0.5));
     return k * k * (3 - 2 * k);
   };
-  const [p, q] = [lean(u, [0.68, 0.5, 0.5, 0.32][i]), lean(v)];
-  // The top of the head comes up from behind as it looks down. The picture it's on is there early, under the
-  // others, so what comes into view is solid fur from the start.
-  const near = (t: number) => Math.min(1, t * 8);
+  const [p, q] = [lean(u, SEAMS.yaw[i]), lean(v, SEAMS.pitch[j])];
+  // The top of the head comes up from behind as it looks down. Only the lower picture has it, so that one goes
+  // under the other early on, and what comes into view is solid fur from the start.
+  const early = Math.min(1, (1 - v) * 8);
   const now = times(rz(-pose.roll), facing(pose.yaw, pose.pitch));
   const [ox, oy] = [pose.x, NECK_UP + pose.y];
   const [wide, tall] = [1 - pose.stretch * 0.6, 1 + pose.stretch];
@@ -175,9 +186,8 @@ export function headAt(pose: Pose) {
   const ears = [earTurn(-1, pose.ears[0], pose.back), earTurn(1, pose.ears[1], pose.back)];
   const still = Math.abs(pose.ears[0]) + Math.abs(pose.ears[1]) + Math.abs(pose.back) < 0.002;
   const views = [[0, 0], [1, 0], [0, 1], [1, 1]]
-    .map(([a, b]) => ({ a: a + i, b: b + j, much: (a ? p : 1 - p) * (b ? q : 1 - q), under: (a ? p : 1 - p) * near(b ? v : 1 - v), far: Math.abs(a - u) + Math.abs(b - v) }))
+    .map(([a, b]) => ({ a: a + i, b: b + j, much: (a ? p : 1 - p) * (b ? q : 1 - q), under: b ? 0 : (a ? p : 1 - p) * early }))
     .filter(({ much, under }) => much > 0 || under > 0.004)
-    .sort((one, two) => one.far - two.far)
     .map(({ a, b, much, under }) => {
       const from = (b * YAWS.length + a) * PER * 4;
       const to = new Float32Array(PER * 2);

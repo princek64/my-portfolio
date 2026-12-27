@@ -189,6 +189,20 @@ test("the cat nods off, wakes up, and shuts its eyes when it's stroked", () => {
   assert.ok(!life.asleep() && life.pose.lids > 0.95);
 });
 
+test("its head never stops halfway between two pictures, where you'd see both", () => {
+  const life = catLife(() => 0.5);
+  life.sit();
+  for (let yaw = -0.8; yaw <= 0.8; yaw += 0.05) {
+    for (const pitch of [-0.3, -0.16, -0.14, 0, 0.26, 0.3]) {
+      for (const petted of [false, true]) {
+        spend(life, 1400, { yaw, pitch, petted, lively: true }); // long enough to settle, even when it's slow and happy
+        const { views } = headAt(life.pose);
+        assert.equal(Math.max(...views.map(({ much }) => much)), 1, `looking ${yaw}, ${pitch}${petted ? ", stroked" : ""}`);
+      }
+    }
+  }
+});
+
 test("whatever happens to it, the cat moves smoothly", () => {
   const random = dice(11);
   const life = catLife(random);
@@ -230,10 +244,10 @@ test("the pictures of the head line up, whichever way it's facing", () => {
       assert.ok(eyes[0].at[0] < eyes[1].at[0], "its eyes are the right way round");
     }
   }
-  // Between looking level and looking down, both pictures are there in full, so the top of its head is never see-through.
+  // On its way to looking down, the picture with the top of its head on it is there in full, so that's never see-through.
   for (let pitch = -15; pitch <= 0; pitch += 0.5) {
     const { views } = headAt({ ...SITTING, yaw: 0.27, pitch: (pitch * Math.PI) / 180 });
-    for (const row of [0, 1]) assert.ok(Math.abs(views.filter(({ view }) => view[1] === row).reduce((n, { under }) => n + under, 0) - 1) < 1e-6, `looking down ${pitch}`);
+    assert.ok(Math.abs(views.filter(({ view }) => view[1] === 0).reduce((n, { under }) => n + under, 0) - 1) < 1e-6, `looking down ${pitch}`);
   }
   // Turning right moves the face right, and looking up moves it up.
   const at = (change) => headAt({ ...SITTING, ...change }).eyes[1].at;
