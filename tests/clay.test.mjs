@@ -230,6 +230,11 @@ test("the pictures of the head line up, whichever way it's facing", () => {
       assert.ok(eyes[0].at[0] < eyes[1].at[0], "its eyes are the right way round");
     }
   }
+  // Between looking level and looking down, both pictures are there in full, so the top of its head is never see-through.
+  for (let pitch = -15; pitch <= 0; pitch += 0.5) {
+    const { views } = headAt({ ...SITTING, yaw: 0.27, pitch: (pitch * Math.PI) / 180 });
+    for (const row of [0, 1]) assert.ok(Math.abs(views.filter(({ view }) => view[1] === row).reduce((n, { under }) => n + under, 0) - 1) < 1e-6, `looking down ${pitch}`);
+  }
   // Turning right moves the face right, and looking up moves it up.
   const at = (change) => headAt({ ...SITTING, ...change }).eyes[1].at;
   assert.ok(at({ yaw: 0.4 })[0] > at({})[0] && at({ pitch: 0.3 })[1] > at({})[1]);

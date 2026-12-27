@@ -151,7 +151,7 @@ function earTurn(side: number, out: number, laid: number) {
   return times(rz(-side * out * 0.55), times(ry(side * (out * 0.9 + laid * 0.5)), rx(-laid * 0.9)));
 }
 
-/** Which pictures to use for a pose, how much of each, and where all their points go, in the cat's steps from the mouth. */
+/** Which pictures to use for a pose, nearest first, how much of each, and where all their points go, in the cat's steps from the mouth. */
 export function headAt(pose: Pose) {
   const all = onHead();
   const [i, u] = between(YAWS, pose.yaw / RAD);
@@ -162,6 +162,9 @@ export function headAt(pose: Pose) {
     return k * k * (3 - 2 * k);
   };
   const [p, q] = [lean(u, [0.68, 0.5, 0.5, 0.32][i]), lean(v)];
+  // The top of the head comes up from behind as it looks down. The picture it's on is there early, under the
+  // others, so what comes into view is solid fur from the start.
+  const near = (t: number) => Math.min(1, t * 8);
   const now = times(rz(-pose.roll), facing(pose.yaw, pose.pitch));
   const [ox, oy] = [pose.x, NECK_UP + pose.y];
   const [wide, tall] = [1 - pose.stretch * 0.6, 1 + pose.stretch];
@@ -171,9 +174,11 @@ export function headAt(pose: Pose) {
   };
   const ears = [earTurn(-1, pose.ears[0], pose.back), earTurn(1, pose.ears[1], pose.back)];
   const still = Math.abs(pose.ears[0]) + Math.abs(pose.ears[1]) + Math.abs(pose.back) < 0.002;
-  const views = [[i, j, (1 - p) * (1 - q)], [i + 1, j, p * (1 - q)], [i, j + 1, (1 - p) * q], [i + 1, j + 1, p * q]]
-    .filter(([, , much]) => much > 0.004)
-    .map(([a, b, much]) => {
+  const views = [[0, 0], [1, 0], [0, 1], [1, 1]]
+    .map(([a, b]) => ({ a: a + i, b: b + j, much: (a ? p : 1 - p) * (b ? q : 1 - q), under: (a ? p : 1 - p) * near(b ? v : 1 - v), far: Math.abs(a - u) + Math.abs(b - v) }))
+    .filter(({ much, under }) => much > 0 || under > 0.004)
+    .sort((one, two) => one.far - two.far)
+    .map(({ a, b, much, under }) => {
       const from = (b * YAWS.length + a) * PER * 4;
       const to = new Float32Array(PER * 2);
       for (let g = 0; g < PER; g++) {
@@ -191,10 +196,8 @@ export function headAt(pose: Pose) {
         to[g * 2] = x;
         to[g * 2 + 1] = y;
       }
-      return { view: [a, b] as [number, number], much, to };
+      return { view: [a, b] as [number, number], much, under, to };
     });
-  const sum = views.reduce((n, { much }) => n + much, 0);
-  for (const one of views) one.much /= sum;
   // The eyes turn on their own, so the page draws them. Each has a middle, and a way to undo its turning.
   const eyes = [-1, 1].map((side) => ({
     at: put([EYEBALL[0] * side - MIDDLE[0], EYEBALL[1] - MIDDLE[1], EYEBALL[2] - MIDDLE[2]]).slice(0, 2) as [number, number],

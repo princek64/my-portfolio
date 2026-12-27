@@ -28,7 +28,7 @@ uniform sampler2D sheet, eyes, head;
 uniform int kind; uniform float much, fade, pupil; uniform vec2 sheetSize;
 uniform vec4 strip, lower, upper; uniform float lids;   // where the eyes are in this picture, and the two sets of lids to mix
 uniform vec2 eyeAt[2]; uniform mat3 eyeUndo[2];
-uniform vec4 mouth; uniform bool clip; uniform vec3 sides; // middle, height, hole, one clay pixel, and how wide the pot is
+uniform vec4 mouth; uniform bool clip, behind; uniform vec3 sides; // middle, height, hole, one clay pixel, and how wide the pot is
 
 /** One eye: pale green, darker round the outside, with threads running out from the pupil. */
 vec3 eye(vec2 q, mat3 undo) {
@@ -60,7 +60,8 @@ void main() {
       float light = clamp(dot(c.rgb, vec3(.3, .6, .1)) / .74, 0., 1.35);
       c.rgb = mix(c.rgb, eye(q, eyeUndo[i]) * mix(.35, 1., light) + shine(q) * smoothstep(.35, .9, open), clamp(open * 1.15, 0., 1.) * c.a);
     }
-    ink = c * much; return;
+    // Behind the others goes only the top of the head: the whiskers would show twice.
+    ink = c * much * (behind ? 1. - smoothstep(-10., 15., s.y) : 1.); return;
   }
   if (clip) {
     // The same clay pixels the pot is made of, so the edge of the rim fits.
@@ -125,7 +126,7 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
     });
     const canvasOf = texture(2);
     const frame = g.createFramebuffer();
-    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip", "sides"];
+    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip", "behind", "sides"];
     const u = Object.fromEntries(names.map((n) => [n, g.getUniformLocation(program, n)]));
     [u.sheet, u.eyes, u.head].forEach((where, i) => g.uniform1i(where, i));
     g.uniform2f(u.sheetSize, SHEET.w, SHEET.h);
@@ -206,12 +207,11 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
       g.enable(g.BLEND);
       g.clearColor(0, 0, 0, 0);
 
-      // The head, on its own first: two to four pictures, added up.
+      // The head, on its own first: the pictures it's between, mixed, and then the top of the head from each one behind that.
       g.bindFramebuffer(g.FRAMEBUFFER, frame);
       g.activeTexture(g.TEXTURE2);
       g.bindTexture(g.TEXTURE_2D, null);
       g.clear(g.COLOR_BUFFER_BIT);
-      g.blendFunc(g.ONE, g.ONE);
       const { views, eyes: balls } = headAt(pose);
       g.uniform1i(u.kind, 0);
       g.uniform1i(u.clip, 0);
@@ -227,18 +227,26 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
         return [(k % 10) * sw, SHEET.strips + Math.floor(k / 10) * sh, set, 0] as const;
       };
       const uv = new Float32Array(from.length);
-      for (const { view: [i, j], much, to } of views) {
-        const [cx, cy] = [i * CELL.w * CELL.px, j * CELL.h * CELL.px];
-        for (let k = 0; k < uv.length; k += 2) [uv[k], uv[k + 1]] = [cx + from[k], cy + from[k + 1]];
-        const [sx, sy] = stripAt(i, j);
-        const n = j * YAWS.length + i;
-        g.uniform4f(u.strip, cx + sx, cy + sy, sw, sh);
-        g.uniform4f(u.lower, ...(low ? lidAt(low, n) : ([0, 0, 0, 0] as const)));
-        g.uniform4f(u.upper, ...lidAt(low + 1, n));
-        g.uniform1f(u.much, much);
-        feed(to, uv);
-        g.drawElements(g.TRIANGLES, faces, g.UNSIGNED_SHORT, 0);
-      }
+      const head = (behind: boolean) => {
+        g.uniform1i(u.behind, behind ? 1 : 0);
+        g.blendFunc(behind ? g.ONE_MINUS_DST_ALPHA : g.ONE, g.ONE);
+        for (const { view: [i, j], much, under, to } of views) {
+          const strong = behind ? (much > 0.996 ? 0 : under) : much;
+          if (!strong) continue;
+          const [cx, cy] = [i * CELL.w * CELL.px, j * CELL.h * CELL.px];
+          for (let k = 0; k < uv.length; k += 2) [uv[k], uv[k + 1]] = [cx + from[k], cy + from[k + 1]];
+          const [sx, sy] = stripAt(i, j);
+          const n = j * YAWS.length + i;
+          g.uniform4f(u.strip, cx + sx, cy + sy, sw, sh);
+          g.uniform4f(u.lower, ...(low ? lidAt(low, n) : ([0, 0, 0, 0] as const)));
+          g.uniform4f(u.upper, ...lidAt(low + 1, n));
+          g.uniform1f(u.much, strong);
+          feed(to, uv);
+          g.drawElements(g.TRIANGLES, faces, g.UNSIGNED_SHORT, 0);
+        }
+      };
+      head(false);
+      head(true);
 
       // Then the whole cat, back to front.
       g.bindFramebuffer(g.FRAMEBUFFER, null);
