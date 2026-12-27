@@ -1,6 +1,6 @@
 // What the cat does, and how it moves. Every part is a weight on a spring, and the timings are a real cat's:
 // a head turn takes about a quarter of a second however far it goes, the eyes set off some 40 ms after the
-// head and get there first, and a slow blink narrows before it shuts.
+// head and get there first, and a slow blink takes two seconds.
 // clay-cat.ts works out where that puts everything.
 import { clamp } from "./clay.ts";
 import { SITTING, clear } from "./clay-cat.ts";
@@ -63,7 +63,7 @@ export function catLife(random = Math.random) {
   const aim = { yaw: 0, pitch: 0 }; // where the head has decided to point
   let patience = 0;
   let glance = { x: 0, y: 0, next: 1.2 }; // small looks of its own
-  let blink = { t: 9, come: 0.065, stay: 0.03, go: 0.13, next: 2.5 };
+  let blink = { t: 9, come: 0.09, stay: 0.04, go: 0.2, next: 3.5 };
   let tilt = { to: 0, left: 0 };
   let soft = { t: 99, next: 9 }; // a slow blink, for people it likes
   const first = random() < 0.5 ? 0 : 1; // the paw it leads with
@@ -76,7 +76,7 @@ export function catLife(random = Math.random) {
   let rim: number | null = null;
   let drawn = "";
 
-  const shut = () => (blink = { t: 0, come: 0.065, stay: 0.03, go: 0.13, next: random() < 0.15 ? 0.3 : between(2, 6) });
+  const shut = () => (blink = { t: 0, come: 0.09, stay: 0.04, go: 0.2, next: between(4, 9) });
   const flick = (which = random() > 0.5 ? s.earL : s.earR) => {
     which.speed += 15;
     ear = between(3, 9);
@@ -140,7 +140,7 @@ export function catLife(random = Math.random) {
     const off = Math.hypot(want.yaw - aim.yaw / 0.85, want.pitch - aim.pitch / 0.85);
     patience = off > 0.2 ? patience - dt : 0.09;
     if (patience < 0) {
-      if (up && off > 0.6 && random() < 0.4) shut();
+      if (up && off > 0.6 && blink.t > 2 && random() < 0.2) shut();
       aim.yaw = clamp(want.yaw * 0.85, -NECK.side, NECK.side);
       aim.pitch = clamp(want.pitch * 0.85, NECK.down, NECK.up);
       patience = 0.09;
@@ -165,11 +165,11 @@ export function catLife(random = Math.random) {
     if ((blink.next -= dt) < 0 && up && !asleep) shut(); // not while it's only eyes
     soft.t += dt;
     if (up && !sees.lively && !petted && sleepy === 0 && (soft.next -= dt) < 0) soft = { t: 0, next: between(11, 22) };
-    if (sees.lively) soft.t = Math.max(soft.t, 3.4);
-    // Two half blinks, then they narrow, shut and stay shut for a bit.
-    const fond = Math.max(0.45 * spell(soft.t, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 0.7, 0.2, 0.06, 0.26), 0.5 * spell(soft.t - 1.4, 0.7, 1.1, 0.6), spell(soft.t - 2.2, 0.42, 0.5, 0.65));
-    const lids = Math.max(fond, petted || shaking > 0.2 ? 1 : 0, smooth(sleepy * 1.25), spell(blink.t, blink.come, blink.stay, blink.go));
-    pull(s.lids, lids, petted || sleepy > 0 ? 16 : 70, 1, dt);
+    if (sees.lively) soft.t = Math.max(soft.t, 1.35);
+    // They shut slowly, rest, and open slower still. Never stop halfway: a cat with half an eye open looks cross.
+    const fond = spell(soft.t, 0.55, 0.8, 0.9);
+    const lids = Math.max(fond, petted || shaking > 0.2 ? 1 : 0, smooth((sleepy - 0.3) * 2.2), spell(blink.t, blink.come, blink.stay, blink.go));
+    pull(s.lids, lids, petted || sleepy > 0 ? 14 : 70, 1, dt);
     pull(s.pupil, clamp((sees.dark ? 0.86 : 0.72) + (sees.lively ? 0.14 : 0) + (up ? 0 : 0.1), 0, 1), 7, 1, dt);
     if ((ear -= dt) < 0) flick();
     // Ears are light, so they bend back when the head goes up and flap when it shakes.

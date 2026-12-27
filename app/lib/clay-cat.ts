@@ -1,6 +1,6 @@
-// My cat, who moves into the pot. It was sculpted in Blender from photos of the real one, with the real
-// coat laid over it: a chest with shoulders, two arms with elbows that lean on the rim, and a head that was
-// photographed from fifteen sides. The page bends those pictures into whatever the cat is doing. This file
+// My cat, who moves into the pot. The shape was made from photos of the real one, and the coat is the real
+// coat: a chest with shoulders, two arms with elbows that lean on the rim, and a head seen from fifteen
+// sides. The page bends those pictures into whatever the cat is doing and draws the eyes itself. This file
 // is the sums: where every bit of it goes, and what the pot hides. clay-cat-gl.ts puts it on the screen and
 // clay-cat-life.ts decides what it does.
 import { TOP, clamp } from "./clay.ts";
@@ -91,10 +91,7 @@ const RAD = Math.PI / 180;
 export const YAWS = [-44, -22, 0, 22, 44];
 export const PITCHES = [-18, 3, 24];
 /** How wide and tall each picture is, in its own steps, and how many pixels a step is. */
-export const CELL = { w: 56, h: 46, px: 5 };
-/** The strip with the eyes in it, again with the lids lower: 0 is open and 1 is shut. */
-export const STRIP = { w: 28, h: 13 };
-export const LIDS = [0, 0.38, 0.72, 1];
+export const CELL = { w: 56, h: 46, px: 6 };
 /** Points along and down each picture where we know how near the cat is. */
 export const GRID = { w: 21, h: 17 };
 
@@ -102,18 +99,18 @@ const CAMERA = rx(11.5 * RAD);
 const NECK: V3 = [0, -6, -6]; // the head turns about this
 const MIDDLE: V3 = [0, 0.3, 3.5]; // and this is in the middle of every picture
 const LEVER: V3 = [MIDDLE[0] - NECK[0], MIDDLE[1] - NECK[1], MIDDLE[2] - NECK[2]];
-const EYE: V3 = [6.2, -0.35, 10.1];
-const EYEBALL: V3 = [6.35, -0.34, 10.7]; // a bit nearer than the lids, so they wrap round it
+/** The right eye: the middle of its opening, which way it runs from the nose outwards, up it, and out of it. The left one is the mirror of it. */
+const EYE: V3 = [6.613, -1.248, 14.099];
+const EYE_RUNS: V3[] = [[0.871, 0.315, -0.544], [-0.614, 1.035, -0.067], [0.422, 0.306, 0.853]];
+/** The middle of the ball behind it. From there it looks straight at you. */
+const EYEBALL: V3 = [6.78, -0.68, 10.44];
 export const BALL = 3.3;
 /** Where the neck is on the page when it's sitting, up from the front of the pot's mouth. */
 const NECK_UP = 30;
 const facing = (yaw: number, pitch: number) => times(CAMERA, times(ry(yaw), rx(-pitch)));
 
-/** Where the middle of the eyes is in a picture, in pixels from its corner. */
-export function stripAt(i: number, j: number) {
-  const [x, y] = turn(facing(YAWS[i] * RAD, PITCHES[j] * RAD), [-MIDDLE[0], EYE[1] - MIDDLE[1], EYE[2] - MIDDLE[2]]);
-  return [Math.round((CELL.w / 2 + x - STRIP.w / 2) * CELL.px), Math.round((CELL.h / 2 - y - STRIP.h / 2) * CELL.px)];
-}
+/** How far down a picture the eyes are, in pixels. */
+export const eyesDown = (i: number, j: number) => (CELL.h / 2 - turn(facing(YAWS[i] * RAD, PITCHES[j] * RAD), [-MIDDLE[0], EYE[1] - MIDDLE[1], EYE[2] - MIDDLE[2]])[1]) * CELL.px;
 
 /** Every grid point of every picture, on the head itself, and how much of an ear it is: below 0 for the left one. */
 let points: Float32Array | null = null;
@@ -156,7 +153,7 @@ export function clear(way: "yaw" | "pitch", angle: number) {
   const by = MIXED / 2 + 0.01;
   return Math.abs(off) < by ? (row[i] + (row[i + 1] - row[i]) * (SEAMS[way][i] + (off < 0 ? -by : by))) * RAD : angle;
 }
-const EAR: V3 = [10.9, 5.8, 1.2]; // the root of an ear
+const EAR: V3 = [11.3, 6.5, 1]; // the root of an ear
 /** Which way the ear goes back: about the line across its root. */
 function earTurn(side: number, out: number, laid: number) {
   return times(rz(-side * out * 0.55), times(ry(side * (out * 0.9 + laid * 0.5)), rx(-laid * 0.9)));
@@ -208,11 +205,21 @@ export function headAt(pose: Pose) {
       }
       return { view: [a, b] as [number, number], much, under, to };
     });
-  // The eyes turn on their own, so the page draws them. Each has a middle, and a way to undo its turning.
-  const eyes = [-1, 1].map((side) => ({
-    at: put([EYEBALL[0] * side - MIDDLE[0], EYEBALL[1] - MIDDLE[1], EYEBALL[2] - MIDDLE[2]]).slice(0, 2) as [number, number],
-    undo: back(times(now, times(ry(side * 13 * RAD + pose.lookX * 0.3), rx(-pose.lookY * 0.24)))),
-  }));
+  // The page draws the eyes, lids and all. For each one: where its opening is, how to get from the page back onto
+  // it, which way it sticks out, where the ball is, and how to undo the ball's own turning.
+  const eyes = [-1, 1].map((side) => {
+    const flip = ([x, y, z]: V3): V3 => [x * side, y, z];
+    const at = put(flip([EYE[0], EYE[1] - MIDDLE[1], EYE[2] - MIDDLE[2]]));
+    const [along, up, out] = EYE_RUNS.map((way) => turn(now, flip(way))).map(([x, y]) => [x * wide, y * tall]);
+    const size = along[0] * up[1] - up[0] * along[1];
+    return {
+      at: at.slice(0, 2) as [number, number],
+      onto: [up[1] / size, -along[1] / size, -up[0] / size, along[0] / size],
+      out,
+      ball: put(flip([EYEBALL[0], EYEBALL[1] - MIDDLE[1], EYEBALL[2] - MIDDLE[2]])).slice(0, 2) as [number, number],
+      undo: back(times(now, times(ry(pose.lookX * 0.34), rx(-11.5 * RAD - pose.lookY * 0.26)))),
+    };
+  });
   return { views, eyes };
 }
 

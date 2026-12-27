@@ -1,18 +1,18 @@
 // Puts the cat on the screen. Its pictures are bent into place on the graphics card, on a canvas of its
-// own that sits over the pot. The eyes are drawn here, not photographed, so they can look anywhere.
-import { ARM, BALL, BODY, CELL, GRID, LIDS, NECKLINE, PITCHES, SHADE, STRIP, YAWS, armAt, bodyAt, headAt, stripAt } from "./clay-cat.ts";
+// own that sits over the pot. The eyes and their lids are drawn here, so they can look anywhere and shut in one go.
+import { ARM, BALL, BODY, CELL, GRID, NECKLINE, PITCHES, SHADE, YAWS, armAt, bodyAt, eyesDown, headAt } from "./clay-cat.ts";
 import type { Mouth, Move, Pose, Room } from "./clay-cat.ts";
 import { TILT } from "./clay-paint.ts";
 import sheet from "./clay-cat-sheet.webp";
 import eyes from "./clay-cat-eyes.webp";
 
 /**
- * The sheet: heads at the top, five across. Under them the eyes with lower lids, ten across. Then the chest,
- * the arms, one under the other, and next to each arm the shadow it leaves on the pot.
+ * The sheet: heads at the top, five across, with their eyes shut. Under them the chest, the arms, one under the
+ * other, and next to each arm the shadow it leaves on the pot. `eyes` says where an eye can show in each head.
  */
 const GAP = 12; // between one kind of picture and the next, so nothing leaks across when they're drawn small
-const SHEET = { w: CELL.w * CELL.px * YAWS.length, h: 0, strips: CELL.h * CELL.px * PITCHES.length + GAP, rest: 0 };
-SHEET.rest = SHEET.strips + 5 * STRIP.h * CELL.px + GAP;
+const SHEET = { w: CELL.w * CELL.px * YAWS.length, h: 0, heads: CELL.h * CELL.px * PITCHES.length, rest: 0 };
+SHEET.rest = SHEET.heads + GAP;
 SHEET.h = SHEET.rest + BODY.h * CELL.px;
 const ARMS = BODY.w * CELL.px;
 const SHADES = ARMS + ARM.w * CELL.px + 10;
@@ -25,43 +25,63 @@ const FRAG = `#version 300 es
 precision highp float;
 in vec2 uv; in vec2 p; out vec4 ink;
 uniform sampler2D sheet, eyes, head;
-uniform int kind; uniform float much, fade, pupil; uniform vec2 sheetSize;
-uniform vec4 strip, lower, upper; uniform float lids;   // where the eyes are in this picture, and the two sets of lids to mix
-uniform vec2 eyeAt[2]; uniform mat3 eyeUndo[2];
+uniform int kind; uniform float much, fade, pupil, lids, brow, fine; uniform vec2 sheetSize, headSize;
+uniform vec2 eyeAt[2], eyeOut[2], ballAt[2]; uniform vec4 eyeOnto[2]; uniform mat3 eyeUndo[2];
 uniform vec4 mouth; uniform bool clip, behind; uniform vec3 sides; // middle, height, hole, one clay pixel, and how wide the pot is
 
-/** One eye: pale green, darker round the outside, with threads running out from the pupil. */
-vec3 eye(vec2 q, mat3 undo) {
+/** The ball: grey green, paler near the middle, with threads running out from the pupil. */
+vec3 ball(vec2 q, mat3 undo) {
   vec3 n = vec3(q / ${BALL.toFixed(2)}, 0.); float d = dot(n.xy, n.xy); n.z = sqrt(max(0., 1. - d));
-  vec3 e = undo * n; float r = length(e.xy) * ${BALL.toFixed(2)}, a = atan(e.y, e.x);
-  vec3 col = mix(vec3(.63, .61, .39), vec3(.46, .45, .27), smoothstep(1.2, 2.6, r));
-  col *= .92 + .07 * sin(a * 23. + sin(a * 7.) * 3.) + .28 * smoothstep(-.6, 1., dot(normalize(e.xy + 1e-4), vec2(.35, -.9)));
-  col = mix(col, vec3(.08, .06, .04), smoothstep(2.5, 2.9, r));
-  vec2 hole = vec2(mix(.3, 1.72, pupil), mix(1.45, 1.76, pupil));
-  float in_ = length(e.xy * ${BALL.toFixed(2)} / hole);
-  col = mix(vec3(.045, .04, .038) + .05 * smoothstep(.2, -1., n.y), col, smoothstep(.88, 1.1, in_));
-  return e.z > 0. ? col : vec3(.09, .07, .05);
+  vec3 e = undo * n; vec2 f = e.xy * ${BALL.toFixed(2)}; float r = length(f), a = atan(e.y, e.x);
+  vec3 col = mix(vec3(.65, .65, .49), vec3(.49, .50, .385), smoothstep(.9, 2.3, r));
+  col *= .95 + .03 * sin(a * 23. + sin(a * 7.) * 3.) + .22 * smoothstep(-.6, 1., dot(f / max(r, .001), vec2(.45, -.85)));
+  col = mix(col, vec3(.06, .055, .05), smoothstep(2.3, 2.6, r));
+  vec2 hole = vec2(mix(.22, 1.74, pupil), mix(1.12, 1.78, pupil));
+  return e.z > 0. ? mix(vec3(.03, .028, .032), col, smoothstep(.84, 1.14, length(f / hole))) : vec3(.06, .055, .05);
 }
 /** The window, in the eye. */
-float shine(vec2 q) { vec2 s = abs(q - vec2(-.68, .74)); return (1. - smoothstep(.26, .5, s.x)) * (1. - smoothstep(.32, .6, s.y)) * .92 + .12 * (1. - smoothstep(.2, .9, length(q - vec2(.9, -1.)))); }
+float shine(vec2 q) {
+  q -= vec2(-.78, .86); q = vec2(q.x * .94 - q.y * .34, q.x * .34 + q.y * .94); vec2 s = max(abs(q) - vec2(.1, .27), 0.);
+  return .9 * (1. - smoothstep(.06, .3, length(s)));
+}
+
+/** From the page onto the eye: how far along it from the nose outwards, and how far up. It's round, so that takes a few goes. */
+vec2 onto(vec2 q, int i) {
+  vec2 s = vec2(0.);
+  for (int k = 0; k < 5; k++) { vec2 g = q - eyeOut[i] * (s.y * (.052 * s.x + .0535 * s.y) - .0046 * s.x * s.x); s = clamp(vec2(dot(eyeOnto[i].xz, g), dot(eyeOnto[i].yw, g)), -6., 6.); }
+  return s;
+}
+/** The edges of an open eye, above and below the line from corner to corner. Traced off a photo. */
+float over(float u) { float s = clamp((u - .64) / (u < .64 ? -4.16 : 2.88), 0., 1.); return 3.02 * (u < .64 ? pow(1. - pow(s, 1.29), .68) : pow(1. - pow(s, 2.73), .36)); }
+float under(float u) { float s = clamp((u - .72) / (u < .72 ? -4.35 : 2.76), 0., 1.); return -1.64 * (u < .72 ? pow(1. - pow(s, 1.47), 1.6) : pow(1. - pow(s, 2.39), .62)); }
+
+/** An eye on the fur: a black rim, the ball inside it, and lids that slide. The top one does the work. */
+vec3 eye(vec3 fur, int i, float seen) {
+  vec2 s = onto(p - eyeAt[i], i); float u = clamp(s.x, -3.52, 3.52), room = 1. - u * u / 12.4, soft = max(fine * .8, .07);
+  float line = -.6 * room - .13 * (u + 3.52);                   // where they meet: low, and curved like a smile
+  float top = over(u) + .06, low = under(u) - .06;
+  // The top one comes down level, with a soft arch. Leaning to the nose it's a frown, and leaning out it's sad.
+  // An eye sits at a tilt, so level on the page leans here. Only the last bit turns into the smile it shuts in.
+  float last = smoothstep(.62, 1., lids);
+  float cap = mix(mix(4.7, -.8, lids) - mix(.16, .44, min(1., lids * 1.6)) * u - .1 * u * u, line + .16 * room, last), k = clamp(.5 + (cap - top) / 1.1, 0., 1.);
+  float t = mix(cap, top, k) - .275 * k * (1. - k) * (1. - lids), b = mix(low, line - .16 * room, lids * lids * (3. - 2. * lids));
+  float shut_ = smoothstep(.03, .35, lids), inside = min(t - s.y, s.y - b), side = 3.5 - abs(s.x);
+  // The fur by the edge of a lid is pale, and it comes along.
+  fur = mix(fur, vec3(.78, .775, .76) * (.55 + .6 * fur.g), .35 * shut_ * room * exp(-abs(s.y - (t + b) * .5) * .9));
+  float open = min(t - s.y - mix(.32, .2, lids), s.y - b - mix(.34, .2, lids));
+  vec2 q = p - ballAt[i];
+  vec3 col = ball(q, eyeUndo[i]) * mix(.42, 1.04, smoothstep(-.1, 1.3, t - s.y - .3)) + shine(q) * smoothstep(.0, .25, open);
+  col += vec3(.10, .08, .09) * exp(-dot(s - vec2(-1.9, .1), s - vec2(-1.9, .1)) * 2.);   // the pink of the corner, in the shade
+  col = mix(vec3(.05, .044, .044), col, smoothstep(-soft, soft, open));
+  return mix(fur, col, smoothstep(-soft, soft, min(inside, side * 2.)) * seen);
+}
 
 void main() {
   if (kind == 0) {
-    vec4 c = texture(sheet, uv / sheetSize); float open = texture(eyes, uv / sheetSize).r;
-    vec2 s = uv - strip.xy, room = min(s, strip.zw - s);
-    if (lids > 0. && room.x > 0. && room.y > 0.) {
-      float k = smoothstep(5., 11., min(room.x, room.y));
-      vec4 a = lower.z > 0. ? texture(sheet, (lower.xy + s) / sheetSize) : c, b = texture(sheet, (upper.xy + s) / sheetSize);
-      float oa = lower.z > 0. ? texture(eyes, (lower.xy + s) / sheetSize).r : open, ob = texture(eyes, (upper.xy + s) / sheetSize).r;
-      c = mix(c, mix(a, b, lids), k); open = mix(open, mix(oa, ob, lids), k);
-    }
-    if (open > .02) {
-      int i = distance(p, eyeAt[0]) < distance(p, eyeAt[1]) ? 0 : 1; vec2 q = p - eyeAt[i];
-      float light = clamp(dot(c.rgb, vec3(.3, .6, .1)) / .74, 0., 1.35);
-      c.rgb = mix(c.rgb, eye(q, eyeUndo[i]) * mix(.35, 1., light) + shine(q) * smoothstep(.35, .9, open), clamp(open * 1.15, 0., 1.) * c.a);
-    }
+    vec4 c = texture(sheet, uv / sheetSize); float seen = smoothstep(.3, .75, texture(eyes, uv / headSize).r);
+    if (seen > 0.) c.rgb = eye(c.rgb, distance(p, eyeAt[0]) < distance(p, eyeAt[1]) ? 0 : 1, seen * c.a);
     // Behind the others goes only the top of the head: the whiskers would show twice.
-    ink = c * much * (behind ? 1. - smoothstep(-10., 15., s.y) : 1.); return;
+    ink = c * much * (behind ? 1. - smoothstep(0., ${(5 * CELL.px).toFixed(1)}, uv.y - brow) : 1.); return;
   }
   if (clip) {
     // The same clay pixels the pot is made of, so the edge of the rim fits.
@@ -126,10 +146,11 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
     });
     const canvasOf = texture(2);
     const frame = g.createFramebuffer();
-    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "sheetSize", "strip", "lower", "upper", "lids", "eyeAt", "eyeUndo", "mouth", "clip", "behind", "sides"];
+    const names = ["box", "sheet", "eyes", "head", "kind", "much", "fade", "pupil", "lids", "brow", "fine", "sheetSize", "headSize", "eyeAt", "eyeOut", "ballAt", "eyeOnto", "eyeUndo", "mouth", "clip", "behind", "sides"];
     const u = Object.fromEntries(names.map((n) => [n, g.getUniformLocation(program, n)]));
     [u.sheet, u.eyes, u.head].forEach((where, i) => g.uniform1i(where, i));
     g.uniform2f(u.sheetSize, SHEET.w, SHEET.h);
+    g.uniform2f(u.headSize, SHEET.w, SHEET.heads);
 
     // Where each grid point is in a picture, and the two triangles between every four of them.
     const from = new Float32Array(GRID.w * GRID.h * 2);
@@ -216,16 +237,13 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
       g.uniform1i(u.kind, 0);
       g.uniform1i(u.clip, 0);
       g.uniform1f(u.pupil, pose.pupil);
+      g.uniform1f(u.lids, pose.lids);
+      g.uniform1f(u.fine, 1 / (unit * cell * dpr));
       g.uniform2fv(u.eyeAt, balls.flatMap((e) => e.at));
+      g.uniform2fv(u.eyeOut, balls.flatMap((e) => e.out));
+      g.uniform2fv(u.ballAt, balls.flatMap((e) => e.ball));
+      g.uniform4fv(u.eyeOnto, balls.flatMap((e) => e.onto));
       g.uniformMatrix3fv(u.eyeUndo, true, balls.flatMap((e) => e.undo.flat()));
-      let low = 0;
-      while (low < LIDS.length - 2 && pose.lids > LIDS[low + 1]) low++;
-      g.uniform1f(u.lids, pose.lids < 0.01 ? 0 : Math.max(0.001, (pose.lids - LIDS[low]) / (LIDS[low + 1] - LIDS[low])));
-      const [sw, sh] = [STRIP.w * CELL.px, STRIP.h * CELL.px];
-      const lidAt = (set: number, n: number) => {
-        const k = (set - 1) * YAWS.length * PITCHES.length + n;
-        return [(k % 10) * sw, SHEET.strips + Math.floor(k / 10) * sh, set, 0] as const;
-      };
       const uv = new Float32Array(from.length);
       const head = (behind: boolean) => {
         g.uniform1i(u.behind, behind ? 1 : 0);
@@ -235,11 +253,7 @@ export function startCat(canvas: HTMLCanvasElement, ready: () => void) {
           if (!strong) continue;
           const [cx, cy] = [i * CELL.w * CELL.px, j * CELL.h * CELL.px];
           for (let k = 0; k < uv.length; k += 2) [uv[k], uv[k + 1]] = [cx + from[k], cy + from[k + 1]];
-          const [sx, sy] = stripAt(i, j);
-          const n = j * YAWS.length + i;
-          g.uniform4f(u.strip, cx + sx, cy + sy, sw, sh);
-          g.uniform4f(u.lower, ...(low ? lidAt(low, n) : ([0, 0, 0, 0] as const)));
-          g.uniform4f(u.upper, ...lidAt(low + 1, n));
+          g.uniform1f(u.brow, cy + eyesDown(i, j) - 8.5 * CELL.px);
           g.uniform1f(u.much, strong);
           feed(to, uv);
           g.drawElements(g.TRIANGLES, faces, g.UNSIGNED_SHORT, 0);

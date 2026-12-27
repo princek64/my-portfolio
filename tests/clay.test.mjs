@@ -189,6 +189,21 @@ test("the cat nods off, wakes up, and shuts its eyes when it's stroked", () => {
   assert.ok(!life.asleep() && life.pose.lids > 0.95);
 });
 
+test("its eyes never rest half open: a blink goes all the way and comes straight back", () => {
+  for (const seed of [1, 4, 9]) {
+    const life = catLife(dice(seed));
+    life.sit();
+    let [half, blinks, shut] = [0, 0, false];
+    spend(life, 90000, {}, () => {
+      const { lids } = life.pose;
+      half = lids > 0.2 && lids < 0.8 ? half + 16 : 0;
+      assert.ok(half < 450, `half open for ${half} ms`);
+      if (lids > 0.9 !== shut && (shut = !shut)) blinks++;
+    });
+    assert.ok(blinks > 8 && blinks < 30, `${blinks} blinks in a minute and a half`);
+  }
+});
+
 test("its head never stops halfway between two pictures, where you'd see both", () => {
   const life = catLife(() => 0.5);
   life.sit();
