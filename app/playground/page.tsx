@@ -134,8 +134,8 @@ export default function Playground() {
 
       <Experiment
         id="clay"
-        title="A pot that sets the look of this page"
-        intro="Pull the clay and the page follows. Stroke the cat if it lets you."
+        title="Throw a pot"
+        intro="Drag the clay to shape it. The page changes too. The cat is mine."
       >
         <ClayPlay />
       </Experiment>

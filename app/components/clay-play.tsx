@@ -96,7 +96,7 @@ export function ClayPlay() {
               {MAKING[step]}
             </>
           ) : (
-            "Pull the clay or a square"
+            "Drag the clay"
           )}
         </p>
         <button
