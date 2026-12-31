@@ -222,12 +222,6 @@ function feelOf(curve: number[]) {
   return quarter < 0.25 && most > 0.75 ? "eases in and out" : "lingers in the middle";
 }
 
-/** Where something is on the curve at a moment from 0 to 1. */
-export function along(curve: number[], t: number) {
-  const at = clamp(t, 0, 1) * STEPS;
-  const k = Math.min(STEPS - 1, Math.floor(at));
-  return curve[k] + (curve[k + 1] - curve[k]) * (at - k);
-}
 
 // ─── Glazes ───────────────────────────────────────────────────────────────
 

@@ -10,7 +10,8 @@ import { drawPot, drawWheel, standing } from "./clay-paint.ts";
 import type { Scene } from "./clay-paint.ts";
 import { LANDS, MADE, READY, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "./clay-raw.ts";
 import type { Moment } from "./clay-raw.ts";
-import { drawSide, lying, smooth } from "./clay-side.ts";
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** What the words around the pot need to know. `form` is -1 once someone has shaped it by hand. */
 export type Shown = {
@@ -26,9 +27,6 @@ const POUR_MS = 1000;
 const RUB_MS = 160; // the glaze coming off under your hands
 const REST_MS = 280; // how long the clay is left alone before it's glazed again
 const SWAP_MS = 240; // from the board to the wheel, if someone can't wait
-const TIP_MS = 720; // tipping onto its side for the Code view
-const LAP_MS = 1500; // one run of the square under it
-const LAPS = 3;
 const FULL = 0.52; // the most a belly can swell
 const FULL_SPEED = 0.1; // radians a frame
 const WEAR_MS = 80; // how often the page picks up new tokens while the clay is moving
@@ -118,16 +116,10 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   let grip: Grip | null = null;
   let belly = clamp(tokens.belly, TOP * 0.22, TOP * 0.62);
 
-  let lie = 0; // 0 standing, 1 on its side
-  let lieTo = 0;
-  let beat = 0;
-  let laps = 0;
-
   let W = 0;
   let H = 0;
   let cell = 2; // css px per clay pixel
   let spot = standing(1, 1, 0, 0);
-  let down = lying(1, 1, spot, 0);
   let image: ImageData | null = null;
   let px = new Uint32Array(0);
   let raf = 0;
@@ -183,10 +175,8 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       }
       if (live) drawSplash(px, W, H, spot, now.landed);
     } else {
-      const gone = clamp(lie * 1.7, 0, 1);
-      drawWheel(px, W, H, { ...scene, gone });
-      drawPot(px, W, H, { ...scene, gone });
-      drawSide(px, W, H, pot, GLAZES[glaze], night, spot, down, tokens.curve, lie, beat);
+      drawWheel(px, W, H, scene);
+      drawPot(px, W, H, scene);
     }
   }
 
@@ -194,7 +184,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   function drawFur() {
     if (!W) return;
     const out = !!cat?.ready() && life.out();
-    if (out) cat!.draw(pose, room, mouthOf((made >= 0 && last) || pot, spot), cell, made >= 0 ? made / SWAP_MS : lie * 1.7);
+    if (out) cat!.draw(pose, room, mouthOf((made >= 0 && last) || pot, spot), cell, made >= 0 ? made / SWAP_MS : 0);
     den.style.visibility = out ? "visible" : "hidden";
   }
 
@@ -266,11 +256,10 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   // ─── Time ─────────────────────────────────────────────────────────────
 
-  const lapping = () => lie === 1 && lieTo === 1 && laps > 0;
   const shaping = () => !!goal || !!grip?.moved;
   const busy = () => made >= 0 || swap < 1 || shaping() || pour < 1 || rubbed > 0 || !!grip;
   const awake = (now: number) => !calm && now - touched < STOP_MS;
-  const moving = (now: number) => busy() || speed > 0 || wet > 0 || lie !== lieTo || lapping() || stale || behind || awake(now);
+  const moving = (now: number) => busy() || speed > 0 || wet > 0 || stale || behind || awake(now);
 
   /** One step of making it. */
   function make(ms: number) {
@@ -322,7 +311,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   function sees(now: number): Sees {
     const { front } = mouthOf(pot, spot);
     // It stays inside until there's a pot with glaze on it, and the wheel has nearly stopped.
-    const inside = !cat?.ready() || made >= 0 || swap < 1 || !!goal || pour < 1 || (rubbed > 0 && !grip) || lie > 0 || lieTo > 0 || (speed > 0.06 && !grip && !life.out());
+    const inside = !cat?.ready() || made >= 0 || swap < 1 || !!goal || pour < 1 || (rubbed > 0 && !grip) || (speed > 0.06 && !grip && !life.out());
     let [yaw, pitch] = [0, 0];
     if (look && now - look.at < 5000) {
       const [x, y] = [look.x - spot.cx, front - 30 * room.unit - look.y];
@@ -348,7 +337,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     const ms = clamp(now - before, 0, 50);
     const f = ms / 16.7;
     before = now;
-    if (busy() || speed > 0 || lie !== lieTo || lapping() || wet > 0) behind = true;
+    if (busy() || speed > 0 || wet > 0) behind = true;
 
     if (made >= 0) make(ms);
     else {
@@ -376,17 +365,8 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       if (!want && speed < 0.002) speed = 0;
       spin += speed * f;
     }
-    if (lie !== lieTo) {
-      lie = lieTo ? Math.min(1, lie + ms / TIP_MS) : Math.max(0, lie - ms / TIP_MS);
-    } else if (lapping()) {
-      beat += ms / LAP_MS;
-      if (beat > 1.3) {
-        laps--;
-        beat = laps ? 0 : 1;
-      }
-    }
     // Just turning looks right at half the frames, in an old game sort of way, and saves battery.
-    const turning = !grip && !goal && made < 0 && swap === 1 && pour === 1 && lie === lieTo && lie < 1;
+    const turning = !grip && !goal && made < 0 && swap === 1 && pour === 1;
     const repaint = behind && (!turning || now - drawn > 30);
     if (repaint) {
       drawn = now;
@@ -446,7 +426,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
   }
 
   function onClay(e: PointerEvent) {
-    if (lieTo || !W) return false;
+    if (!W) return false;
     const { r, up } = clayAt(e);
     if (made >= 0) return r < 1 && up > -0.1 && up < 0.6;
     return up > -0.05 && up < pot.h + 0.08 && r < pot.r[Math.round(clamp(up / pot.h, 0, 1) * TOP)] + 0.14;
@@ -454,7 +434,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
 
   /** Whether the pointer is on the cat. */
   function onFur(e: PointerEvent) {
-    if (made >= 0 || lie || !life.out() || !cat?.ready()) return false;
+    if (made >= 0 || !life.out() || !cat?.ready()) return false;
     const box = canvas.getBoundingClientRect();
     return onCat(room, pose, mouthOf(pot, spot), (e.clientX - box.left) / cell, (e.clientY - box.top) / cell);
   }
@@ -554,7 +534,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     if (!W || !H) return;
     const side = Math.round(60 / cell); // for the labels
     spot = standing(W, H, side, side);
-    down = lying(W, H, spot, 10 + 64 / cell);
     canvas.width = W;
     canvas.height = H;
     canvas.style.width = `${W * cell}px`;
@@ -610,8 +589,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       stage.dataset.touched = "";
       form = i;
       goal = FORMS[i].pot;
-      laps = LAPS;
-      beat = 0;
       if (calm) {
         mix(pot, goal, goal, 0);
         goal = null;
@@ -633,18 +610,6 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
       if (calm) draw();
       wake();
     },
-    /** Tip it onto its side for the Code view, or stand it back up. */
-    side(on: boolean) {
-      if (on) hurry(aim);
-      lieTo = on ? 1 : 0;
-      laps = calm ? 0 : LAPS;
-      beat = calm ? 0.3 : 0;
-      if (calm) {
-        lie = lieTo;
-        draw();
-      }
-      wake();
-    },
     /** Go straight to the finished pot. */
     skip() {
       touch();
@@ -652,7 +617,7 @@ export function startWheel(stage: HTMLElement, tell: (now: Shown) => void) {
     },
     /** Clear it away and make the same pot again, from a block of clay. */
     again() {
-      if (calm || made >= 0 || lieTo) return;
+      if (calm || made >= 0) return;
       if (goal) mix(pot, goal, goal, 0);
       goal = null;
       aim = copy(pot);

@@ -1,11 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, RIM, ROWS, TALL, TOP, TUBE, along, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
+import { FOOT, FORMS, GLAZES, LIMITS, LUMP, MAX_H, MAX_R, MIN_H, MIN_R, RIM, ROWS, TALL, TOP, TUBE, bellyOf, clamp, copy, press, pull, settle, swell, swellAt, tokensOf } from "../app/lib/clay.ts";
 import { SITTING, YAWS, armAt, bodyAt, headAt, mouthOf, onCat, roomFor } from "../app/lib/clay-cat.ts";
 import { catLife } from "../app/lib/clay-cat-life.ts";
 import { drawPot, drawWheel, standing } from "../app/lib/clay-paint.ts";
 import { LANDS, MADE, STARTS, STEPS, drawBoard, drawLump, drawSplash, drawWire, making, shadeOf } from "../app/lib/clay-raw.ts";
-import { drawSide, lying } from "../app/lib/clay-side.ts";
 
 const pot = (name) => FORMS.find((f) => f.name === name).pot;
 
@@ -28,8 +27,6 @@ test("easing always starts at 0, ends at 1 and never goes back", () => {
     assert.equal(curve.at(-1), 1);
     curve.forEach((v, i) => i && assert.ok(v >= curve[i - 1], ease));
     assert.match(ease, /^linear\(0, .+, 1\)$/);
-    assert.equal(along(curve, 0), 0);
-    assert.equal(along(curve, 1), 1);
   }
 });
 
@@ -341,7 +338,6 @@ test("everything can be drawn, in any size", () => {
     const scene = { pot: LUMP, spin: 1, glaze: GLAZES[0], under: null, pour: 1, rubbed: 0, wet: 0, rings: 1, open: 1, off: 0, gone: 0, dark: false, spot };
     for (const [i, { name, pot: p }] of FORMS.entries()) {
       drawn(name, (px) => drawPot(px, w, h, { ...scene, pot: p, glaze: GLAZES[i] }));
-      drawn(`${name} on its side`, (px) => drawSide(px, w, h, p, GLAZES[i], true, spot, lying(w, h, spot, 10), tokensOf(p).curve, 1, 0.5));
     }
     for (let ms = 200; ms < MADE; ms += 240) {
       const now = making(ms);

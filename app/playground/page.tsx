@@ -30,7 +30,8 @@ function Experiment({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="mt-[calc(var(--gap)*0.7)]">
+    // The first one is the pot. It keeps its place, so the clay never moves under your finger.
+    <section aria-labelledby={id} className="mt-[calc(var(--gap)*0.7)] first-of-type:mt-10">
       <h2
         id={id}
         className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white"
@@ -121,7 +122,7 @@ export default function Playground() {
   return (
     <section className="animate-page-enter">
       <BackLink fallbackHref="/" fallbackLabel="Home" />
-      <h1 className="mb-6 font-display text-3xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
+      <h1 className="clay-title mb-6 font-display font-semibold tracking-[-0.045em] text-neutral-900 dark:text-white">
         playground.
       </h1>
       <p className="text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
@@ -129,15 +130,19 @@ export default function Playground() {
         tab through them and break them.
       </p>
 
-      <section aria-labelledby="clay" className="mt-10">
-        <h2 id="clay" className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">
-          A pot that sets the look of this page
-        </h2>
-        <p className="mb-6 mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
-          Pull the clay and the page follows. Stroke the cat if it lets you.
-        </p>
+      <Experiment
+        id="clay"
+        title="A pot that sets the look of this page"
+        intro="Pull the clay and the page follows. Stroke the cat if it lets you."
+        decisions={[
+          "The height sets the title at the top, the rim sets the gaps between sections, the belly sets the corners and the glaze sets the colour.",
+          "It's made the way a real pot is: wedged, centred, opened and pulled up, then glazed. You can skip that.",
+          "The squares work with the arrow keys too.",
+          "Everything goes back to normal when you leave the page.",
+        ]}
+      >
         <ClayPlay />
-      </section>
+      </Experiment>
 
       <section aria-labelledby="lanyard" className="mt-[calc(var(--gap)*0.7)]">
         <h2
