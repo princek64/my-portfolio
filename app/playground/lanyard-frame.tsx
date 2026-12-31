@@ -22,7 +22,7 @@ export function LanyardFrame() {
   }, []);
 
   return (
-    <div className="relative mt-5 overflow-hidden rounded-[20px] border border-neutral-200 bg-[#ffdf60] dark:border-neutral-800">
+    <div className="relative mt-5 overflow-hidden rounded-card border border-neutral-200 bg-[#ffdf60] dark:border-neutral-800">
       <p
         aria-hidden="true"
         className={`absolute inset-0 grid place-items-center font-pixel text-sm text-[#172341] transition-opacity duration-300 ${shown ? "opacity-0" : ""}`}

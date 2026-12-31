@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ClayPlay } from "../components/clay-play";
 import { AdaptiveDemo } from "./adaptive-demo";
 import { LanyardFrame } from "./lanyard-frame";
 import MarmaladeLogo from "./marmalade/MarmaladeLogo";
@@ -29,7 +30,7 @@ function Experiment({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="mt-14">
+    <section aria-labelledby={id} className="mt-[calc(var(--gap)*0.7)]">
       <h2
         id={id}
         className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white"
@@ -80,15 +81,15 @@ function PlayCard({
       </Link>
     );
   return (
-    <article className="mt-16 grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <Anchor className="group block rounded-[20px]">
+    <article className="mt-[calc(var(--gap)*0.8)] grid items-center gap-x-8 gap-y-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <Anchor className="group block rounded-card">
         <Image
           src={preview}
           alt=""
           width={1200}
           height={630}
           sizes="(max-width: 680px) 100vw, 400px"
-          className="h-auto w-full rounded-[20px] border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
+          className="h-auto w-full rounded-card border border-neutral-200 transition-colors duration-200 group-hover:border-neutral-400 dark:border-neutral-800 dark:group-hover:border-neutral-600"
         />
         <span className="sr-only">
           {title}
@@ -128,7 +129,17 @@ export default function Playground() {
         tab through them and break them.
       </p>
 
-      <section aria-labelledby="lanyard" className="mt-10">
+      <section aria-labelledby="clay" className="mt-10">
+        <h2 id="clay" className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">
+          A pot that sets the look of this page
+        </h2>
+        <p className="mb-6 mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
+          Pull the clay and the page follows. Stroke the cat if it lets you.
+        </p>
+        <ClayPlay />
+      </section>
+
+      <section aria-labelledby="lanyard" className="mt-[calc(var(--gap)*0.7)]">
         <h2
           id="lanyard"
           className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white"
