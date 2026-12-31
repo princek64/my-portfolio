@@ -128,8 +128,7 @@ export default function Playground() {
         playground.
       </h1>
       <p className="text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
-        Small things I make out of curiosity. They all work, so click them,
-        tab through them and break them.
+        Things I make for fun. Have a play.
       </p>
 
       <Experiment
