@@ -220,8 +220,8 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
                 <span className="clay-square" />
               </span>
             </p>
-            <p className="mt-4 text-base leading-[26px] text-neutral-800 md:max-w-[312px] dark:text-neutral-300">
-              I also throw pots. This one sets the look of the whole site, so give it a pull.
+            <p className="mt-4 text-base leading-[26px] text-neutral-800 [text-wrap:balance] md:max-w-[312px] dark:text-neutral-300">
+              Seven years building for the web. The pot sets the look of this site, so give it a pull.
             </p>
           </div>
           <div id="clay-code" role="tabpanel" aria-labelledby="clay-tab-code" data-on={view === 1} className="hd-view col-start-1 row-start-1 self-end">

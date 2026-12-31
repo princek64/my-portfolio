@@ -61,38 +61,36 @@ export default function Page() {
         </div>
       </ClayHero>
 
-      <div className="mt-12 md:mt-14">
+      {/* ── Selected work ────────────────────────────────────────────── */}
+      <section aria-labelledby="selected-work" className="mt-[calc(var(--gap)*0.6)]">
+        <SectionLabel id="selected-work">recent work</SectionLabel>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
+          {homeFeatured.map((project, index) => (
+            <div key={project.slug ?? project.title} className={index < 2 ? "flex sm:col-span-2" : "flex"}>
+              <ProjectShowcase {...project} />
+            </div>
+          ))}
+        </div>
+        <div className="mt-10">
+          <PillLink href="/work" variant="primary">
+            View all work
+          </PillLink>
+        </div>
+      </section>
+
+      {/* ── Me ───────────────────────────────────────────────────────── */}
+      <section aria-labelledby="about-me" className="mt-[var(--gap)]">
+        <SectionLabel id="about-me">about me</SectionLabel>
         <div className="sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:items-center sm:gap-x-8">
           {/* Hover and one of my cats spreads in from where the pointer entered. */}
           <ProfilePhoto href={socialLinks.linkedin} className="mb-8 sm:col-start-2 sm:mb-0" />
           <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-[26px] prose-p:my-0 sm:col-start-1 sm:row-start-1">
             <p>
-              I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
-              behind the screens, so I did an MA in Digital Media Design. Now I get involved earlier: I talk to users,
-              find where they get stuck, and design and build a simpler way to do what they came to do.
+              I started in frontend and got curious about the decisions behind the screens, so I did an MA in Digital
+              Media Design. Now I get involved earlier: I talk to users, find where they get stuck, and design and build
+              a simpler way to do what they came to do.
             </p>
-          </div>
-        </div>
-
-        <div className="mt-8">
-          {/* What I bring, in three short columns. */}
-          <ul className="mb-6 grid gap-x-6 gap-y-4 sm:grid-cols-3">
-            {[
-              { title: "Product design", text: "User interviews, prototypes and usability testing." },
-              { title: "Design systems", text: "Reusable components that work in Figma and in code." },
-              { title: "Frontend", text: "Accessible interfaces built with React, Next.js and Vue." },
-            ].map(({ title, text }) => (
-              <li key={title} className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
-                <span className="block font-display text-sm font-semibold tracking-[-0.01em] text-neutral-900 dark:text-white">
-                  {title}
-                </span>
-                <span className="mt-1 block text-sm leading-5 text-neutral-600 dark:text-neutral-400">{text}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="prose prose-neutral dark:prose-invert max-w-none text-base leading-[26px] prose-p:my-5">
-            <p>
+            <p className="!mt-5">
               Currently building{" "}
               <a
                 href="https://www.londondesignguide.co.uk/"
@@ -107,24 +105,6 @@ export default function Page() {
               to help designers find events, communities and jobs across the city.
             </p>
           </div>
-
-        </div>
-      </div>
-
-      {/* ── Selected work ────────────────────────────────────────────── */}
-      <section aria-labelledby="selected-work" className="mt-[var(--gap)]">
-        <SectionLabel id="selected-work">recent work</SectionLabel>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
-          {homeFeatured.map((project, index) => (
-            <div key={project.slug ?? project.title} className={index < 2 ? "flex sm:col-span-2" : "flex"}>
-              <ProjectShowcase {...project} />
-            </div>
-          ))}
-        </div>
-        <div className="mt-10">
-          <PillLink href="/work" variant="primary">
-            View all work
-          </PillLink>
         </div>
       </section>
 
