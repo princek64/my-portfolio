@@ -15,7 +15,7 @@ export default function Error({
 
   return (
     <div>
-      <p>Oops! Something went wrong... maybe try refreshing?</p>
+      <p>Something went wrong. Try refreshing the page.</p>
     </div>
   );
 }

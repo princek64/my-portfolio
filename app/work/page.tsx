@@ -12,7 +12,7 @@ import { ArrowRight, ArrowUpRight } from "../components/pill-link";
 export const metadata: Metadata = {
   title: "Work: design engineering case studies",
   description:
-    "Case studies from a London design engineer: Community Christmas Map, GetSociable, a flight search study and more. Design, research and code, from start to finish.",
+    "Case studies from a London design engineer: Community Christmas Map, GetSociable, a flight search study and more. Design, research and code.",
   alternates: { canonical: "/work" },
 };
 
@@ -50,7 +50,7 @@ export default function Work() {
       <section aria-labelledby="playground" className="mt-10">
         <SectionLabel id="playground" className="mb-1">playground</SectionLabel>
         <p className="mt-1 mb-6 text-sm text-neutral-500 dark:text-neutral-400">
-          Things I make out of curiosity.{" "}
+          Things I make for fun.{" "}
           <Link href="/playground" className="underline underline-offset-2 hover:text-neutral-900 dark:hover:text-neutral-100">
             Try the experiments
           </Link>

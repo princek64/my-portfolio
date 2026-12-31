@@ -13,7 +13,7 @@ export const showcases: ShowcaseEntry[] = [
     title: "Community Christmas Map",
     year: 2026,
     description:
-      "A site, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.",
+      "A site I designed and built for Marmalade Trust. It helps people spending Christmas alone find a lunch, carols or company nearby.",
     tags: ["Product design", "Development", "Accessibility"],
     outcome: "Live now. Hundreds of people have used it to find something to do on Christmas Day.",
     slug: "community-christmas-map",
@@ -33,7 +33,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Redesigned onboarding, discovery and planning for a social events app, and built an interactive prototype the team could try before building.",
     tags: ["Product design", "Design systems", "Prototyping"],
-    outcome: "Handed to the team with 50 logged design decisions, after 7 user interviews.",
+    outcome: "The main change is live. Browsing events and planning a night out are now on separate tabs.",
     slug: "getsociable",
     url: "https://getsociable.app/",
     linkLabel: "Live app",
@@ -59,7 +59,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "My MA research: three flight search apps on the same data, tested with nine people, to see who should decide what you see, the designer or an AI.",
     tags: ["UX research", "AI interfaces", "Prototyping"],
-    outcome: "People trusted the plain dashboard most. The generative UI split opinion.",
+    outcome: "People trusted the plain dashboard most and disagreed about the generative UI.",
     slug: "flight-search-three-ways",
     background: stage,
     aspect: "aspect-[308/260]",
@@ -126,7 +126,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "Built most of the frontend and much of the backend for a domain registrar: search, checkout, DNS, transfers, billing and an admin portal.",
     tags: ["Vue", "Nuxt", "Node.js"],
-    outcome: "A registrar built from scratch, live in production.",
+    outcome: "A new registrar, live now.",
     slug: "orbit-four",
     url: "https://www.orbitfour.com/",
     linkLabel: "Live site",
@@ -164,7 +164,7 @@ export const londonDesignGuide: Showcase = {
   title: "London Design Guide",
   year: 2026,
   description:
-    "An independent guide to London’s design scene. Find this week’s events, meet a local design community, or browse open roles.",
+    "A guide to London’s design events, communities and open roles.",
   tags: ["Product design", "Development"],
   url: "https://www.londondesignguide.co.uk/",
   linkLabel: "Live site",

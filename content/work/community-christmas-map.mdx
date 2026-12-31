@@ -1,16 +1,26 @@
 ---
 title: Community Christmas Map
 year: 2026
-description: A website, designed and built with Marmalade Trust, that helps people spending Christmas alone find a lunch, carols or company nearby.
-role: Sole design engineer
+description: A website I designed and built for Marmalade Trust. It helps people spending Christmas alone find a lunch, carols or company nearby.
+role: Design Engineer
 company: Marmalade Trust
 tags: [Product Design, Next.js, MapLibre, Motion]
 url: https://www.communitychristmas.org.uk
 ---
 
-<LiveSite src="https://www.communitychristmas.org.uk" title="Community Christmas, the live website" caption="The live site. Try searching a town" />
-
 Community Christmas helps people who'd otherwise spend Christmas Day alone find a lunch, a carol service or just some company nearby. I designed and built it for Marmalade Trust, the loneliness charity, as a volunteer with Scottish Tech Army. It went live in November 2026.
+
+The brief expected 60 to 80 events. **Two days before Christmas there were 336.**
+
+- Hundreds of people visit each week.
+- Submissions, approvals and the phone line now run from one place instead of three.
+- The charity can see which areas are asking for events that don't exist yet.
+
+<Finding from="Lorna Collingwood · Client, Marmalade Trust">
+The finished website is far better than we originally envisaged.
+</Finding>
+
+<LiveSite src="https://www.communitychristmas.org.uk" title="Community Christmas, the live website" caption="The live site. Try searching a town" />
 
 **What I did:** the design and the build.
 
@@ -23,108 +33,96 @@ Community Christmas helps people who'd otherwise spend Christmas Day alone find 
 
 Churches, councils, cafés and community groups all put on Christmas Day events, but they're scattered across noticeboards, newsletters and Facebook groups. Marmalade Trust wanted one place for all of them, run by a small team that already kept events in a Google Sheet.
 
-The brief was a map and a submission form. Working through it with the team showed the real job was wider: the charity also answers a phone line, and the people most likely to be alone at Christmas are the least likely to be comfortable online.
+The brief was a map and a submission form. When I talked to the team I found out they also run a phone line. A lot of the people who are alone at Christmas aren't comfortable online.
 
-## One product, three audiences
+## Who uses it
 
-- **Visitors** type a postcode or town and get nearby events as a list, with a map one tap away.
+- **Visitors** type a postcode or town and get nearby events as a list, and can switch to a map.
 - **Hosts** fill in a short form. No account, and a private link to change the event later.
 - **Staff** get a portal. Nothing goes live until they approve it, and it opens on what needs doing.
 
-## The thing that wasn't in the brief
+## The phone line
 
-Marmalade Trust's phone line is how a lot of people actually find an event. Someone rings, a staff member looks something up and reads it out. That was happening in a spreadsheet.
-
-So I built a caller search. Staff type where the caller lives, tick the events worth reading out, and copy a ready-written message with times, cost, booking and step-free access already in it. It's the same data as the public site, laid out for someone talking on the phone rather than someone browsing.
+Marmalade Trust's phone line is how a lot of people find an event. Someone rings, a staff member looks something up and reads it out. They were doing that from a spreadsheet, so I built them a caller search, which wasn't in the brief. Staff type where the caller lives, tick the events worth reading out, and copy a ready-written message with times, cost, booking and step-free access already in it. It uses the same data as the public site, laid out so it's easy to read out on a call.
 
 <CaseStudyImage src="/work/community-christmas-map/web-caller-search.png" alt="The caller search page: events near a postcode with their time, cost, booking and access, and a ready-written text for the caller" caption="Staff on a call pick the events to read out, then copy a text to send (sample events)" width={2880} height={1800} plain />
 
 <CaseStudyImage src="/work/community-christmas-map/web-staff-overview.png" alt="Staff overview on Christmas Day, showing how many events are on now, still to come and finished, with the events listed" caption="On Christmas Day the staff portal opens on what's on now (sample events)" width={2880} height={1800} plain />
 
-## Legible at a glance
+## Easy to read
 
-Passing WCAG AA wasn't the bar. People read this on a phone, outdoors, in December, working out whether to go somewhere on their own. Legibility had to beat density on every screen.
+People read this on a phone, outdoors, in December, deciding whether to go somewhere on their own. So as well as meeting WCAG AA, I put less on each screen and made the text easier to read.
 
-- **Hierarchy follows the decision.** The facts that decide whether someone goes (when, where, cost, step-free access) are the boldest, darkest thing on the card. Grey is only ever for what you can skip.
-- **Touch targets are 44px minimum.** Including the map's zoom and close buttons, which every map library ships far smaller.
-- **One filled button per screen**, so "press this" means something.
-- **Nothing is hidden behind hover.**
+- When, where, cost and step-free access are in the boldest, darkest text on the card. Less important details are grey.
+- Touch targets are at least 44px, including the map's zoom and close buttons, which map libraries make much smaller by default.
+- Each screen has one filled button, so it's clear what to press.
+- You never have to hover to find something.
 
-None of that is a style guide anyone has to remember. The rules are tokens, lint rules and tests, and the build fails when a screen breaks one. More on that in the code tab.
+These rules live in the code as tokens, lint rules and tests, and the build fails when a screen breaks one. More on that in the code tab.
 
 ## When there's nothing nearby
 
-The hardest screen isn't the results page, it's the empty one. A search that finds nothing is the moment someone is most likely to give up.
+The hardest screen to design was the one for a search that finds nothing, because that's where someone is most likely to give up.
 
-It leads with the charity's phone number, then a "Let us know" button that records the area only and nothing about the person. Those taps become an Areas list in the staff portal, so the charity can see where people are looking and go and recruit hosts there. A failed search turns into the charity's own demand data.
+It starts with the charity's phone number, then a "Let us know" button that records the area only and nothing about the person. Those taps become an Areas list in the staff portal, so the charity can see where people are looking and find hosts there.
 
-Under all that sits a small Christmas game, a new one each week, so the page with nothing to offer still gives something back.
+Below that there's a small Christmas game, a new one each week, so there's still something to do on the page.
 
 ## A bit of Christmas
 
-The site exists for one day of the year, so it should feel like it. On Christmas Eve and Christmas Day it says so, with lights, snow and a robin by the search box.
+On Christmas Eve and Christmas Day you get lights, snow and a robin by the search box.
 
-The Marmalade Trust logo joins in. Hover the orange slice and it puts on a costume, a different one each time. Try it:
+The Marmalade Trust logo dresses up too. Hover the orange slice and it puts on a costume, a different one each time. You can try it here:
 
 <MarmaladeLogo />
 
 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8">
   <CaseStudyImage src="/work/community-christmas-map/mobile-christmas-day.png" alt="The phone home page on Christmas Day, with lights, snow, a robin and the words It's Christmas Day" caption="On Christmas Day" width={802} height={1626} plain />
-  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="Nothing nearby? Help first" width={802} height={1626} plain />
+  <CaseStudyImage src="/work/community-christmas-map/mobile-nothing-nearby.png" alt="A search with nothing nearby: a wider search, the charity's phone number and a Let us know button, then a Christmas game" caption="When nothing is nearby" width={802} height={1626} plain />
   <CaseStudyImage src="/work/community-christmas-map/mobile-street-game.png" alt="The street game: Santa says the reindeer lift their heads, noses glowing, with Santa and a reindeer in a snowy street" caption="This week's game" width={802} height={1626} plain />
 </div>
-
-## What happened
-
-300+ events are live and hundreds of people visit each week. The charity now runs submissions, approvals and the phone line from one place instead of three, and it can see which parts of the country are asking for events that don't exist yet.
-
-## Client feedback
-
-<Finding from="Lorna Collingwood · Client, Marmalade Trust">
-The finished website is far better than we originally envisaged.
-</Finding>
 
 </CaseTab>
 <CaseTab label="Code" icon="code">
 
-## One app, three audiences
+## How it's set up
 
 Next.js App Router, React 19, strict TypeScript. Visitors, hosts and staff are pages in the same app, sharing one data shape and one component kit.
 
 ## The spreadsheet is the database
 
-Marmalade Trust already kept events in a Google Sheet, and their team knows spreadsheets. Moving that into a database would have taken the data out of their hands and made me the only person who could touch it.
+Marmalade Trust already kept events in a Google Sheet, and their team knows spreadsheets. If I'd moved that into a database, they would have needed me for every change.
 
-So the sheet stays, and an Apps Script inside it becomes a small JSON API: read approved public rows, write behind a token. The charity keeps editing the way it always has, and the site reads from it.
+So I kept the sheet and wrote an Apps Script inside it that works as a small JSON API. It gives the site the approved public rows, and writing needs a token. The charity still edits the sheet the way it did before.
 
-The cost is that the Apps Script can take several seconds. So visitors never wait for it. They get a cached copy immediately while a fresh one loads behind them.
+The downside is that the Apps Script can take several seconds. To avoid that wait, visitors get a cached copy straight away while a fresh one loads in the background.
 
-It also means the app has to run without it. A local JSON file seeded with 52 sample events backs the whole thing, so development, previews and the entire test suite need no Google account.
+It also means the app has to run without it. There's a local JSON file with 52 sample events, so I can develop and run tests without a Google account.
 
 ## It works without signal
 
-This is a site someone might open standing in the street on Christmas Day. So it keeps working when the network doesn't.
+Someone might open this standing in the street on Christmas Day, so it has to work with a bad connection or none.
 
-A service worker saves the pages already opened, the events list, place lookups and the map pieces already seen. With no signal, a typed town is still matched against saved events. The saved copy is also used when a page takes more than four seconds, not just when the network fails outright.
+A service worker saves the pages already opened, the events list, place lookups and the map pieces already seen. With no signal, a typed town is still matched against saved events. The saved copy is also used when a page takes more than four seconds to load.
 
 The map has two implementations: a vector map, and a lighter backup that can stand in. The home page fetches the backup's code ahead of time so it is ready, and only preloads the heavier vector map once the page is idle, and never on a slow or data-saving connection.
 
 Map tiles are never fetched ahead of use, per OpenStreetMap's rules.
 
-## Privacy by construction
+## Keeping private data private
 
-Nothing private can reach the browser by accident, because it's filtered twice. The Apps Script sends only approved rows and public columns. The server normalises and filters again. Contact names, internal notes, capacity and token hashes never cross either boundary, and tests assert it at both.
+Private data is filtered out twice before anything reaches the browser. The Apps Script sends only approved rows and public columns, then the server filters again. Contact names, internal notes, capacity and token hashes are left out both times, and tests check each step.
 
-## The design system is enforced, not documented
+## Design rules in the code
 
-The rules in the design tab are code, not a PDF. Colours, radii and breakpoints are tokens in one stylesheet with no hard-coded values left in components. ESLint blocks grey small text, bare browser checkboxes and hand-built close buttons. A unit test fails if the share image's colours drift from the tokens. The end-to-end suite checks that icons sit level with their labels on every button and link, and fails if a map library's own controls ever appear.
+The rules from the design tab are checked automatically. Colours, radii and breakpoints are tokens in one stylesheet with no hard-coded values left in components. ESLint blocks grey small text, bare browser checkboxes and hand-built close buttons. A unit test fails if the share image's colours drift from the tokens. The browser tests check that icons sit level with their labels on every button and link, and that a map library's own controls never appear.
 
 ## Tests
 
 - 690 unit tests (Vitest) cover sheet parsing, privacy filtering, forms, approvals and search.
-- About 200 browser tests (Playwright) walk every journey for visitors, hosts and staff, including a lost connection.
+- About 200 browser tests (Playwright) cover what visitors, hosts and staff can do, including losing the connection.
 - Automated WCAG 2.2 AA scans (axe) run on every main page.
-- Everything runs on every pull request, and nothing merges while it's red.
+- All of these run on every pull request, and it can't be merged if one fails.
 
 </CaseTab>
 </CaseTabs>

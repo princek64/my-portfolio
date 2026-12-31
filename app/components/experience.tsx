@@ -41,7 +41,7 @@ export const jobs: Job[] = [
     when: "2020 to 2026",
     role: "Frontend Engineer",
     where: "SPARK Business Works",
-    text: "An agency building client products. I owned the frontend on complex ones, reviewed code and mentored junior developers.",
+    text: "An agency that builds products for clients. I was responsible for the frontend on the complex ones, reviewed code and mentored junior developers.",
     points: [
       <>
         A document tool for about <Num>340 legal staff</Num>, saving each an estimated 3 to 5 hours a week.
@@ -62,7 +62,7 @@ export const jobs: Job[] = [
     when: "2020",
     role: "Web Developer, volunteer",
     where: "CovidIndia.org",
-    text: "Designed and built national, state and district views of public COVID-19 data. Clearer charts lifted engagement by about 40%.",
+    text: "Designed and built national, state and district views of public COVID-19 data. With clearer charts, engagement went up by about 40%.",
   },
   {
     when: "2019 to 2020",

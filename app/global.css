@@ -330,7 +330,6 @@ table {
   display: block;
   max-width: fit-content;
   overflow-x: auto;
-  white-space: nowrap;
 }
 
 .prose .callout > p {

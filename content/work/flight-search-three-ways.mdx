@@ -3,23 +3,23 @@ title: Generative UI for flight search
 year: 2026
 description: I built three flight search apps, tested them with nine people, then built a version that explains its own choices.
 role: Research, design and build
-team: Solo MA project, Birkbeck
+team: MA project, Birkbeck
 tags: [UX Research, AI Interfaces, React, TypeScript, Groq]
 ---
 
 Who should decide what you see when you search for flights: you, the designer, or an AI?
 
-I built three versions and gave all three to nine people. **The plain dashboard won.** The one that changed its layout to fit each question split people. Some loved it. Others lost confidence when the layout changed and nothing stayed in the same place. People could see the result, but not why the system chose it.
+I built three versions and asked nine people to use all of them. **The plain dashboard scored highest.** People disagreed about the one that changed its layout to fit each question. Some loved it, and others lost confidence because things kept moving. They also couldn't tell why the system had chosen a layout.
 
 <StudyScores />
 
-So I built a version that tells you why. Try it, and read the line under the question.
+After the study I built a version that explains its choice in a line under the question. You can try it here.
 
 <FlightDemo />
 
-**What I did:** all of it, from the three apps and the layouts to the test with nine people. It was my own research project for my MA in Digital Media Design.
+**What I did:** the three apps, the layouts and the test with nine people. It was the research project for my MA in Digital Media Design.
 
-## Three apps, same flights
+## The three apps
 
 All three searched the same 81,000 London to Europe flights, so any difference came from the interface.
 
@@ -37,11 +37,11 @@ All three searched the same 81,000 London to Europe flights, so any difference c
 
 ## What the AI was allowed to do
 
-I didn't let the AI design freely. I designed every layout myself.
+I designed all the layouts, and the AI chose between them.
 
 1. **It reads the request** and pulls out details like destination, dates and budget.
 2. **It picks one layout** from the set I designed.
-3. **It never touches the flight data.**
+3. **It can't change the flight data.**
 4. **If it picks a layout that doesn't exist,** the app falls back to a plain grid.
 
 Every result also has a "Refine this view" row, so people can adjust it with one tap.
@@ -53,14 +53,14 @@ Nine people did the same five tasks on all three apps. The tasks ranged from "ch
 ## What I found
 
 - People said they'd trust the dashboard most for a real booking, even though all three used the same flights.
-- The generative UI split people. Individual scores ran from 35 to 97.5.
-- What mattered was less who held control than whether it was visible.
+- Opinions on the generative UI were mixed, with individual scores from 35 to 97.5.
+- Being able to see who was in control mattered more to people than who it was.
 
-Nine people is a small test, so I read the scores as a direction, not as proof.
+It was a small test with nine people, so the scores are only a rough guide.
 
 ## What I changed
 
-In the study, a result showed the name of its layout and nothing else. Now it gives the reason too.
+In the study, a result only showed the name of its layout. Now it gives the reason too.
 
 <ReasonBeforeAfter />
 

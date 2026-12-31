@@ -7,7 +7,7 @@ tags: [Vue 3, TypeScript, Quasar, Pinia, Directus, Vitest]
 url: https://www.ccpwr.com/
 ---
 
-CC Power Connect is an internal web app for C.C. Power, an electrical contractor. It replaced paper timesheets and spreadsheets with one system for crew time, and gave fleet managers one place for vehicles, inspections and repair orders. Crews use it on phones. Office staff use it on desktop.
+CC Power Connect is an internal web app for C.C. Power, an electrical contractor. It replaced paper timesheets and spreadsheets with one system for crew time, and gave fleet managers one place for vehicles, inspections and repair orders. Crews use it on their phones and office staff use it on desktop.
 
 **What I did:** the fleet management side of the frontend, and crew time editing.
 
@@ -19,7 +19,7 @@ Managers filled in paper timesheets or shared spreadsheets, and someone re-typed
 
 ## What I built
 
-**Fleet management.** An equipment list and a details page with tabs for cost codes, inspections and repair orders. Desktop gets a full table. On mobile I built card views instead of squeezing the table down. Permission checks mean only the right roles see cost totals or create repair orders.
+**Fleet management.** An equipment list and a details page with tabs for cost codes, inspections and repair orders. Desktop gets a full table. On mobile I built card views, because the table was too wide for a phone. Only certain roles can see cost totals or create repair orders.
 
 <CaseStudyImage src="/work/ccpower/fleet-list.png" alt="Fleet management table listing equipment with make, model, year, inspection type and inspection dates, with two dates flagged in red" caption="Fleet list, with dates that need attention flagged in red" width={1688} height={1195} />
 
@@ -33,7 +33,7 @@ Managers filled in paper timesheets or shared spreadsheets, and someone re-typed
 
 ## How I built it
 
-Vue 3 with Quasar, Pinia and the Directus SDK. Two habits from the team shaped my work:
+Vue 3 with Quasar, Pinia and the Directus SDK. Two things the team did that I followed:
 
 - **Logic in composables, thin components.** Each form has a composable that holds its state and validation, so I could test it with Vitest without rendering anything.
 - **One permissions check.** A single `checkPermission` function decides what each role can see, and the router, navigation and templates all use it.

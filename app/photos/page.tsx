@@ -6,7 +6,7 @@ import { getPexelsPhotos } from "app/lib/pexels";
 
 export const metadata: Metadata = {
   title: "Photos",
-  description: "My Photos",
+  description: "My photos: pottery, travel, snowboarding and a cat.",
 };
 
 // The photo list is cached for a day (app/lib/pexels.ts), so the page is saved for the same day.
@@ -33,7 +33,7 @@ export default async function Photos() {
           },
           {
             src: "/photos/photo5.jpg",
-            alt: "Working from Mountains",
+            alt: "Working from the mountains",
           },
           {
             src: "/photos/photo10.jpg",

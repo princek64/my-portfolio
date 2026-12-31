@@ -104,9 +104,8 @@ export default function WorkWithMe() {
       </h1>
       <div className="prose prose-neutral mb-8 text-base leading-[26px] dark:prose-invert prose-p:my-5">
         <p>
-          I take products from idea to something people can use. I design the interface, then build it in code, so nothing
-          gets lost between the two. Seven years of frontend, an MA in Digital Media Design, and work with startups,
-          charities and product teams.
+          I design interfaces and build them in code. I have seven years in frontend and an MA in Digital Media Design,
+          and I&apos;ve worked with startups, charities and product teams.
         </p>
         <p>
           Recent clients include Marmalade Trust and GetSociable. I work on frontend development, design systems,
@@ -152,7 +151,7 @@ export default function WorkWithMe() {
       <section aria-labelledby="good-fit" className="mt-20">
         <SectionLabel id="good-fit" className="mb-1">projects that suit me</SectionLabel>
         <p className="mb-6 mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          If one of these sounds like yours, let&apos;s talk.
+          If one of these sounds like yours, send me a message.
         </p>
         <ul className="flex flex-col gap-3 text-base leading-[26px] text-neutral-800 dark:text-neutral-300">
           {goodFit.map((item) => (
@@ -225,10 +224,10 @@ export default function WorkWithMe() {
       {/* ── Ask ─────────────────────────────────────────────────────── */}
       <section aria-labelledby="start" className="mt-20 rounded-[20px] border border-neutral-200 p-6 dark:border-neutral-800">
         <h2 id="start" className="font-display text-2xl font-semibold tracking-[-0.03em] text-neutral-900 dark:text-white">
-          Have a project in mind?
+          Got a project?
         </h2>
         <p className="mb-5 mt-2 text-base leading-[26px] text-neutral-800 dark:text-neutral-300">
-          Tell me what you&apos;re building. I&apos;ll tell you if I can help.
+          Send me a few lines about what you&apos;re building and I&apos;ll let you know if I can help.
         </p>
         <Actions />
       </section>

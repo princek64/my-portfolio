@@ -128,13 +128,13 @@ export default function Playground() {
         playground.
       </h1>
       <p className="text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
-        Things I make for fun. Have a play.
+        Small projects and experiments.
       </p>
 
       <Experiment
         id="clay"
-        title="Throw a pot"
-        intro="Drag the clay to shape it. The page changes too. The cat is mine."
+        title="Pottery wheel"
+        intro="I do pottery, so I built a wheel you can use in the browser. Drag the clay to change its shape."
       >
         <ClayPlay />
       </Experiment>
@@ -161,10 +161,10 @@ export default function Playground() {
         title="An interface that picks its own layout"
         intro="From my MA study on flight search. A language model reads what you ask for and picks one layout from a set I designed. This runs twelve of those layouts on made-up flights. Try the examples, or type your own."
         decisions={[
-          "I designed every layout. The model only picks one, and never touches the flight data.",
+          "I designed all the layouts. The model picks which one to show and has no access to change the flight data.",
           "If it can't tell what you want, it falls back to a plain list.",
           "Each view has a Refine this view row, so you can adjust a result with one tap.",
-          "In the study, people could see the result but not why it was chosen. So this one says why, in the line at the bottom.",
+          "People in the study couldn't tell why a result had been chosen, so I added a line at the bottom that explains it.",
         ]}
       >
         <AdaptiveDemo />
@@ -177,9 +177,9 @@ export default function Playground() {
         decisions={[
           "The slice is a thick disc, like a real orange slice, so you can see its rind as it turns.",
           "There are seven costumes: Santa, Rudolph, a snowman, a bauble, a Christmas pudding, a mince pie and a wreath. Each time brings the next one.",
-          "Only the round slice reacts. Move onto the words and the costume comes off. It works with the keyboard too.",
-          "On the live site it only dresses up from 1 December to Twelfth Night, and wears one costume all day on Christmas Eve and Christmas Day. Here it is always on.",
-          "It is decoration only, so nothing it does changes what the site says, and it respects reduced motion settings.",
+          "Only the round slice reacts, so the costume comes off when you move onto the words. You can also trigger it with the keyboard.",
+          "On the live site it only dresses up from 1 December to Twelfth Night, and wears one costume all day on Christmas Eve and Christmas Day. I left it on all year here.",
+          "The animation turns off if you have reduced motion set on your device.",
         ]}
       >
         <MarmaladeLogo />
@@ -189,8 +189,8 @@ export default function Playground() {
         href="/wrapped"
         preview="/playground/wrapped.webp"
         title="My 2026 in London events"
-        description="A year of London talks, meetups and hackathons, told as a Tube journey. Touch in and ride through it."
-        shows="Turning a list of events into a story, with a lot of small details in motion."
+        description="A year of London talks, meetups and hackathons, told as a Tube journey."
+        shows="Turning a list of events into a story, with a lot of small animations."
       />
     </section>
   );
