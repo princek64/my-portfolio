@@ -26,7 +26,7 @@ function Experiment({
   id: string;
   title: string;
   intro: string;
-  decisions: string[];
+  decisions?: string[];
   children: React.ReactNode;
 }) {
   return (
@@ -44,13 +44,15 @@ function Experiment({
       <div className="mt-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-4 sm:p-5">
         {children}
       </div>
-      <ul className="mt-4 space-y-2 text-sm leading-[22px] text-neutral-600 dark:text-neutral-300">
-        {decisions.map((d) => (
-          <li key={d} className="pl-4 relative before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-neutral-400 dark:before:bg-neutral-600">
-            {d}
-          </li>
-        ))}
-      </ul>
+      {decisions && (
+        <ul className="mt-4 space-y-2 text-sm leading-[22px] text-neutral-600 dark:text-neutral-300">
+          {decisions.map((d) => (
+            <li key={d} className="pl-4 relative before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-neutral-400 dark:before:bg-neutral-600">
+              {d}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -134,12 +136,6 @@ export default function Playground() {
         id="clay"
         title="A pot that sets the look of this page"
         intro="Pull the clay and the page follows. Stroke the cat if it lets you."
-        decisions={[
-          "The height sets the title at the top, the rim sets the gaps between sections, the belly sets the corners and the glaze sets the colour.",
-          "It's made the way a real pot is: wedged, centred, opened and pulled up, then glazed. You can skip that.",
-          "The squares work with the arrow keys too.",
-          "Everything goes back to normal when you leave the page.",
-        ]}
       >
         <ClayPlay />
       </Experiment>
