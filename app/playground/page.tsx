@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ClayPlay } from "../components/clay-play";
 import { AdaptiveDemo } from "./adaptive-demo";
 import { LanyardFrame } from "./lanyard-frame";
 import MarmaladeLogo from "./marmalade/MarmaladeLogo";
@@ -158,6 +159,16 @@ export default function Playground() {
       >
         <AdaptiveDemo />
       </Experiment>
+
+      <section aria-labelledby="clay" className="mt-14">
+        <h2 id="clay" className="scroll-mt-24 text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">
+          A pot that sets the look of this site
+        </h2>
+        <p className="mb-6 mt-2 text-sm leading-[22px] text-neutral-800 dark:text-neutral-300">
+          Pull the clay and the site follows. Stroke the cat if it lets you.
+        </p>
+        <ClayPlay />
+      </section>
 
       <Experiment
         id="marmalade"

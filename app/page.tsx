@@ -5,7 +5,7 @@ import { ProjectShowcase } from "./components/project-showcase";
 import { homeFeatured } from "./components/showcase-data";
 import { PillLink, ArrowRight, ArrowUpRight, PixelArrow } from "./components/pill-link";
 import { SectionLabel } from "./components/pixel-ui";
-import { ClayHero } from "./components/clay-hero";
+import { Shelf } from "./components/shelf";
 import { ProfilePhoto } from "./components/profile-photo";
 import { GridToggle } from "./components/grid-toggle";
 import { InspectToggle } from "./components/inspect-toggle";
@@ -21,16 +21,20 @@ export default function Page() {
   return (
     <section className="animate-page-enter">
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <ClayHero
-        status={
-          <>
-            <InspectToggle />
-            <GridToggle />
-            <p className="[text-wrap:balance] md:whitespace-nowrap">Design Engineer in London, open to full-time roles</p>
-          </>
-        }
-      >
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div>
+        <div className="mb-5 flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
+          <InspectToggle />
+          <GridToggle />
+          <p>Open to full-time roles</p>
+        </div>
+        <h1 className="font-display text-[clamp(46px,13.4vw,84px)] font-semibold leading-none tracking-[-0.05em] text-neutral-900 dark:text-white">
+          Prince Kukreja
+        </h1>
+        <p className="mt-5 max-w-[30em] text-lg leading-7 text-neutral-600 [text-wrap:pretty] dark:text-neutral-400">
+          <strong className="font-medium text-neutral-900 dark:text-white">Design engineer in London.</strong> I design it, I build
+          it, and now and then I throw a pot. Here are a few things I&apos;ve made.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
           <a
             href={socialLinks.email}
             className="inline-flex items-center gap-2 font-display text-sm font-semibold px-4 py-2 rounded-lg bg-accent text-on-accent hover:opacity-85 transition-[opacity,background-color] duration-200"
@@ -59,10 +63,11 @@ export default function Page() {
             ))}
           </ul>
         </div>
-      </ClayHero>
+        <Shelf />
+      </div>
 
       {/* ── Selected work ────────────────────────────────────────────── */}
-      <section aria-labelledby="selected-work" className="mt-[calc(var(--gap)*0.6)]">
+      <section aria-labelledby="selected-work" className="mt-[calc(var(--gap)*0.7)]">
         <SectionLabel id="selected-work">recent work</SectionLabel>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-12">
           {homeFeatured.map((project, index) => (

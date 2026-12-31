@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { Icon } from "./case-tabs";
 import { FORMS, GLAZES, LIMITS, tokensOf } from "app/lib/clay";
 import { STEPS } from "app/lib/clay-raw";
@@ -9,7 +9,7 @@ import { startWheel } from "app/lib/clay-wheel";
 import type { Shown } from "app/lib/clay-wheel";
 import { clearView, publishView } from "app/lib/view";
 
-// The top of the home page: a pot on a wheel, and the design tokens it makes. It starts as a block of
+// In the Playground: a pot on a wheel, and the design tokens it makes. It starts as a block of
 // clay and goes through the steps a real one does. When it's done, my cat moves in.
 //
 // Design view: drag the clay, or one of the three handles, and the page follows. The belly sets the
@@ -98,7 +98,7 @@ function Measure({ value, word, className = "" }: { value: number; word: string;
   );
 }
 
-export function ClayHero({ status, children }: { status: ReactNode; children: ReactNode }) {
+export function ClayPlay() {
   const [view, setView] = useState(0);
   const [plays, setPlays] = useState([0, 0]);
   const [shown, setShown] = useState<Shown>(START);
@@ -173,8 +173,6 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
   return (
     <div className="clay-hero">
       <div className="clay-words">
-        <div className="mb-5 flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">{status}</div>
-
         <div className="mb-4">
           <div ref={track} role="tablist" data-inspect-live aria-label="Headline view" className="relative inline-flex shrink-0 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
             <span
@@ -209,7 +207,6 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
           </div>
         </div>
 
-        <h1 className="sr-only">I design it. I build it.</h1>
         {/* Both views share one grid cell, so the page never jumps when it flips. */}
         <div className="grid">
           <div id="clay-design" role="tabpanel" aria-labelledby="clay-tab-design" data-on={view === 0} className="hd-view col-start-1 row-start-1">
@@ -221,7 +218,7 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
               </span>
             </p>
             <p className="mt-4 text-base leading-[26px] text-neutral-800 [text-wrap:balance] md:max-w-[312px] dark:text-neutral-300">
-              Seven years building for the web. The pot sets the look of this site, so give it a pull.
+              The height sets this headline, the rim sets the gaps and the belly sets the corners.
             </p>
           </div>
           <div id="clay-code" role="tabpanel" aria-labelledby="clay-tab-code" data-on={view === 1} className="hd-view col-start-1 row-start-1 self-end">
@@ -319,8 +316,6 @@ export function ClayHero({ status, children }: { status: ReactNode; children: Re
           </span>
         </div>
       </div>
-
-      <div className="clay-actions">{children}</div>
     </div>
   );
 }

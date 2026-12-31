@@ -1,5 +1,5 @@
 // Turns the wheel, listens to your hands, and gives the page the pot's tokens.
-// No React in here. app/components/clay-hero.tsx puts the words and buttons around it.
+// No React in here. app/components/clay-play.tsx puts the words and buttons around it.
 import { FORMS, GLAZES, MAX_H, MIN_H, RIM, TOP, bellyOf, clamp, copy, mix, press, pull, settle, swell, swellAt, tokensOf } from "./clay.ts";
 import type { Glaze, Pot, Tokens } from "./clay.ts";
 import { mouthOf, onCat, roomFor } from "./clay-cat.ts";
