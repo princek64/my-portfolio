@@ -80,13 +80,12 @@ test("blog and case study pages only exist for the addresses listed, anything el
   }
 });
 
-test("/og lets the edge keep each picture and caps the title length", () => {
+test("/og lets the edge keep each picture", () => {
   const src = read("app/og/route.tsx");
   const header = src.match(/"cache-control":\s*"([^"]+)"/);
   assert.ok(header, 'app/og/route.tsx must send a lower case "cache-control" header (upper case would sit beside ImageResponse\'s own)');
   assert.match(header[1], /s-maxage=\d+/, "the edge only keeps a response that has s-maxage");
   assert.match(header[1], /max-age=31536000/, "browsers should keep the same one-year rule as before");
-  assert.match(src, /searchParams\.get\("title"\)\?\.slice\(0,\s*\d+\)/, "the title is capped");
 });
 
 test("next.config keeps the tab icons for as long as the icon files redraw them", () => {

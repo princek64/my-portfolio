@@ -1,12 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   // Puts the page's CSS inside the HTML instead of a separate file. First visits on a slow phone paint
   // about 0.5s sooner, but every page's HTML grows (about 25 kB to 78 kB gzipped) and fast connections get a bit slower.
   experimental: { inlineCss: true },
   // The picture route reads its fonts and photo from disk, so they have to travel with it.
   outputFileTracingIncludes: {
-    "/og": ["./app/og/*.woff", "./app/og/*.jpg"],
+    "/og": ["./app/og/*.woff", "./app/og/*.jpg", "./content/*.mdx"],
   },
   images: {
     // 75 is the default for the grid tiles. 90 is for the full-screen photo viewer (app/components/lightbox.tsx),
@@ -24,6 +25,17 @@ const nextConfig = {
   // Keep this number equal to `revalidate` in the three icon files (tests/cache-settings.test.mjs).
   async headers() {
     return [
+      {
+        // No full script policy: saved pages need Next's inline scripts, so it would have to allow those anyway.
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       {
         source: "/:icon(icon|apple-icon|favicon.ico)",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" }],

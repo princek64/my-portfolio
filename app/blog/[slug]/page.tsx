@@ -1,3 +1,4 @@
+import { jsonLd } from "app/lib/json-ld";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
@@ -70,8 +71,7 @@ export default async function Blog(props) {
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+        dangerouslySetInnerHTML={jsonLd({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             headline: post.metadata.title,
@@ -86,8 +86,7 @@ export default async function Blog(props) {
               "@type": "Person",
               name: metaData.name,
             },
-          }),
-        }}
+          })}
       />
       <h1 className="title mb-3 font-medium text-2xl tracking-tight">
         {post.metadata.title}

@@ -9,6 +9,7 @@ Decisions in this file are already made. Follow them when the task touches the s
 - **Merging to main.** Bug fixes, new Pexels photos and tests can go live once the tests and the build pass. Say so afterwards. Anything that changes how the site looks or reads waits for "merge it".
 - **Scope.** Do what was asked. List anything else worth doing at the end and leave it alone.
 - **Safari.** Only Chromium is available to test in. After a visual or touch change, name the one or two things to look at on an iPhone.
+- **Words.** Anything a visitor reads follows `.claude/skills/plain-words/SKILL.md`. No AI-sounding wording.
 - **Facts.** Never invent numbers, quotes or outcomes in case studies. Ask, or leave a marked gap.
 
 ## Phone screenshots in case studies

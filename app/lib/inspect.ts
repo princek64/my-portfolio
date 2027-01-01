@@ -67,13 +67,6 @@ export function px(v: string): number | null {
   return v.endsWith("px") && Number.isFinite(n) ? n : null;
 }
 
-/** "48 / 49" style size and line height. */
-export function sizeAndLeading(fontSize: string, lineHeight: string): string {
-  const s = px(fontSize);
-  const l = px(lineHeight);
-  return s === null ? fontSize : l === null ? `${num(s)}` : `${num(s)} / ${num(Math.round(l * 10) / 10)}`;
-}
-
 // ---- Design lens helpers (names and numbers the way Figma shows them)
 
 const WEIGHT_NAMES: Record<number, string> = {

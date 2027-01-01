@@ -1,9 +1,7 @@
-import dynamic from "next/dynamic";
+import { AdaptiveDemo } from "./mdx-lazy";
 
 // The pieces of the flight search case study (content/work/flight-search-three-ways.mdx).
 // Every number here is from the study: nine people, the System Usability Scale, out of 100.
-
-const Demo = dynamic(() => import("../playground/adaptive-demo").then((m) => m.AdaptiveDemo));
 
 const SCORES = [
   { name: "Dashboard", score: 89.2, won: true },
@@ -54,7 +52,7 @@ export function StudyScores() {
 export function FlightDemo() {
   return (
     <div className="not-prose my-8">
-      <Demo reasonFirst />
+      <AdaptiveDemo reasonFirst />
     </div>
   );
 }

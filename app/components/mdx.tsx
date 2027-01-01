@@ -3,9 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { highlight } from "sugar-high";
-import { TweetComponent } from "./tweet";
-import { CaptionComponent } from "./caption";
-import { YouTubeComponent } from "./youtube";
 import { FlightDemo, ReasonBeforeAfter, StudyScores } from "./flight-study";
 import { ImageGrid } from "./image-grid";
 import { CaseStudyImage } from "./case-study-image";
@@ -14,10 +11,7 @@ import { PhoneFrame } from "./phone-frame";
 import { LiveSite } from "./live-site";
 import { Finding } from "./finding";
 import { CaseTabs, CaseTab } from "./case-tabs";
-import MarmaladeLogo from "../playground/marmalade/MarmaladeLogo";
-import rehypeKatex from "rehype-katex";
-import remarkMath from "remark-math";
-import "katex/dist/katex.min.css";
+import { MarmaladeLogo } from "./mdx-lazy";
 
 function CustomLink(props) {
   let href = props.href;
@@ -150,9 +144,6 @@ let components = {
   FlightDemo,
   ReasonBeforeAfter,
   a: CustomLink,
-  StaticTweet: TweetComponent,
-  Caption: CaptionComponent,
-  YouTube: YouTubeComponent,
   code: Code,
   pre: Pre,
   Table,
@@ -165,12 +156,6 @@ export function CustomMDX(props) {
     <MDXRemote
       {...props}
       components={{ ...components, ...(props.components || {}) }}
-      options={{
-        mdxOptions: {
-          remarkPlugins: [remarkMath],
-          rehypePlugins: [rehypeKatex],
-        },
-      }}
     />
   );
 }

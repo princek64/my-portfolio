@@ -112,12 +112,6 @@ export function sortedMix(data: WrapData): [EventType, number][] {
     .sort((a, b) => b[1] - a[1]);
 }
 
-export function compareLine(total: number): string {
-  return total >= TUBE_STATIONS
-    ? `The Tube has ${TUBE_STATIONS} stations. You out-stopped it.`
-    : `Nearly one for every Tube station. There are ${TUBE_STATIONS}.`;
-}
-
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 export function daysIn(month: Month): number {

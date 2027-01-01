@@ -10,6 +10,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import Footer from "./components/footer";
 import { ThemeProvider } from "./components/theme-switch";
 import { PostHog } from "./components/posthog";
+import { jsonLd } from "./lib/json-ld";
 import { metaData, socialLinks } from "./config";
 
 // Fonts are bundled with the site, not fetched from Google while building.
@@ -105,8 +106,7 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+          dangerouslySetInnerHTML={jsonLd({
               "@context": "https://schema.org",
               "@type": "Person",
               name: "Prince Kukreja",
@@ -135,8 +135,7 @@ export default function RootLayout({
                 socialLinks.github,
                 socialLinks.dribbble,
               ],
-            }),
-          }}
+            })}
         />
       </head>
       <body className="antialiased flex flex-col items-center justify-center mx-auto mt-2 mb-20 lg:mb-40">

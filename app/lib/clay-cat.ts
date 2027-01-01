@@ -68,12 +68,6 @@ export function mouthOf(pot: Pot, { cx, floor, reach, tallest }: Spot) {
 /** How many of the cat's steps there are between those. */
 export const NECKLINE = 6;
 export type Mouth = ReturnType<typeof mouthOf>;
-/** Where the front of the rim starts to cover the cat, at some place across. */
-export function edgeAt({ cx, y, hole }: Mouth, x: number) {
-  const u = (x - cx) / hole;
-  return y + (u > -1 && u < 1 ? Math.sqrt(1 - u * u) * hole * TILT : 0);
-}
-
 // ─── The head ─────────────────────────────────────────────────────────────
 // `x` goes right, `y` up and `z` towards you. The numbers match the ones it was rendered with.
 

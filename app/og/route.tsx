@@ -2,6 +2,8 @@ import { readFile } from "fs/promises";
 import { join } from "path";
 import { ImageResponse } from "next/og";
 import { metaData } from "app/config";
+import { getBlogPosts } from "app/lib/posts";
+import { title as workWithMe } from "app/work-with-me/title";
 
 const dir = join(process.cwd(), "app/og");
 const assets = Promise.all([
@@ -10,10 +12,23 @@ const assets = Promise.all([
   readFile(join(dir, "profile.jpg")),
 ]);
 
+// Only the titles the site uses get a picture. Otherwise anyone could put their own words on a card with
+// this name and face on it, or keep the server busy drawing new ones.
+const TITLES = new Set([metaData.seoTitle, workWithMe, ...getBlogPosts().map((post) => post.metadata.title)]);
+const ALLOWED: Record<string, (value: string) => boolean> = {
+  title: (value) => TITLES.has(value),
+  theme: (value) => value === "dark",
+  v: (value) => value === "3",
+};
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  // A real title is a few dozen characters. The cap only stops a silly one from making a slow picture.
-  const title = url.searchParams.get("title")?.slice(0, 200) ?? null;
+  const asked = Array.from(url.searchParams);
+  const repeated = new Set(asked.map(([key]) => key)).size !== asked.length;
+  if (repeated || asked.some(([key, value]) => !Object.hasOwn(ALLOWED, key) || !ALLOWED[key](value))) {
+    return Response.redirect(new URL("/og", url), 307);
+  }
+  const title = url.searchParams.get("title");
   const isHome = !title || title === metaData.seoTitle;
 
   const [regular, medium, photo] = await assets;

@@ -1,3 +1,5 @@
+import { title } from "./title";
+import { jsonLd } from "app/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "../components/nav-history";
@@ -9,7 +11,6 @@ import { featured } from "../components/showcase-data";
 import { bookingLink, metaData, socialLinks } from "../config";
 import { goodFit, services, steps, tools } from "./services";
 
-const title = "Design Engineer in London";
 const description =
   "Design engineer in London. I design interfaces and build them in code: frontend development, design systems, prototyping, UX research and accessibility for startups and product teams.";
 
@@ -94,7 +95,7 @@ export default function WorkWithMe() {
   const proof = featured.slice(0, 3);
   return (
     <section className="animate-page-enter">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       <BackLink fallbackHref="/" fallbackLabel="Home" />
 
       {/* ── Top ─────────────────────────────────────────────────────── */}

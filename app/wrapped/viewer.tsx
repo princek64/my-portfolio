@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { DeckSlide } from "./deck";
 import { fileSlug, saveFile, slidesToPdf, slideToPng } from "./export";
 import type { ReactNode } from "react";
@@ -24,6 +25,7 @@ export function Viewer({ slides, name, fonts }: Props) {
   const [index, setIndex] = useState(0);
   const [scale, setScale] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
+  const [copies, setCopies] = useState(false);
   const exportRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const go = useCallback((step: number) => setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))), [slides.length]);
@@ -52,6 +54,9 @@ export function Viewer({ slides, name, fonts }: Props) {
 
   async function renderAll(): Promise<string[]> {
     const pngs: string[] = [];
+    setBusy("Getting the slides ready…");
+    flushSync(() => setCopies(true));
+    await document.fonts.ready;
     for (let i = 0; i < slides.length; i++) {
       setBusy(`Making slide ${i + 1} of ${slides.length}…`);
       const node = exportRefs.current[i]?.firstElementChild as HTMLElement | null;
@@ -142,8 +147,8 @@ export function Viewer({ slides, name, fonts }: Props) {
         </p>
       </div>
 
-      {/* Every slide at rest, off screen, for the downloads. */}
-      <StaticContext.Provider value={true}>
+      {/* Every slide at rest, off screen, for the downloads. Only made once someone asks for one. */}
+      {copies && <StaticContext.Provider value={true}>
         <div aria-hidden="true" ref={(el) => el?.setAttribute("inert", "")} className="wrap-static" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
           {slides.map((s, i) => (
             <div key={`${s.id}-export`} ref={(el) => {
@@ -153,7 +158,7 @@ export function Viewer({ slides, name, fonts }: Props) {
             </div>
           ))}
         </div>
-      </StaticContext.Provider>
+      </StaticContext.Provider>}
     </div>
   );
 }
