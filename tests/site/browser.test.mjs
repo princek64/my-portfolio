@@ -41,9 +41,10 @@ for (const [name, viewport] of Object.entries(SIZES)) {
     const { page, problems, close } = await open({ viewport });
     for (const path of await pagesOf(site.url)) {
       await page.goto(site.url + path, { waitUntil: "load" });
+      // A page can settle a moment after loading (the wrap sizes its slide to the window), so give it up to 5 seconds.
+      const fits = () => document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+      await page.waitForFunction(fits, null, { timeout: 5000 }).catch(() => problems.push("scrolls sideways"));
       await page.waitForTimeout(150);
-      const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      if (extra > 0) problems.push(`scrolls sideways by ${extra}px`);
       assert.deepEqual(problems, [], path);
     }
     await close();
