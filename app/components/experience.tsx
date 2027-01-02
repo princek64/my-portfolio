@@ -35,6 +35,14 @@ export const jobs: Job[] = [
     role: "Design Engineer, contract",
     where: "GetSociable",
     text: "Redesigned onboarding, home, discovery and planning for a social events app, and built a design console the team could test on their phones.",
+    points: [
+      <>
+        Events and plans now have their own tabs on the home screen, <Num>live in the app</Num>.
+      </>,
+      <>
+        Ran <Num>7 user interviews</Num> and made the design easier to use where people got stuck.
+      </>,
+    ],
     links: [{ href: "/work/getsociable", label: "GetSociable" }],
   },
   {
