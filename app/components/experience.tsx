@@ -25,7 +25,7 @@ export const jobs: Job[] = [
     text: "Designed and built Community Christmas for Marmalade Trust, so people spending Christmas alone can find a lunch, carols or company nearby.",
     points: [
       <>
-        <Num>336 events</Num> were on the map for Christmas 2026, and the site had about 5,000 visits.
+        <Num>336 events</Num> were on the map for Christmas 2026. The brief expected 60 to 80.
       </>,
     ],
     links: [{ href: "/work/community-christmas-map", label: "Community Christmas" }],
