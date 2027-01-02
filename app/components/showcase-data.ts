@@ -15,7 +15,7 @@ export const showcases: ShowcaseEntry[] = [
     description:
       "A site I designed and built for Marmalade Trust. It helps people spending Christmas alone find a lunch, carols or company nearby.",
     tags: ["Product design", "Development", "Accessibility"],
-    outcome: "336 events were on the map for Christmas 2026. The brief expected 60 to 80.",
+    outcome: "336 events listed, over four times what the charity expected.",
     slug: "community-christmas-map",
     url: "https://www.communitychristmas.org.uk",
     linkLabel: "Live site",
