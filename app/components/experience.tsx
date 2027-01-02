@@ -40,7 +40,7 @@ export const jobs: Job[] = [
         Events and plans now have their own tabs on the home screen, <Num>live in the app</Num>.
       </>,
       <>
-        Ran <Num>7 user interviews</Num> and made the design easier to use where people got stuck.
+        Ran <Num>7 user interviews</Num> and used the findings to improve the parts where people weren&apos;t sure what to do.
       </>,
     ],
     links: [{ href: "/work/getsociable", label: "GetSociable" }],

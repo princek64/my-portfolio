@@ -10,6 +10,9 @@ Decisions in this file are already made. Follow them when the task touches the s
 - **Scope.** Do what was asked. List anything else worth doing at the end and leave it alone.
 - **Safari.** Only Chromium is available to test in. After a visual or touch change, name the one or two things to look at on an iPhone.
 - **Words.** Anything a visitor reads follows `.claude/skills/plain-words/SKILL.md`. No AI-sounding wording.
+- **Changing words.** Show the new wording in chat and wait for a yes before editing the page. Give one line you would pick and at most one other, not a long list.
+- **Prince's own words.** When Prince says how a line should go, use that wording and only tidy the grammar. If the idea is general, keep it general. Do not add details, examples or reasons Prince did not give, even when they are true and in a case study.
+- **Results and CV lines.** Write one full, plain sentence, like a normal designer CV. No bare labels ("Result: 336 events"), no "the brief expected", no visit counts.
 - **Facts.** Never invent numbers, quotes or outcomes in case studies. Ask, or leave a marked gap.
 
 ## Phone screenshots in case studies
