@@ -70,13 +70,23 @@ export const jobs: Job[] = [
     when: "2020",
     role: "Web Developer, volunteer",
     where: "CovidIndia.org",
-    text: "Designed and built national, state and district views of public COVID-19 data. With clearer charts, engagement went up by about 40%.",
+    text: "Designed and built national, state and district views of public COVID-19 data.",
+    points: [
+      <>
+        Made the charts easier to read, which increased engagement by <Num>around 40%</Num>.
+      </>,
+    ],
   },
   {
     when: "2019 to 2020",
     role: "Frontend Developer",
     where: "Scientific Animations",
-    text: "Colour theory tools for children on iPad and web, and a CMS for the content team.",
+    text: "Designed and built interactive colour theory tools for children on iPad and web.",
+    points: [
+      <>
+        Built an internal <Num>React CMS</Num> for the content team.
+      </>,
+    ],
   },
 ];
 
