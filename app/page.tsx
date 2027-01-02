@@ -33,7 +33,7 @@ export default function Page() {
           <div className="mb-5 flex items-center gap-1.5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
             <InspectToggle />
             <GridToggle />
-            <p className="[text-wrap:balance]">Design Engineer in London, open to full-time roles</p>
+            <p className="[text-wrap:balance]">Design Engineer in London</p>
           </div>
 
           <HeroHeadline />
