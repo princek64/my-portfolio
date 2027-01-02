@@ -43,9 +43,9 @@ export default function Page() {
         <div className="sm:col-span-2 sm:row-start-2">
           <div className="prose prose-neutral dark:prose-invert mb-6 max-w-none text-base leading-[26px] prose-p:my-5">
             <p>
-              I&apos;ve been a frontend developer for seven years. I got more and more interested in the design side, so I
-              did an MA in Digital Media Design. Now I do both. I talk to the people who&apos;ll use something, design
-              it with them in mind, and then build it.
+              I&apos;ve spent seven years building for the web. I started in frontend and got curious about the decisions
+              behind the screens, so I did an MA in Digital Media Design. Now I get involved earlier: I talk to users,
+              find where they get stuck, and design and build a simpler way to do what they came to do.
             </p>
           </div>
 
